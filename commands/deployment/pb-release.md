@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
-last_reviewed: "2026-11-21"
+last_reviewed: "2026-12-01"
 version: "1.6.0"
-version_notes: "v1.6.0: Step 3.3 watches for as long as /pb-preflight 6.2 says, no longer a fixed 15 minutes."
+version_notes: "v1.6.0: Step 3.3 watches for as long as /pb-preflight 6.2 says, no longer a fixed 15 minutes. Step 1.3 checks that a Go module path's `/vN` matches the tag's major."
 breaking_changes: []
 ---
 # Release to Production
@@ -101,6 +101,7 @@ Review with senior engineer perspective:
 - [ ] No TODO/FIXME for critical items
 - [ ] Code patterns consistent
 - [ ] No unnecessary complexity
+- [ ] Go, tag v2 or later: the module path in `go.mod` ends in `/vN` for the tag's major (`grep '^module' go.mod`)
 
 **Security:**
 - [ ] No secrets in code (environment variables used)
