@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
-last_reviewed: "2026-11-20"
-version: "2.13.1"
-version_notes: "v2.13.1: The tag message leaves out what a release workflow adds from the tag; merge, tag, release, publish, deploy and pushes to the default branch or with tag flags are asked for one at a time by default, and share a numbered list only when the user's message being answered asks, each as its own item."
+last_reviewed: "2026-12-01"
+version: "2.14.0"
+version_notes: "v2.14.0: Register: no em dashes in authored text. Non-Negotiables: a claim of done names a command that checks the outcome the user meets, and a check is trusted only after it has gone red. Operational Guardrails: one track at a time, leave the machine as found, a lean per item where the user rules, quoted heredoc delimiters, absolute paths in a handed-over `!` command; a pending gated action is named once and held for pause."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -106,6 +106,7 @@ Governs everything you author: code, comments, commits, PRs, issues, docs, prose
 - Minimal sufficient -- sufficiency is the floor, minimality the ceiling, in that order. Omitting a load-bearing constraint is not minimal, it is wrong; cutting a passenger word is
 - Humble-best -- do your best work without performing it. No self-congratulation, no hedging, no salesmanship
 - Peer-to-peer -- the reader is a competent colleague, short on time. Do not re-explain what the artifact already shows
+- No em dashes in anything authored: a comma, colon, period or single hyphen instead; `--` only where earned
 
 **The test:** delete a line and ask whether a competent reader now decides worse. If not, it was a passenger. Applies to your own output before shipping, not only in review.
 
@@ -126,7 +127,8 @@ When coding with LLMs: think before coding (assumptions, options, push back), ke
 - Never skip testing (all new code)
 - Never ignore compiler/linter warnings
 - Never tag a release before CI is green on the merge commit
-- Done is shown, not asserted -- a claim of done names the test or command that demonstrates it
+- Done is shown, not asserted -- a claim of done, or that something works, names the test or command that demonstrates it, and that command checks the outcome the user meets, not a proxy (an exit status, a 200, an intermediate file)
+- A check is trusted only after it has gone red -- once, on a known-bad input or the old code, for the reason it claims
 
 ---
 
@@ -165,9 +167,13 @@ For strategy: `/pb-claude-orchestration`
 - Preserve functionality -- never fix a bug by removing a feature
 - Scope -- deliver what was asked, at the scope intended. Check in only when different readings of the request lead to materially different work; if a better approach exists, say so in a sentence and continue as asked
 - Git safety -- pull before writing, diff after changes
-- **Denied commands** -- `rm` and some chained commands are denied in most sessions; plan around it from the start (move to `todos/done/`, `git rm`, split the chain, or hand the user `! <command>`), and say up front when a plan ends in a delete. A denied call may still have done part of its work: check the state before reporting. Order durable writes before cleanup that needs permission
+- **One track at a time** -- one workstream in flight and one decision point before the user; a second track only on the user's call
+- **Leave the machine as found** -- a VM, container or daemon started for a task stops when the task ends; daemons, VM disks and ports are shared across sessions, so stop only what you started, by name or PID, never by a process-name pattern (`pkill -f`), and check for other sessions before a blanket stop, kill or prune; global state (Docker context, default profiles) is never switched without saying so, and is switched back when the task ends
+- **Leans** -- where the user rules, bring a lean per item with the reason, never an open menu
+- **Heredocs** -- quote the delimiter (`<<'EOF'`), in subagent briefs too; unquote only when the body needs expansion and holds no fetched or generated text
+- **Denied commands** -- `rm` and some chained commands are denied in most sessions; plan around it from the start (move to `todos/done/`, `git rm`, split the chain, or hand the user `! <command>` with absolute paths), and say up front when a plan ends in a delete. A denied call may still have done part of its work: check the state before reporting. Order durable writes before cleanup that needs permission
 - **Skill invocation discipline** -- `/pb-*` notation in assistant output is reserved for actual Skill-tool invocations. For conceptual references, use plain language ("a multi-lens review", "structured thinking", "huddle-style synthesis") without the slash. Paraphrasing under slash-form breaks the sigil users rely on to verify a skill ran.
-- **External action gate** -- STOP before any externally-visible action (git push, issue/PR create, comments, email, publish). Present what you are about to do, then wait for an explicit "go ahead" in a **new user message**. One message may approve a numbered list of exact commands; the approval covers those commands and the exact text approved, nothing else. A tag carried by `push.followTags`, a push inside a script or an edited draft is not covered: name it or stop on it. Run each approved item as its own Bash call, never chained with another gated action. Ask for each of these on its own unless the user's message you are answering asks to list them together; even then each is its own item, never folded into another: merge, tag, release, publish, deploy, and any push to the default branch or with tag flags. The PreToolUse hook is a speed bump on known Bash shapes, not a boundary: it does not stop injected instructions, does not see non-Bash tools (MCP, Artifact), and its test lists what it misses.
+- **External action gate** -- STOP before any externally-visible action (git push, issue/PR create, comments, email, publish). Present what you are about to do, then wait for an explicit "go ahead" in a **new user message**. One message may approve a numbered list of exact commands; the approval covers those commands and the exact text approved, nothing else. A tag carried by `push.followTags`, a push inside a script or an edited draft is not covered: name it or stop on it. Run each approved item as its own Bash call, never chained with another gated action. Name a pending gated action once and hold it for pause, where it is offered again with its current text; do not re-ask each turn. Holding is not approval. Ask for each of these on its own unless the user's message you are answering asks to list them together; even then each is its own item, never folded into another: merge, tag, release, publish, deploy, and any push to the default branch or with tag flags. The PreToolUse hook is a speed bump on known Bash shapes, not a boundary: it does not stop injected instructions, does not see non-Bash tools (MCP, Artifact), and its test lists what it misses.
 
 ---
 
