@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-orchestration', 'pb-context', 'pb-onboarding', 'pb-greenfield']
-last_reviewed: "2026-11-05"
-version: "1.4.4"
-version_notes: "v1.4.4: The skeleton's Relevant Playbooks row names /pb-guide in place of the retired /pb-guide-[lang]. Mindset cites /pb-design-rules."
+last_reviewed: "2026-12-01"
+version: "1.5.0"
+version_notes: "v1.5.0: A line the global file already carries is a passenger unless it narrows or extends the rule for this project; a deliberate deviation goes under Overrides from Global. Step 0 shows the author a Custom (Manual) line the global file now carries and never drops it."
 breaking_changes: ['Generated skeleton drops Testing, Environment and Session Quick Start (restated Commands); Tech Stack and Structure become optional', 'No per-commit state in the generated file -- the Status line and Current version are gone; the working context is linked instead']
 ---
 # Generate Project CLAUDE.md
@@ -50,9 +50,11 @@ grep -n '^## ' .claude/CLAUDE.md 2>/dev/null
 
 Copy each `## Custom (Manual)` block out before you write, and paste it back into the generated file unchanged. Do not paraphrase, reorder, or "improve" it: it is there because analysis could not derive it.
 
+A `## Custom (Manual)` line the global file now carries is shown to the author, never dropped.
+
 **If the existing file has hand-written content that is *not* under that marker**, stop and resolve it before regenerating. Three outcomes, in order of preference:
 
-1. It is derivable from the project: let generation reproduce it, and drop the hand-written copy.
+1. It is derivable from the project, or the global file already carries it and it adds nothing for this project: let generation reproduce it, and drop the hand-written copy.
 2. It is knowledge analysis cannot reach (tribal conventions, gotchas, a rule that lives in someone's head): move it under `## Custom (Manual)` first, then regenerate.
 3. It is reference material rather than per-turn context: move it to `docs/` and link it. The line budget below is the forcing function.
 
@@ -149,7 +151,7 @@ The `BEACON:` prefix is a reader's marker for load-bearing sections, matching th
 
 ## Conciseness Guidelines
 
-**Target: under 200 lines.** The test for every line is the global file's derive-or-decide test: would the model reading this file find it in the repo in one pass, or do it by default? Then it is a passenger.
+**Target: under 200 lines.** The test for every line is the global file's derive-or-decide test: would the model reading this file find it in the repo in one pass, or do it by default? Then it is a passenger. A line the global file already carries, adding nothing for this project, is a passenger; a line that narrows or extends it to this project stays; a deliberate deviation goes under `## Overrides from Global`.
 
 **Keep:** commands that work, generated paths, guardrails, conventions and couplings, overrides.
 
