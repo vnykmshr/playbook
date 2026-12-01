@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Gate hook asks on gh and wrangler writes it passed silently:** secrets and variables, auth tokens, SSH, GPG and deploy keys, extensions, codespace deletes, deletes, rollbacks, remote D1, KV and R2 writes, gist writes, and workflow and run control. Re-run `scripts/install.sh` to replace an unedited installed copy.
 - **`/pb-huddle` v1.11.0.** The brief carries the user's ask and any ruling that bears on the question verbatim, sets none against another unless the user did, and on a shared machine states what a seat may write and that it stops no process it did not start; the close quotes each seat's fix verbatim and rules on it. Seats are resumed across the rounds of one huddle or forge arc, and spawned fresh when independence is the point or a seat's reported tokens pass about 150k.
 - **`/pb-settle` v1.2.0.** A row the user ruled on in the opening request carries that ruling as its lean and comes to the stop only if the vet finds a gap. Skip the round when nothing needs a ruling, not by item count.
 - **`/pb-resume` v1.14.0.** Step 5 names `/pb-settle` when items need a ruling, not by item count; mechanical leftovers are one batch approved with a single go.

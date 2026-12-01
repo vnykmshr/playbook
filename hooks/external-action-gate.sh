@@ -30,7 +30,8 @@ SEG="([^;&|${NL}${Q}\"]|${Q}[^${Q}]*${Q}|\"[^\"]*\")*"                   # rest 
 B='(^|[;&|(`$[:space:]/])'                                       # command boundary; / catches /usr/bin/git
 VALOPT='--(git-dir|work-tree|namespace|config-env)'               # git long opts that take a separate value
 GIT="${B}git(${S}+(-c${S}+[^[:space:]]+|-[[:alpha:]]|--[a-z-]+(=[^[:space:]]+)?|${VALOPT}${S}+[^[:space:]]+))*${S}+"
-GH="${B}gh(${S}+(-r${S}*|--repo(${S}+|=))[^[:space:]]+)*${S}+"   # gh + -R/--repo
+RO="(${S}+(-r${S}*|--repo(${S}+|=))[^[:space:]]+)*${S}+"           # -R/--repo, before or after a gh group
+GH="${B}gh${RO}"
 
 # label|regex -- every matching label is reported.
 RULES=(
@@ -39,14 +40,20 @@ RULES=(
   "git reset --hard|${GIT}reset${S}(${SEG}${S})?--hard"
   "git checkout/restore .|${GIT}(checkout|restore)(${S}+--)?${S}+\."
   "git clean -f|${GIT}clean${S}(${SEG}${S})?(-[[:alpha:]]*f|--force)"
-  "gh pr/issue write|${GH}(pr|issue)${S}+(create|merge|close|reopen|comment|review|edit|delete|transfer)"
-  "gh release write|${GH}release${S}+(create|edit|delete|upload)"
-  "gh repo write|${GH}repo${S}+(create|delete|edit|rename|archive)"
-  "gh workflow run|${GH}(workflow${S}+run|run${S}+rerun)"
+  "gh pr/issue write|${GH}(pr|issue)${RO}(create|merge|close|reopen|comment|review|edit|delete|transfer|ready)"
+  "gh release write|${GH}release${RO}(create|edit|delete|upload)"
+  "gh repo write|${GH}repo${RO}(create|delete|edit|rename|archive|sync|fork)"
+  "gh workflow run|${GH}(workflow${RO}run|run${RO}rerun)"
+  "gh workflow/run control|${GH}(workflow${RO}(enable|disable)|run${RO}(cancel|delete))"
+  "gh secret write|${GH}(secret|variable)${RO}(set|delete|remove)"
+  "gh auth credential|${GH}auth${RO}(token|refresh|login|status(${S}${SEG})?${S}(-[[:alpha:]]*t[[:alpha:]]*|--show-token)(=|${S}|$))"
+  "gh gist write|${GH}gist${RO}(create|new|edit|delete|rename)"
+  "gh key/extension/codespace write|${GH}((ssh|gpg)-key${RO}(add|delete)|repo${RO}deploy-key${S}+(add|delete)|ext(ension)?s?${RO}(install|upgrade)|(codespace|cs)${RO}delete)"
   "gh api write method|${GH}api${S}${SEG}(-x|--method)(${S}+|=)?(post|put|patch|delete)"
   "gh api with fields (defaults to POST)|${GH}api${S}${SEG}${S}(-f|--field|--raw-field|--input)(${S}|=|$)"
   "publish|${B}((p?npm|yarn)${S}+publish|docker${S}+push|cargo${S}+publish|twine${S}+upload)"
   "worker deploy|worker:deploy|${B}wrangler(@[^[:space:]]+)?${S}(${SEG}${S})?(deploy|publish)(${S}|$)"
+  "wrangler write|${B}wrangler(@[^[:space:]]+)?${S}(${SEG}${S})?(secret(${S}+|:)(put|delete|bulk)|delete|rollback|login|d1${S}+(execute|migrations${S}+apply)${S}${SEG}--remote(=true)?|(kv(${S}+|:)(key|bulk)|r2${S}+object)${S}+(put|delete))(${S}|$)"
   "rm -r|${B}rm([[:blank:]]+[^;&|()\`[:space:]]+)*[[:blank:]]+(-[[:alpha:]]*r|--r)"  # --r: GNU takes any prefix of --recursive
 )
 
