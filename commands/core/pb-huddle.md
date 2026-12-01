@@ -6,9 +6,9 @@ difficulty: "intermediate"
 model_hint: "opus"
 execution_pattern: "parallel-then-sequential"
 related_commands: ['pb-think', 'pb-preamble', 'pb-clara-curator', 'pb-maya-product', 'pb-adr']
-last_reviewed: "2026-11-20"
-version: "1.10.1"
-version_notes: "v1.10.1: The simplicity seat is /pb-adam-simplicity. The brief names the whole surface under review and every item the ask names; each seat has a timebox and returns what it has when it runs out; routes offered on a security finding each state who stays exposed, and until when."
+last_reviewed: "2026-12-01"
+version: "1.11.0"
+version_notes: "v1.11.0: The brief carries the user's ask and any ruling that bears on the question verbatim, sets none against another unless the user did, and on a shared machine states what a seat may write and that it stops no process it did not start; the close quotes each seat's fix verbatim and rules on it. Seats are resumed across the rounds of one huddle or forge arc, and spawned fresh when independence is the point or a seat's reported tokens pass about 150k."
 breaking_changes: []
 ---
 # Multi-Perspective Decision Session
@@ -81,7 +81,7 @@ When a huddle's synthesis identifies a refined follow-up question, run a re-hudd
 1. Read the most recent huddle output: the recorded findings file (Step 2), or the conversation while the panel is in it
 2. Extract the persona names used
 3. Frame the new question (Step 1)
-4. Run personas with abbreviated prompts that reference the prior output (Step 3). If the panel ran as agents that are still addressable, message those same agents (in Claude Code, `SendMessage` to each agent) rather than spawning new ones: each keeps the brief and its own argument, so the follow-up costs one message per lens. Name any file changed since spawn and tell the agent to `cat` it: a resumed agent holds spawn-time state, not disk. One follow-up per agent: past that, a resumed agent carries every round in its context, so spawn fresh ones from the brief and findings files
+4. Run personas with abbreviated prompts that reference the prior output (Step 3). If the panel ran as agents that are still addressable, message those same agents (in Claude Code, `SendMessage` to each agent) rather than spawning new ones: each keeps the brief and its own argument, so the follow-up costs one message per lens. Name any file changed since spawn and tell the agent to `cat` it: a resumed agent holds spawn-time state, not disk. Across the rounds of one huddle or forge arc, resume the same seats and give each round its own brief file. Spawn fresh from the brief and findings files when independence is the point (a cold reader, a fact-check, a check of text the seat wrote) or when a seat's reported tokens pass about 150k: past that, each round re-reads every earlier one
 5. Find tensions, synthesize, record (Steps 4-6)
 
 ---
@@ -111,8 +111,8 @@ If the user overrode a standing rule this session, the brief states the rule and
 
 The brief you write is a claim too. Each fact in it names how it was checked: the command run or the file opened, marked measured or inferred. A fact with no check is labelled unverified, and every "unverified" is resolved or carried into the decision before the close. Ask panelists to mark the same; "stated from reading, not run" gets them to run things. The brief also states:
 - what the artifact under review is for, the whole surface it sits in (every part a reader sees, defaults and fallbacks included), and where anything distilled from elsewhere came from;
-- the user's ask, verbatim, which each lens answers as stated before narrowing it;
-- the hard constraints (visibility, host, budget, identity or privacy), gathered from the user and the project's instructions before any option: constraints that arrive one at a time void the options built before them. For a move in visibility or hosting, include what the public may see while it changes (pushes, tags, DNS);
+- the user's ask, and any ruling that bears on the question, verbatim, which each lens answers as stated before narrowing it; the brief sets none of them against another unless the user did, and a seat that finds such a conflict raises it as its own finding;
+- the hard constraints (visibility, host, budget, identity or privacy, and on a shared machine what a seat may write and that it stops no process it did not start), gathered from the user and the project's instructions before any option: constraints that arrive one at a time void the options built before them. For a move in visibility or hosting, include what the public may see while it changes (pushes, tags, DNS);
 - for a change to an interface, its callers (one grep);
 - your own list of what you suspect you missed;
 - the question as coverage ("does it handle all N things it was built for?"), naming every item the ask names, not go/no-go and not a ranking by cost (a brief that asks for the cheapest change gets the cheapest option from every seat); and that the answer may sit outside the options offered.
@@ -178,7 +178,7 @@ After personas argue, put every finding in one counted bucket (agreed, disputed,
 
 ### Step 5: Synthesize
 
-Clara (curatorial orchestrator) synthesizes; Claude records. Don't average the opinions. Find the approach that survives all selected lenses. If no single approach satisfies all, surface the dissent and the irreconcilable trade-off explicitly, and recommend which lens to prioritize for THIS decision; the domain owner's call is decisive in-lane. Routes offered on a security finding each state who stays exposed, and until when. Synthesis that smooths disagreement into consensus is the failure mode; a huddle that agreed too easily did not huddle.
+Clara (curatorial orchestrator) synthesizes; Claude records. Don't average the opinions. Find the approach that survives all selected lenses. If no single approach satisfies all, surface the dissent and the irreconcilable trade-off explicitly, and recommend which lens to prioritize for THIS decision; the domain owner's call is decisive in-lane. Routes offered on a security finding each state who stays exposed, and until when. The close quotes each seat's fix text verbatim and rules on it: a paraphrase is where fixes get narrowed or dropped. Synthesis that smooths disagreement into consensus is the failure mode; a huddle that agreed too easily did not huddle.
 
 ### Step 6: Record
 
