@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-resume', 'pb-forge', 'pb-huddle', 'pb-evolve', 'pb-review-hygiene']
-last_reviewed: "2026-11-20"
-version: "1.1.0"
-version_notes: "v1.1.0: A DONE ruling on a finding checks that its cited text is on main and that the failing session lacked it, naming the commit or release it read, and that the text covers the stage where the failure happened. A DEFER states what waiting costs; a step in another tool's UI is checked for the user's access before it is written up; a sound note can still be rejected for fit."
+last_reviewed: "2026-12-01"
+version: "1.2.0"
+version_notes: "v1.2.0: A row the user ruled on in the opening request carries that ruling as its lean and comes to the stop only if the vet finds a gap. Skip the round when nothing needs a ruling, not by item count."
 breaking_changes: []
 ---
 # Settle Leftovers to a Clean Baseline
@@ -33,7 +33,7 @@ Apply `/pb-preamble` thinking: a leftover's status line is a claim, and whoever 
 - Before a quarter's work, a large deliverable, or a regroup on what comes next.
 - After a release whose Land left items behind.
 
-Skip it when the list is one or two obvious items: do them.
+Skip it when nothing on the list needs a ruling: do the items.
 
 ---
 
@@ -65,7 +65,7 @@ A deferral nobody will read is a rejection with a delay: reject it. Rows that ac
 
 ### 4. Vet, then stop
 
-The lead for the round's main lane vets the leans, as forge does at every stop, convening lenses only for disputed or cross-lane rows (see `/pb-huddle`). Each TAKE carries its exact change, so the vetted rulings are the plan. Stop once with them, and with every question only the user can answer (a preference, a constraint, a landing route with no precedent, a row that needs their hands), each carrying a lean. Execution starts when the user has confirmed or overridden each one.
+The lead for the round's main lane vets the leans, as forge does at every stop, convening lenses only for disputed or cross-lane rows (see `/pb-huddle`). Each TAKE carries its exact change, so the vetted rulings are the plan. Stop once with them, and with every question only the user can answer (a preference, a constraint, a landing route with no precedent, a row that needs their hands), each carrying a lean. Execution starts when the user has confirmed or overridden each one, except a row the user already ruled on in the request that opened the round: that ruling, quoted, is its lean, the vet still reads it, and it comes to the stop only when the vet finds a gap in it.
 
 ### 5. Land the TAKEs
 

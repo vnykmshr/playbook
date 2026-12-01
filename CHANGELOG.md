@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`/pb-settle` v1.2.0.** A row the user ruled on in the opening request carries that ruling as its lean and comes to the stop only if the vet finds a gap. Skip the round when nothing needs a ruling, not by item count.
 - **`/pb-resume` v1.14.0.** Step 5 names `/pb-settle` when items need a ruling, not by item count; mechanical leftovers are one batch approved with a single go.
 - **`/pb-claude-project` v1.5.0.** A line the global file already carries is a passenger unless it narrows or extends the rule for this project; a deliberate deviation goes under Overrides from Global. Step 0 shows the author a Custom (Manual) line the global file now carries and never drops it.
 - **`/pb-claude-global` v2.14.0.** Register: no em dashes in authored text. Non-Negotiables: a claim of done names a command that checks the outcome the user meets, and a check is trusted only after it has gone red. Operational Guardrails: one track at a time, leave the machine as found, a lean per item where the user rules, quoted heredoc delimiters, absolute paths in a handed-over `!` command; a pending gated action is named once and held for pause.
