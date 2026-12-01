@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-start', 'pb-pause', 'pb-cycle', 'pb-review-incoming', 'pb-settle']
-last_reviewed: "2026-11-20"
-version: "1.13.1"
-version_notes: "v1.13.1: Step 3 no longer calls an unratified batch usually sound."
+last_reviewed: "2026-12-01"
+version: "1.14.0"
+version_notes: "v1.14.0: Step 5 names /pb-settle when items need a ruling, not by item count; mechanical leftovers are one batch approved with a single go."
 breaking_changes: ['Step 0b changes from ACT to CLASSIFY -- standard mode no longer applies fixes or commits while surfacing the recap; the SURFACE-ACT-ARCHIVE model becomes SURFACE-ARCHIVE', 'Standard mode gains a terminal Step 5 and ends there; deep-mode steps renumber 5-6 to 6-7', 'Quick Commands section removed -- every row duplicated a command already in Steps 1-3']
 ---
 # Resume Development Work
@@ -199,7 +199,7 @@ Nothing has been changed. What do you want to pick up, and what do you know
 about this state that I don't?
 ```
 
-Unless the proposal is empty or one or two obvious items, name `/pb-settle` as the next step: it rules on each and stops at a clean baseline. Resume names it; running it is the user's call.
+Name `/pb-settle` as the next step only when items need a ruling: a choice between readings, a scope call, a delete. It rules on each and stops at a clean baseline. Mechanical leftovers (archiving a closed cursor, a wording fix, a stale pointer) go in the proposal as one batch the user can approve with a single go. Resume names settle; running it is the user's call.
 
 **The act/propose test: could the user undo this without knowing it happened?** If not, it is a proposal. A commit is trivially reversible and completely invisible, which is the combination that costs someone their afternoon; an append to a gitignored log announced in the same breath is neither. The test is a property of the *action*, not of the file it touches. Do not reduce it to whether something is gitignored.
 
