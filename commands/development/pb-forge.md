@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-02"
 version: "1.11.0"
-version_notes: "v1.11.0: The vet saves each TAKE's tested replacement text as a diff under todos/ with its rulings. For a release, every finder reads the range from the last tag; before the cut is committed, the cut and notes are read as /pb-release Steps 2.1 and 2.4 say and the PR title against the same range, the gate for a release-docs commit; Land names /pb-release."
+version_notes: "v1.11.0: The vet saves each TAKE's tested replacement text as a diff under todos/ with its rulings. For a release, every finder reads the range from the last tag; before the cut is committed, the cut and notes are read as /pb-release Steps 2.1 and 2.4 say and the PR title against the same range, the gate for a release-docs commit; Land names /pb-release. A diff that changes how a network service takes input gets a /pb-tavis-security pass, run for a release and offered otherwise."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -68,6 +68,7 @@ Self-gate runs in three phases: find, then vet and fix, then judge. Every gate t
 | self-review (`/pb-review --report-only`) | Lint, tests, conventions | Always |
 | code-review (`/code-review` at high effort) | Bugs and correctness: an independent pass | `>3 files` or `>50 LOC` or new command or security/auth/regex in diff, or docs that record rulings, decisions or quotations (a misplaced quote is a correctness bug that prose gates read past). Runs when the cursor records that Land includes a release; otherwise, or when that is not yet recorded, forge offers it and runs it on the user's yes. It forks and cannot make worktrees, so pass explicit commit ranges: a branch name reviews only commits ahead of its base |
 | handcraft (`/pb-handcraft`) | Prose quality, voice, clarity | Content/docs changes (markdown commands, prose in any file) |
+| security (`/pb-tavis-security`) | Abuse a bug hunt reads past: a limit bypassed through another input, output or memory many times the input, an origin taken from the request | The diff changes how a network service takes input (handlers, parsing, size limits, auth, CORS). Runs when the cursor records that Land includes a release; otherwise, or when that is not yet recorded, forge offers it and runs it on the user's yes |
 | preflight (`/pb-preflight`) | Ship-readiness wiring: gaps, not issues | Always: its Step 0 scopes the gate to your surface, which is what makes Always honest on a non-service project |
 
 **Vet and fix.** When the finders report at least one finding:
