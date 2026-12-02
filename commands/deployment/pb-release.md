@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
-last_reviewed: "2026-12-01"
+last_reviewed: "2026-12-02"
 version: "1.6.0"
-version_notes: "v1.6.0: Step 3.3 watches for as long as /pb-preflight 6.2 says, no longer a fixed 15 minutes. Step 1.3 checks that a Go module path's `/vN` matches the tag's major."
+version_notes: "v1.6.0: Step 3.3 watches for as long as /pb-preflight 6.2 says, no longer a fixed 15 minutes. Step 1.3 checks that a Go module path's `/vN` matches the tag's major. Step 2.1 checks each CHANGELOG entry, and Step 2.4 each claim in the notes, against the diff from the last tag; Step 2.4 publishes an existing draft with the release's own title and notes and links the CHANGELOG at the tag."
 breaking_changes: []
 ---
 # Release to Production
@@ -173,6 +173,7 @@ grep -E "## \[v?X\.Y\.Z\]" CHANGELOG.md
 **CHANGELOG checklist:**
 - [ ] Version entry exists with date
 - [ ] All changes documented
+- [ ] Each entry is true of `git diff <last-tag>..HEAD`; one the diff does not show is cut or reduced to the behaviour it shows
 - [ ] Version links added at bottom
 - [ ] Format follows Keep a Changelog
 
@@ -233,11 +234,11 @@ The CI check reads each workflow's newest run for this commit, so a cancelled ru
 ```bash
 # A draft left by a failed run, or made by an org workflow, is published, never duplicated
 gh release list --json tagName,isDraft -q '.[] | select(.isDraft) | .tagName'
-gh release edit vX.Y.Z --draft=false                                            # the draft exists
+gh release edit vX.Y.Z --draft=false --title "vX.Y.Z - <name>" --notes-file notes.md  # the draft exists; replaces its generated title and notes
 gh release create vX.Y.Z --title "vX.Y.Z - <name>" --notes-file notes.md  # it does not; the title is vX.Y.Z when unnamed
 ```
 
-You write `notes.md` before this step. The notes say what upgraders must do, any security line, and link the CHANGELOG entry and the compare view; see the GitHub Artifact Register that `/pb-claude-global` writes into `~/.claude/CLAUDE.md`. Check the drafted notes and the CHANGELOG entry against it before this step: a review earlier in the release does not cover them.
+You write `notes.md` before this step. The notes say what upgraders must do, any security line, and link the CHANGELOG entry at the tag (`blob/vX.Y.Z/CHANGELOG.md#...`: a relative link breaks on the release page) and the compare view; see the GitHub Artifact Register that `/pb-claude-global` writes into `~/.claude/CLAUDE.md`. Check the drafted notes and the CHANGELOG entry against it before this step, and read each claim in the notes as Step 2.1 reads the CHANGELOG, against `git diff <previous-tag>..vX.Y.Z`, measuring what is new from what is live where a deploy ran past the previous tag: a review earlier in the release does not cover them.
 
 ---
 
