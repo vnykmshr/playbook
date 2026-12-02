@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-resume', 'pb-start', 'pb-standup', 'pb-handoff']
-last_reviewed: "2026-11-15"
-version: "1.11.1"
-version_notes: "v1.11.1: Step 3a suffixes the time to a taken archive name; an archive is never overwritten."
+last_reviewed: "2026-12-02"
+version: "1.12.0"
+version_notes: "v1.12.0: Step 3a carries an old entry's unsurfaced Session Recap into the new entry before archiving, so a second pause without a resume between does not bury it."
 breaking_changes: []
 ---
 # Pause Development Work
@@ -111,7 +111,7 @@ Skip this step if there are no active trackers.
 
 ### Step 3: Write Pause Notes + Context Hygiene
 
-**3a. Archive old entries:** before overwriting, move any existing entries in pause-notes to `todos/done/pause-notes-archive-YYYY-MM-DD.md`; if that name is taken, suffix the time (`-HHMM`). Never overwrite an archive.
+**3a. Archive old entries:** before overwriting, move any existing entries in pause-notes to `todos/done/pause-notes-archive-YYYY-MM-DD.md`; if that name is taken, suffix the time (`-HHMM`). Never overwrite an archive. An old entry's `### Session Recap` that still holds findings, not `/pb-resume`'s one-line pointer, was never surfaced: carry it into the new entry's recap under its date, since `/pb-resume` Step 0 reads only the latest entry.
 
 **3b. Write pause entry:** replace contents of `todos/pause-notes.md`:
 
