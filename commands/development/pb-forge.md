@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
-last_reviewed: "2026-11-20"
-version: "1.10.1"
-version_notes: "v1.10.1: Closing the cursor replaces the stage word with SHIPPED and leaves the log. A reviewer's record is its findings, not its transcript; vet lenses are briefed with the hard constraints."
+last_reviewed: "2026-12-02"
+version: "1.11.0"
+version_notes: "v1.11.0: The vet saves each TAKE's tested replacement text as a diff under todos/ with its rulings. For a release, every finder reads the range from the last tag; before the cut is committed, the cut and notes are read as /pb-release Steps 2.1 and 2.4 say and the PR title against the same range, the gate for a release-docs commit; Land names /pb-release."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -49,7 +49,7 @@ Forge walks these stages. It auto-runs the mechanical ones, hands off during exe
 | Execute | hands off to `/pb-start` or `/pb-todo-implement`; releases control | inner loop owns it |
 | Self-gate | Find, vet and fix, judge (see "Self-Gate Chain" below) | vet rulings, signoff |
 | Peer | `/pb-pr` opens the PR, its body checked against the register first. No remote: skipped, and Land is the local merge | external: approve |
-| Land | merge, then sync, then release; tag message and notes checked against the register before each stop | external: each separate |
+| Land | merge, then sync, then release (`/pb-release` through its post-deploy watch; Self-gate satisfies the Phase 1 gates it ran, and CI and Step 1.3's checklist still run); tag message and notes checked against the register before each stop | external: each separate |
 
 The arc is the default for new, non-trivial work. Triage decides how much of the front you actually run.
 
@@ -61,7 +61,7 @@ The arc is the default for new, non-trivial work. Triage decides how much of the
 
 Self-gate runs in three phases: find, then vet and fix, then judge. Every gate that edits runs before the last gate that judges. Sub-stages are named, and the cursor records them by name.
 
-**Find.** Inside forge, every finder runs report-only: it reports what it would fix and edits nothing. `/pb-review` has `--report-only`; handcraft and preflight have no such mode, so forge tells them to report instead of fixing.
+**Find.** Inside forge, every finder runs report-only: it reports what it would fix and edits nothing. `/pb-review` has `--report-only`; handcraft and preflight have no such mode, so forge tells them to report instead of fixing. When the cursor records that Land includes a release, every finder reads the release range, last tag to HEAD, not the arc's diff alone.
 
 | Sub-stage | What it catches | Trigger |
 |-----------|----------------|---------|
@@ -72,7 +72,7 @@ Self-gate runs in three phases: find, then vet and fix, then judge. Every gate t
 
 **Vet and fix.** When the finders report at least one finding:
 
-1. **Vet.** The lead from the findings' lane rules on each one: TAKE with the fix, REJECT with why, or DEFER with where it goes. The lead convenes two or three more lenses, as in `/pb-huddle`, only for findings it cannot settle alone (disputed, cross-lane, or reversing a prior ruling) and briefs them with those findings and the hard constraints only. A TAKE that changes a sample, a flag or a claim carries its replacement text, which the vet has run or tested in a scratch copy (a `git worktree`, never `git stash`: every worktree shares one stash list); the fix applies that text verbatim, and a TAKE the vet cannot run is a DEFER. Forge stops once with the rulings; the user confirms or overrides them. Replacement text the vet did not test, whether an override at the stop or a later change and even on the user's instruction, goes back to the vet before it lands.
+1. **Vet.** The lead from the findings' lane rules on each one: TAKE with the fix, REJECT with why, or DEFER with where it goes. The lead convenes two or three more lenses, as in `/pb-huddle`, only for findings it cannot settle alone (disputed, cross-lane, or reversing a prior ruling) and briefs them with those findings and the hard constraints only. A TAKE that changes a sample, a flag or a claim carries its replacement text, which the vet has run or tested in a scratch copy (a `git worktree`, never `git stash`: every worktree shares one stash list) and saves as a diff under `todos/` with its rulings; the fix applies that text verbatim, and a TAKE the vet cannot run is a DEFER. Forge stops once with the rulings; the user confirms or overrides them. Replacement text the vet did not test, whether an override at the stop or a later change and even on the user's instruction, goes back to the vet before it lands.
 2. **Fix.** Start from a clean tree (`git status --porcelain` prints nothing) and record HEAD in the cursor as the pre-fix SHA. Land the TAKEs, `git add -N` any new file so the re-review diff sees it, and count the fix done only when the project's tests pass on their exit code (`/pb-review --no-auto-commit` holds the commit if the user wants signoff first). A fix that approximates a spec runs against the cases the spec names before re-review.
 3. **Re-review.** An independent pass on the diff from the pre-fix SHA to the working tree, committed or not: the fixes are a new surface. Findings go back to the vet. When they are counterexamples to a fix that approximates a spec (a regex standing in for a parser), propose the instrument change at round 1, not at the cap. A finding on what a sentence says, where a fix already reworded that sentence for an earlier finding, is a design question, not a TAKE, unless a check settles it (a wrong flag, path or quotation stays a TAKE). The stop puts the question to the user at that round, not at the cap; a new wording the user picks goes to the vet as a TAKE. A change pulled out of the release whose command was versioned only for it is removed by rebuilding the range without it while the range is unpushed, not by a forward revert, which leaves a second version change in the same release. Once pushed, revert the body only and drop its words from `version_notes`; the version stays.
 
@@ -160,7 +160,7 @@ This file is the `/pb-resume` hook for the arc. Where `/pb-resume` tells you the
 
 ## External Actions Stop Hard
 
-Opening a PR, merging, syncing to remote, and releasing are stops under the global External Action Gate in `~/.claude/CLAUDE.md`, which also holds the GitHub Artifact Register. Forge states each and waits for the approval that gate requires, so you never tag a release on a reflex. Before Land, read what the previous Land left: its deploy runs, its release notes if it published any, and the traps its cursor logged; release docs (the CHANGELOG cut, the notes) follow the final code commit. Self-gate never saw them: run handcraft on the CHANGELOG cut and check it against the register before committing it.
+Opening a PR, merging, syncing to remote, and releasing are stops under the global External Action Gate in `~/.claude/CLAUDE.md`, which also holds the GitHub Artifact Register. Forge states each and waits for the approval that gate requires, so you never tag a release on a reflex. Before Land, read what the previous Land left: its deploy runs, its release notes if it published any, and the traps its cursor logged; release docs (the CHANGELOG cut, the notes) follow the final code commit. Self-gate never saw them: before the cut is committed and the PR merged, read the cut, the notes and the PR title against `git diff <last-tag>..HEAD` as `/pb-release` Steps 2.1 and 2.4 read the CHANGELOG and notes; then run handcraft on the cut and check it against the register. These checks, not the Self-gate chain, are the gate for a commit that changes only release docs.
 
 ---
 
