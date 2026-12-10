@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`/pb-evolve` v2.1.2.** Purpose says the cycle runs in a checkout of this playbook or a fork; each rule is stated without the dated cycle behind it; the memory source is read where its root exists.
 - **`/pb-llm-guidelines` v1.4.1.** Rules are stated without the incidents behind them.
 - **`/pb-documentation` v1.2.1.** The Definition of Done rule covers any multi-step command or procedure.
 - **`/pb-todo-implement` v1.4.1.** Approved-plan mode names the user.

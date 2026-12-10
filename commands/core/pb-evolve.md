@@ -6,15 +6,15 @@ difficulty: "beginner"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-standards', 'pb-preamble', 'pb-design-rules']
-last_reviewed: "2026-11-05"
-version: "2.1.1"
-version_notes: "v2.1.1: Step 3 names the trend measures and leaves their values to the cycle record; the Q3 baseline table is gone."
+last_reviewed: "2026-12-10"
+version: "2.1.2"
+version_notes: "v2.1.2: Purpose says the cycle runs in a checkout of this playbook or a fork; each rule is stated without the dated cycle behind it; the memory source is read where its root exists."
 breaking_changes: ['Quarterly calendar dates, Evolution Manager, review meeting and pre-evolution checklist removed', 'Steps 1.5 and 4-11 replaced: no evolution-snapshot.py, evolution-log.py or evolution-diff.py step; rollback is a redeploy of the previous tag', 'Report, dashboard, log-structure and rollback-report templates removed', 'Step 0 Intake added: the cycle closes only when scripts/feedback-harvest.py exits 0']
 ---
 
 # Evolve Playbooks to Match Claude Capabilities
 
-**Purpose:** Once a quarter, or when a model or harness release lands, take in the feedback every repo has written about the playbook, check each surface against what the model can now do, and ship the changes. One owner, many repos.
+**Purpose:** Once a quarter, or when a model or harness release lands, take in the feedback every repo has written about the playbook, check each surface against what the model can now do, and ship the changes. Runs in a checkout of this playbook or a fork: its scripts and workflows are not installed.
 
 **Mindset:** Apply `/pb-preamble` thinking (challenge what is still true, past rulings included) and `/pb-design-rules` thinking (does each command still earn its clarity and simplicity?). The evidence is the sessions' feedback and the vendor's docs, never the model's account of itself.
 
@@ -37,7 +37,7 @@ python3 scripts/feedback-harvest.py --init    # once per machine: writes todos/e
 python3 scripts/feedback-harvest.py; echo "exit $?"
 ```
 
-`todos/evolve/harvest.toml` is untracked and holds this machine's specifics: `repos` (roots holding `<org>/<repo>/todos/`), `memory` and `private` (orgs whose notes are flagged; required, may be empty). The harvester reads every `<root>/<org>/<repo>/todos/` and the Claude memory `feedback_*.md` files, keys each item on its normalised text, and writes `todos/evolve/digest-YYYY-MM-DD.md`. It never writes the ledger.
+`todos/evolve/harvest.toml` is untracked and holds this machine's specifics: `repos` (roots holding `<org>/<repo>/todos/`), `memory` and `private` (orgs whose notes are flagged; required, may be empty). The harvester reads every `<root>/<org>/<repo>/todos/` and, where the `memory` root exists, its `feedback_*.md` files, keys each item on its normalised text, and writes `todos/evolve/digest-YYYY-MM-DD.md`. It never writes the ledger.
 
 | Exit | Meaning | Do |
 |------|---------|----|
@@ -80,7 +80,7 @@ Open the cycle record, `todos/evolve-YYYY-qN/`: `inputs.md` (taken and deferred 
 
 What changed since the last cycle: tiers and their speed or cost, context windows, tools, harness features and defaults.
 
-Fetch the vendor's current prompting guidance and harness docs to disk and extract `ground-truth.md`. The model under review is not a reliable witness to its own capabilities: the 2026-06 Fable trial and a 2026-09 research subagent both asserted capability facts the docs contradicted. A capability claim that is not in the ground-truth file does not enter the review.
+Fetch the vendor's current prompting guidance and harness docs to disk and extract `ground-truth.md`. The model under review is not a reliable witness to its own capabilities. A capability claim that is not in the ground-truth file does not enter the review.
 
 ## Step 3: Help or Constrain
 
@@ -88,9 +88,9 @@ Fetch the vendor's current prompting guidance and harness docs to disk and extra
 
 **The line.** A surface earns its place when it carries what the model cannot derive from the repo or would not do by default:
 
-- Decisions and consent boundaries the owner made
+- Decisions and consent boundaries the maintainer made
 - This project's conventions, couplings and gotchas
-- Behaviours the vendor documents as needing instruction (response length and scope, as of 2026-09)
+- Behaviours the vendor documents as needing instruction (for example, response length and scope)
 - Checks that execute: a test, a guard, a hook
 
 It constrains when it:
@@ -102,9 +102,9 @@ It constrains when it:
 
 **Where to look, by cost.** Auto-loaded surfaces first (generated global and project CLAUDE.md, the memory index): every line is paid every session and cannot be corrected mid-session. Then commands that chain or stack checks. On-demand reference commands last: they cost nothing until invoked, so review them only when a finding points there.
 
-**Two-sided, by rule.** Before proposing any cut, name at least one place where the model needs *more* structure, with evidence, or state that you looked and found none. A review that only deletes is a prune machine run one line at a time. The 2026-09 panel of four argued deletion and nobody argued addition, while the one addition that cycle (a scope rule) answered a documented weakness.
+**Two-sided, by rule.** Before proposing any cut, name at least one place where the model needs *more* structure, with evidence, or state that you looked and found none. A review that only deletes is a prune machine run one line at a time.
 
-**Deletion needs evidence, not self-report.** The model judging the rules is the model the rules govern, and "I would do that anyway" is the one claim it cannot make about itself. Cut a behavioural rule on vendor documentation or on observed sessions, never on the model's account of its own defaults. The 2026-09 session that argued verification is native also repeated the cheapest-surface mistake its own memory warned about.
+**Deletion needs evidence, not self-report.** The model judging the rules is the model the rules govern, and "I would do that anyway" is the one claim it cannot make about itself. Cut a behavioural rule on vendor documentation or on observed sessions, never on the model's account of its own defaults.
 
 **Scope:** this review changes what commands say. It does not retire commands; retirement stays a single human decision.
 
@@ -129,7 +129,7 @@ Then regenerate with `/pb-claude-project` and `/pb-claude-global` and diff befor
 
 Release each version with `/pb-release`. The push, the tag and the GitHub release are three separately approved actions under the external action gate; never push a tag in the same command as a branch.
 
-If a deploy breaks a site, redeploy the previous tag (rehearsed 2026-09-24, about a minute for both), then fix forward on main:
+If a deploy breaks a site, redeploy the previous tag, then fix forward on main:
 
 ```bash
 gh workflow run deploy-docs.yml --ref <prev-tag>
