@@ -6,14 +6,14 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-resume', 'pb-forge', 'pb-huddle', 'pb-evolve', 'pb-review-hygiene']
-last_reviewed: "2026-12-01"
+last_reviewed: "2026-12-10"
 version: "1.2.0"
-version_notes: "v1.2.0: A row the user ruled on in the opening request carries that ruling as its lean and comes to the stop only if the vet finds a gap. Skip the round when nothing needs a ruling, not by item count."
+version_notes: "v1.2.0: A row the user ruled on in the opening request carries that ruling as its lean and comes to the stop only if the vet finds a gap. Skip the round when nothing needs a ruling, not by item count. Inbox notes are notes left for this project; every DONE row names the commit or release read and its date."
 breaking_changes: []
 ---
 # Settle Leftovers to a Clean Baseline
 
-`/pb-settle` works down what earlier sessions left behind: recap findings, notes from other projects, open proposals, stale plans, pending PRs and pins. It rules on each item, lands the small ones now, gives the rest a durable home, and stops at a stated clean baseline before new work starts. It runs after `/pb-resume`, never inside it: resume rebuilds context and proposes; settling the list is a separate decision.
+`/pb-settle` works down what earlier sessions left behind: recap findings, notes left for this project, open proposals, stale plans, pending PRs and pins. It rules on each item, lands the small ones now, gives the rest a durable home, and stops at a stated clean baseline before new work starts. It runs after `/pb-resume`, never inside it: resume rebuilds context and proposes; settling the list is a separate decision.
 
 **Resource Hint:** opus - rulings on mixed items, a lead's vet, and a release call.
 
@@ -47,7 +47,7 @@ Write the round's falsifier before ruling on any row: the observable checks that
 
 ### 2. Intake
 
-One table, one row per leftover: source, claim, check (measured, inferred or unverified), lean. Sources are everything `/pb-resume` proposed plus whatever else the project keeps: notes other projects left, open PRs and dependency bumps, red CI, plan and sketch files, open cursors, stashes. A status line that claims open work is checked against the artifact before it gets a lean: plans marked open are often already shipped.
+One table, one row per leftover: source, claim, check (measured, inferred or unverified), lean. Sources are everything `/pb-resume` proposed plus whatever else the project keeps: notes left for this project, open PRs and dependency bumps, red CI, plan and sketch files, open cursors, stashes. A status line that claims open work is checked against the artifact before it gets a lean: plans marked open are often already shipped.
 
 ### 3. Fold in, or give it a home
 
@@ -58,8 +58,8 @@ A note is a suggestion: a sound one can still be rejected for fit. A row lands i
 | TAKE | lands in this round |
 | OWN ARC | its own Frame-stage `/pb-forge` deliverable, its cursor written before the round closes so the next resume lists it |
 | DEFER | a named later cycle (`/pb-evolve`, a dated plan) that will read it, and what waiting costs |
-| REJECT | with the reason, where the source's next reader looks (the recap archive, a ledger, the closed PR), so it is not proposed again |
-| DONE | the artifact that shows it already shipped; for a finding, a check that its whole cited text is present on main in a file the failing session loads or the source it is generated or copied from, covers the stage where the failure happened, and was absent from every file the failing session loaded, as of the release it ran or, when it ran main or its release is unknown, as of main at the end of the failure's day (the report's, when it has none); the ruling names the commit or release it read, with its date, and without one it is not DONE |
+| REJECT | with the reason, where the source's next reader looks (the recap archive, a decision log, the closed PR), so it is not proposed again |
+| DONE | the artifact that shows it already shipped, naming the commit or release read and its date. For a finding: its whole cited text is on main in a file the failing session loads (or that file's source), covers the stage where the failure happened, and was absent from every file that session loaded. Read those files as of the release the session ran; if it ran main or an unknown release, as of main at the end of the failure's day (the report's, when the failure has no date). Without that check it is not DONE |
 
 A deferral nobody will read is a rejection with a delay: reject it. Rows that act on a remote or live infrastructure, cannot be undone, or need the user's hands leave the batch as their own gated stops; for a step taken in another tool's UI, confirm the user has the control there before writing the step up. The round must not become the next planning cycle.
 
