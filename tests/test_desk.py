@@ -62,10 +62,10 @@ def _need(tool: str) -> str:
 class Kit:
     """A source dir, a desk wired to it, and the environment both run in."""
 
-    def __init__(self, tmp: Path):
+    def __init__(self, tmp: Path, desk: Path | None = None):
         self.tmp = tmp
         self.src = tmp / "src"
-        self.desk = tmp / "desk"
+        self.desk = desk or tmp / "desk"
         (tmp / "home").mkdir()
         (tmp / "t").mkdir()
         tools = tmp / "tools"
@@ -124,10 +124,10 @@ class Kit:
             else:
                 _ = path.write_text(json.dumps(value))
 
-    def git(self, *args: str) -> str:
+    def git(self, *args: str, at: Path | None = None) -> str:
         r = subprocess.run(
             [_need("git"), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
-             "-c", "commit.gpgsign=false", "-C", str(self.desk), *args],
+             "-c", "commit.gpgsign=false", "-C", str(at or self.desk), *args],
             capture_output=True, text=True, env=self.env,
         )
         assert r.returncode == 0, r.stderr
@@ -659,3 +659,194 @@ def test_watch_refuses_a_bad_glob(kit: Kit, glob: str, why: str):
     r = kit.check()
     assert r.returncode == 2, r.stderr
     assert f"watch {glob}: {why}" in r.stderr
+
+
+
+# '# layout: nested'
+
+NESTED = "# layout:\tnested\n"
+
+
+def nested(tmp: Path, ignore: dict[str, str] | None = None, where: str = "todos/desk") -> Kit:
+    """A desk at <proj>/<where>, its entries at the desk root, in a parent repo with the given files committed."""
+    proj = tmp / "proj"
+    proj.mkdir()
+    kit = Kit(tmp, proj / where)
+    _ = kit.git("init", "-q", "-b", "main", at=proj)
+    _ = kit.put("README.md", "project\n", proj)
+    for rel, text in (ignore if ignore is not None else {".gitignore": "todos/\n"}).items():
+        _ = kit.put(rel, text, proj)
+    _ = kit.git("add", "--", "README.md", *(ignore if ignore is not None else {".gitignore": ""}), at=proj)
+    _ = kit.git("commit", "-q", "-m", "p", at=proj)
+    kit.proj = proj
+    kit.allowlist(body="notes\thand-written notes\nplan.md\tthe plan\n", header=NESTED)
+    _ = kit.put("notes/a.md", "a\n", kit.desk)
+    _ = kit.put("plan.md", "p\n", kit.desk)
+    return kit
+
+
+@pytest.mark.parametrize("ignore", [
+    {".gitignore": "todos/\n"},
+    {".gitignore": "todos/desk/\n"},
+    {"todos/.gitignore": "desk/\n"},
+])
+def test_nested_desk_under_an_ignored_todos_passes(tmp_path: Path, ignore: dict[str, str]):
+    kit = nested(tmp_path, ignore)
+    _ = kit.commit()
+    r = kit.check()
+    assert r.returncode == 0, r.stderr
+    assert kit.push().returncode == 0
+
+
+def test_nested_desk_pushes_from_a_hook_environment(tmp_path: Path):
+    kit = nested(tmp_path)
+    head = kit.commit()
+    r = kit.run(".githooks/pre-push", "origin", URL, env={"GIT_DIR": ".git"},
+                stdin=f"refs/heads/main {head} refs/heads/main {ZERO}\n")
+    assert r.returncode == 0, r.stderr
+
+
+def test_nested_desk_refuses_sync(tmp_path: Path):
+    kit = nested(tmp_path)
+    r = kit.sync()
+    assert r.returncode == 2
+    assert "nested desk: edited in place, nothing to sync" in r.stderr
+
+
+def nested_refusal(kit: Kit, why: str) -> None:
+    _ = kit.commit()
+    r = kit.check()
+    assert r.returncode == 1, r.stderr
+    assert why in r.stderr
+    assert kit.push().returncode != 0
+
+
+def test_nested_desk_refuses_an_info_exclude_rule(tmp_path: Path):
+    kit = nested(tmp_path, {})
+    _ = kit.put(".git/info/exclude", "todos/\n", kit.proj)
+    nested_refusal(kit, "todos/desk is ignored by .git/info/exclude, not by a .gitignore the parent tracks")
+
+
+def test_nested_desk_refuses_a_global_excludes_rule(tmp_path: Path):
+    kit = nested(tmp_path, {})
+    excludes = kit.put("excludes", "todos/\n", tmp_path)
+    cfg = kit.put("gitconfig", f"[core]\n\texcludesFile = {excludes}\n", tmp_path)
+    kit.env["GIT_CONFIG_GLOBAL"] = str(cfg)
+    nested_refusal(kit, f"is ignored by {excludes}, not by a .gitignore the parent tracks")
+
+
+def test_nested_desk_refuses_a_tracked_file_named_as_a_clone_setting(tmp_path: Path):
+    kit = nested(tmp_path, {"ignore-rules": "todos/\n"})
+    cfg = kit.put("gitconfig", f"[core]\n\texcludesFile = {kit.proj / 'ignore-rules'}\n", tmp_path)
+    kit.env["GIT_CONFIG_GLOBAL"] = str(cfg)
+    nested_refusal(kit, "ignore-rules, not by a .gitignore the parent tracks")
+
+
+def test_nested_desk_reads_the_parent_with_the_parent_git(tmp_path: Path):
+    """With the desk's GIT_DIR inherited, the desk's own tracked .gitignore would vouch for the parent's."""
+    kit = nested(tmp_path, {})
+    _ = kit.put(".gitignore", "todos/\n", kit.proj)
+    _ = kit.commit()
+    r = kit.run("bin/check.sh", env={"GIT_DIR": str(kit.desk / ".git")})
+    assert r.returncode == 1, r.stderr
+    assert "not by a .gitignore the parent tracks" in r.stderr
+
+
+def test_nested_desk_refuses_an_untracked_gitignore(tmp_path: Path):
+    kit = nested(tmp_path, {})
+    _ = kit.put(".gitignore", "todos/\n", kit.proj)
+    nested_refusal(kit, "todos/desk is ignored by .gitignore, not by a .gitignore the parent tracks")
+
+
+def test_nested_desk_refuses_a_negated_rule(tmp_path: Path):
+    kit = nested(tmp_path, {".gitignore": "todos/*\n!todos/desk/\n"})
+    nested_refusal(kit, "the parent project does not ignore todos/desk")
+
+
+def test_nested_desk_refuses_no_rule(tmp_path: Path):
+    kit = nested(tmp_path, {})
+    nested_refusal(kit, "the parent project does not ignore todos/desk")
+
+
+def test_nested_desk_refuses_a_parent_that_tracks_files_in_it(tmp_path: Path):
+    kit = nested(tmp_path)
+    _ = kit.put("tracked.md", "t\n", kit.desk)
+    # Committed before the desk was a repo, as when a project tracked the dir first.
+    _ = (kit.desk / ".git").rename(kit.tmp / "desk.git")
+    _ = kit.git("add", "-f", "--", "todos/desk/tracked.md", at=kit.proj)
+    _ = kit.git("commit", "-q", "-m", "oops", at=kit.proj)
+    _ = (kit.tmp / "desk.git").rename(kit.desk / ".git")
+    (kit.desk / "tracked.md").unlink()
+    nested_refusal(kit, "the parent project tracks files under todos/desk")
+
+
+@pytest.mark.parametrize("where", ["notes/desk", "desk", "todos/sub/desk", "sub/todos/desk"])
+def test_nested_desk_refuses_a_place_outside_todos(tmp_path: Path, where: str):
+    kit = nested(tmp_path, {".gitignore": "/notes/\n/desk/\n/todos/\n/sub/\n"}, where)
+    nested_refusal(kit, "nested desk: not at <project>/todos/<name> of a git project")
+
+
+def test_nested_desk_refuses_a_parent_that_is_not_a_repo(tmp_path: Path):
+    kit = Kit(tmp_path, tmp_path / "plain" / "todos" / "desk")
+    kit.allowlist(body="plan.md\tthe plan\n", header=NESTED)
+    _ = kit.put("plan.md", "p\n", kit.desk)
+    nested_refusal(kit, "nested desk: not at <project>/todos/<name> of a git project")
+
+
+def test_nested_desk_refuses_an_unlisted_file_and_reports_an_absent_one(tmp_path: Path):
+    kit = nested(tmp_path)
+    _ = kit.put("stray.md", "s\n", kit.desk)
+    (kit.desk / "plan.md").unlink()
+    r = kit.check()
+    assert r.returncode == 1
+    assert "not on ALLOWLIST (untracked): stray.md" in r.stderr
+    assert "listed but absent from the desk: plan.md" in r.stderr
+
+
+def test_nested_desk_refuses_a_gitignored_file(tmp_path: Path):
+    kit = nested(tmp_path)
+    _ = (kit.desk / ".gitignore").write_text(".DS_Store\n*.png\n")
+    _ = kit.put("notes/x.png", "x\n", kit.desk)
+    r = kit.check()
+    assert r.returncode == 1
+    assert "gitignored in the desk, so never backed up: notes/x.png" in r.stderr
+
+
+@pytest.mark.parametrize(("rel", "link", "why"), [
+    ("notes/.envrc", False, "never-list (pushed): notes/.envrc"),
+    ("stray.txt", False, "not on ALLOWLIST (pushed): stray.txt"),
+    ("notes/link", True, "link or gitlink (pushed): notes/link"),
+])
+def test_nested_push_refuses_a_bad_path_anywhere_in_the_range(tmp_path: Path, rel: str, link: bool, why: str):
+    kit = nested(tmp_path)
+    _ = kit.commit()
+    added_then_removed(kit, rel, link)
+    r = kit.push()
+    assert r.returncode == 1
+    assert why in r.stderr
+
+
+@pytest.mark.parametrize(("body", "why"), [
+    ("# sub:\tm\nplan.md\tx\n", "a nested desk is edited in place"),
+    ("# src:\t/x\nplan.md\tx\n", "a nested desk is edited in place"),
+    ("# watch:\tnotes/*\nplan.md\tx\n", "a nested desk is edited in place"),
+    ("plan.fragment.md\tx\n# filter:\tplan.md\tclaude-settings\n", "a nested desk is edited in place"),
+    ("notes/a.md\tx\n", "notes/a.md: a nested desk lists top-level entries only"),
+    ("# excluded:\tnotes/old\tx\nplan.md\tx\n", "notes/old: a nested desk lists top-level entries only"),
+    ("bin\tx\n", "bin is the desk's own file"),
+    ("README.md\tx\n", "README.md is the desk's own file"),
+    ("# layout:\tnested\nplan.md\tx\n", "more than one '# layout:' line"),
+])
+def test_nested_desk_refuses_a_sibling_directive_or_a_deep_path(tmp_path: Path, body: str, why: str):
+    kit = nested(tmp_path)
+    kit.allowlist(body=body, header=NESTED)
+    r = kit.check()
+    assert r.returncode == 2, r.stderr
+    assert why in r.stderr
+
+
+def test_an_unknown_layout_is_refused(kit: Kit):
+    kit.allowlist(header=f"# layout:\tflat\n# sub:\tmirror\n# src:\t{kit.src}\n")
+    r = kit.check()
+    assert r.returncode == 2
+    assert "unknown layout 'flat'" in r.stderr

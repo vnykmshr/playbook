@@ -5,7 +5,8 @@
 # "# filter:<TAB>live path<TAB>name" stores the named filter's output of a live file as the listed
 # <stem>.fragment.<ext>; the filters are defined here, so ALLOWLIST stays data and runs no code.
 # "# watch:<TAB>glob" names live dirs that sync reports when neither listed nor excluded; '*' only as a
-# whole component.
+# whole component. "# layout:<TAB>nested" marks a desk edited in place under a parent project's ignored
+# todos/: no sub, src, filter or watch, and each listed path is a top-level entry of the desk.
 
 # Never tracked, whatever the list says. Names only; content is gitleaks' job. The private-notes
 # rule matches paths under todos/ only, never the bare word, so a file that merely names it still syncs.
@@ -87,16 +88,17 @@ filter_name() { # filter_name <listed path>: the filter's name, or rc 1 when the
     return 1
 }
 
-# parse_allowlist <file> <desk> [live]: fills SUB, ALLOW_PATHS, ALLOW_REASONS, EXCLUDED_PATHS, FILTER_*
-# and WATCH; rc 2 on any bad line. With "live" it also resolves SRC and refuses an entry that is the
-# desk or an ancestor of it; without, it needs no live config, so it runs on a fresh clone.
+# parse_allowlist <file> <desk> [live]: fills LAYOUT, SUB, AT (the prefix of a listed path in the repo),
+# ALLOW_PATHS, ALLOW_REASONS, EXCLUDED_PATHS, FILTER_* and WATCH; rc 2 on any bad line. With "live" it
+# also resolves SRC and refuses an entry that is the desk or an ancestor of it; without, it needs no
+# live config, so it runs on a fresh clone.
 parse_allowlist() {
     local file="$1" mode="${3:-}" desk n=0 nsub=0 nsrc=0 srcraw="" line kind path reason i j a b err=0 why live
     [[ -z "$mode" || "$mode" == live ]] || { echo "parse_allowlist: bad mode '$mode'" >&2; return 2; }
     desk="$(cd "$2" && pwd -P)"
-    SUB=""; SRC=""; ALLOW_PATHS=(); ALLOW_REASONS=(); EXCLUDED_PATHS=()
+    LAYOUT=sibling; SUB=""; AT=""; SRC=""; ALLOW_PATHS=(); ALLOW_REASONS=(); EXCLUDED_PATHS=()
     FILTER_LIVE=(); FILTER_NAME=(); FILTER_STORED=(); WATCH=()
-    local all=() name stored f x probe star
+    local all=() name stored f x probe star nlayout=0
     while IFS= read -r line || [[ -n "$line" ]]; do
         n=$((n + 1))
         kind=allow
@@ -104,6 +106,10 @@ parse_allowlist() {
             "# excluded:"$'\t'*) kind=excluded; line="${line#\# excluded:$'\t'}" ;;
             "# sub:"$'\t'*) SUB="${line#\# sub:$'\t'}"; nsub=$((nsub + 1)); continue ;;
             "# src:"$'\t'*) srcraw="${line#\# src:$'\t'}"; nsrc=$((nsrc + 1)); continue ;;
+            "# layout:"$'\t'*)
+                LAYOUT="${line#\# layout:$'\t'}"; nlayout=$((nlayout + 1))
+                [[ "$LAYOUT" == nested ]] || { echo "ALLOWLIST:$n: unknown layout '$LAYOUT'" >&2; err=1; }
+                continue ;;
             "# filter:"$'\t'*)
                 line="${line#\# filter:$'\t'}"
                 path="${line%%$'\t'*}"; name=""
@@ -174,15 +180,29 @@ parse_allowlist() {
         [[ $f -eq 1 ]] || { echo "ALLOWLIST: '# filter:' for ${FILTER_LIVE[$i]} needs a listed ${FILTER_STORED[$i]}" >&2; err=1; }
         i=$((i + 1))
     done
-    if [[ $nsub -ne 1 ]]; then echo "ALLOWLIST: need exactly one '# sub:' line, found $nsub" >&2; err=1
-    elif [[ "$SUB" == */* ]] || bad_shape "$SUB" >/dev/null; then echo "ALLOWLIST: bad mirror dir '$SUB'" >&2; err=1
-    fi
-    if [[ $nsrc -ne 1 ]]; then echo "ALLOWLIST: need exactly one '# src:' line, found $nsrc" >&2; err=1
-    elif [[ -z "$srcraw" ]]; then echo "ALLOWLIST: '# src:' is empty" >&2; err=1
+    [[ $nlayout -le 1 ]] || { echo "ALLOWLIST: more than one '# layout:' line" >&2; err=1; }
+    if [[ "$LAYOUT" == nested ]]; then
+        [[ $nsub -eq 0 && $nsrc -eq 0 && ${#FILTER_LIVE[@]} -eq 0 && ${#WATCH[@]} -eq 0 ]] ||
+            { echo "ALLOWLIST: a nested desk is edited in place: no '# sub:', '# src:', '# filter:' or '# watch:'" >&2; err=1; }
+        for path in ${all[@]+"${all[@]}"}; do
+            [[ "$path" != */* ]] || { echo "ALLOWLIST: $path: a nested desk lists top-level entries only" >&2; err=1; }
+            for x in ALLOWLIST README.md .gitignore bin .githooks; do
+                [[ "$path" != "$x" ]] || { echo "ALLOWLIST: $path is the desk's own file" >&2; err=1; }
+            done
+        done
+    else
+        if [[ $nsub -ne 1 ]]; then echo "ALLOWLIST: need exactly one '# sub:' line, found $nsub" >&2; err=1
+        elif [[ "$SUB" == */* ]] || bad_shape "$SUB" >/dev/null; then echo "ALLOWLIST: bad mirror dir '$SUB'" >&2; err=1
+        fi
+        if [[ $nsrc -ne 1 ]]; then echo "ALLOWLIST: need exactly one '# src:' line, found $nsrc" >&2; err=1
+        elif [[ -z "$srcraw" ]]; then echo "ALLOWLIST: '# src:' is empty" >&2; err=1
+        fi
+        AT="$SUB/"
     fi
     [[ $err -eq 0 ]] || return 2
     [[ ${#ALLOW_PATHS[@]} -gt 0 ]] || { echo "ALLOWLIST: no entries" >&2; return 2; }
     [[ "$mode" == live ]] || return 0
+    [[ "$LAYOUT" != nested ]] || { echo "nested desk: edited in place, nothing to sync" >&2; return 2; }
     case "$srcraw" in
         "~/"*) SRC="$HOME/${srcraw#\~/}" ;;
         /*) SRC="$srcraw" ;;
@@ -203,13 +223,13 @@ parse_allowlist() {
     [[ $err -eq 0 ]] || return 2
 }
 
-# The desk's own files; anything else outside $SUB/<listed path> fails.
+# The desk's own files; anything else outside $AT<listed path> fails.
 OWN=(ALLOWLIST README.md .gitignore bin/lib.sh bin/sync.sh bin/check.sh bin/drill.sh .githooks/pre-push)
 
-covered() { # covered <repo path>: rc 0 when it is an own file or under $SUB/<listed path>
+covered() { # covered <repo path>: rc 0 when it is an own file or under $AT<listed path>
     local f="$1" x
     for x in "${OWN[@]}"; do [[ "$f" == "$x" ]] && return 0; done
-    for x in "${ALLOW_PATHS[@]}"; do [[ "$f" == "$SUB/$x" || "$f" == "$SUB/$x"/* ]] && return 0; done
+    for x in "${ALLOW_PATHS[@]}"; do [[ "$f" == "$AT$x" || "$f" == "$AT$x"/* ]] && return 0; done
     return 1
 }
 
@@ -221,7 +241,7 @@ range_hits() { # range_hits <range>: each path added or changed in <range> throu
         # listed; skip it like a deletion, or the push that moves its line fails as not covered.
         skip=0
         for e in ${EXCLUDED_PATHS[@]+"${EXCLUDED_PATHS[@]}"}; do
-            [[ "$path" == "$SUB/$e" || "$path" == "$SUB/$e"/* ]] && { skip=1; break; }
+            [[ "$path" == "$AT$e" || "$path" == "$AT$e"/* ]] && { skip=1; break; }
         done
         [[ $skip -eq 1 ]] && continue
         mode="${meta#:* }"; mode="${mode%% *}"

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Copy exactly the ALLOWLIST paths from the live source into $SUB/. The live file is the source:
-# unlisted paths and any edit made under $SUB/ are overwritten, and a file deleted live is deleted
-# here, so read the D lines before committing. Every check runs on the stage before it lands.
+# Copy exactly the ALLOWLIST paths from the live source into $SUB/; a nested desk has no source and is
+# refused. The live file is the source: unlisted paths and any edit made under $SUB/ are overwritten,
+# and a file deleted live is deleted here, so read the D lines before committing. Every check runs on
+# the stage before it lands.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
