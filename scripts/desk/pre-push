@@ -2,6 +2,8 @@
 # Second net, for hand commits: bin/sync.sh is the primary guard. Scans exactly the commits leaving
 # the box, so --no-verify commits and ones made before core.hooksPath was set are covered too.
 set -euo pipefail
+# A replace ref would show both scans a commit other than the one the push sends.
+export GIT_NO_REPLACE_OBJECTS=1
 
 root="$(git rev-parse --show-toplevel)"
 
@@ -39,6 +41,8 @@ while read -r _lref lsha _rref rsha; do
     range="$rsha..$lsha"
     git cat-file -e "$rsha^{commit}" 2>/dev/null || range="$lsha"   # new ref, or remote sha not here: everything reachable
     git rev-list "$range" >/dev/null              # gitleaks exits 0 on a bad range; fail here instead
+    # Neither scan sees what a merge itself adds: git log -p and diff-tree print no diff for one.
+    [[ -z "$(git rev-list --merges "$range")" ]] || { echo "pre-push: a merge commit in $range; push refused" >&2; exit 1; }
     range_hits "$range"
     # Attributes (-diff, binary, textconv) and color.ui=always hide a diff from gitleaks.
     leaks git "$root" --no-banner --redact --log-opts="--text --no-textconv --no-color $range"

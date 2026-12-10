@@ -567,6 +567,69 @@ def test_push_refuses_a_bad_name_under_an_excluded_path(kit: Kit, rel: str, link
     assert why in r.stderr
 
 
+def test_push_refuses_an_excluded_path_never_listed_in_the_range(kit: Kit):
+    kit.allowlist("CLAUDE.md\tinstructions\nnotes\tnotes\n# excluded:\tprivate\tnot backed up\n")
+    _ = kit.synced()
+    added_then_removed(kit, "mirror/private/n.md")
+    assert kit.check().returncode == 0
+    r = kit.push()
+    assert r.returncode == 1
+    assert "not on ALLOWLIST (pushed): mirror/private/n.md" in r.stderr
+
+
+def test_push_reads_the_root_commit(kit: Kit):
+    _ = kit.put("stray.txt", "s\n", kit.desk)
+    assert kit.sync().returncode == 1
+    _ = kit.commit("root")
+    (kit.desk / "stray.txt").unlink()
+    _ = kit.commit("drop the stray")
+    assert kit.check().returncode == 0
+    r = kit.push()
+    assert r.returncode == 1
+    assert "not on ALLOWLIST (pushed): stray.txt" in r.stderr
+
+
+def test_push_refuses_a_malformed_allowlist_anywhere_in_the_range(kit: Kit):
+    _ = kit.synced()
+    good = (kit.desk / "ALLOWLIST").read_text()
+    _ = (kit.desk / "ALLOWLIST").write_text(good + "bad*line\tx\n")
+    bad = kit.commit("break")
+    _ = (kit.desk / "ALLOWLIST").write_text(good)
+    _ = kit.commit("mend")
+    assert kit.check().returncode == 0
+    r = kit.push()
+    assert r.returncode == 1
+    assert f"ALLOWLIST missing or malformed at {bad} (pushed)" in r.stderr
+
+
+def test_push_scans_the_commit_a_replace_ref_hides(kit: Kit):
+    _ = kit.synced()
+    _ = (kit.desk / "mirror" / "notes" / "a.md").write_text(f"{CANARY}\n")
+    head = kit.commit("by hand")
+    clean = kit.git("commit-tree", f"{head}^^{{tree}}", "-p", f"{head}^", "-m", "clean")
+    _ = kit.git("replace", head, clean)
+    assert CANARY not in kit.git("log", "-p", "-1", head)
+    r = kit.push()
+    assert r.returncode == 1
+    assert "leaks found" in r.stderr
+
+
+def test_push_refuses_a_merge_commit(kit: Kit):
+    _ = kit.synced()
+    _ = kit.git("checkout", "-q", "-b", "side")
+    _ = (kit.desk / "mirror" / "notes" / "s.md").write_text("s\n")
+    _ = kit.commit("side")
+    _ = kit.git("checkout", "-q", "main")
+    _ = kit.git("merge", "-q", "--no-ff", "--no-commit", "side")
+    _ = (kit.desk / "mirror" / "notes" / "m.md").write_text(f"{CANARY}\n")
+    _ = kit.commit("merge")
+    assert CANARY not in kit.git("log", "-p")
+    assert kit.check().returncode == 0
+    r = kit.push()
+    assert r.returncode == 1
+    assert "a merge commit in" in r.stderr
+
+
 def test_push_refuses_a_secret_anywhere_in_the_range(kit: Kit):
     _ = kit.synced()
     added_then_removed(kit, "mirror/notes/b.md", text=f"{CANARY}\n")

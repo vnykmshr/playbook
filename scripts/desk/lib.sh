@@ -266,20 +266,24 @@ covered() { # covered <repo path>: rc 0 when it is an own file or under $AT<list
     return 1
 }
 
-range_hits() { # range_hits <range>: each path added or changed in <range> through the name, list and mode rules
-    local meta path mode rc=0 e skip
-    while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
-        [[ "${meta##* }" == D ]] && continue
-        # A path moved to '# excluded:' can still appear in unpushed commits from when it was listed;
-        # it skips the coverage rule only, or the push that moves its line fails as not covered.
-        skip=0
-        for e in ${EXCLUDED_PATHS[@]+"${EXCLUDED_PATHS[@]}"}; do
-            [[ "$path" == "$AT$e" || "$path" == "$AT$e"/* ]] && { skip=1; break; }
-        done
-        mode="${meta#:* }"; mode="${mode%% *}"
-        if never_hit "$path"; then echo "never-list (pushed): $path" >&2; rc=1; fi
-        if [[ $skip -eq 0 ]] && ! covered "$path"; then echo "not on ALLOWLIST (pushed): $path" >&2; rc=1; fi
-        case "$mode" in 120000|160000) echo "link or gitlink (pushed): $path" >&2; rc=1 ;; esac
-    done < <(git log --raw --no-renames -z --format= "$1")
+# range_hits <range>: each path a commit in <range> adds or changes, through the name and mode rules and
+# the ALLOWLIST of that commit, so a path listed then, and moved to '# excluded:' since, still pushes.
+# Leaves the globals of the last commit's ALLOWLIST; run from the desk root.
+range_hits() {
+    local c meta path mode rc=0 list
+    list="$(mktemp)"
+    for c in $(git rev-list --reverse "$1"); do
+        if ! git show "$c:ALLOWLIST" >"$list" 2>/dev/null || ! parse_allowlist "$list" .; then
+            echo "ALLOWLIST missing or malformed at $c (pushed)" >&2; rc=1; continue
+        fi
+        while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
+            [[ "${meta##* }" == D ]] && continue
+            mode="${meta#:* }"; mode="${mode%% *}"
+            if never_hit "$path"; then echo "never-list (pushed): $path" >&2; rc=1; fi
+            if ! covered "$path"; then echo "not on ALLOWLIST (pushed): $path, at ${c:0:12}" >&2; rc=1; fi
+            case "$mode" in 120000|160000) echo "link or gitlink (pushed): $path" >&2; rc=1 ;; esac
+        done < <(git diff-tree -r --raw -z --no-renames --no-commit-id --root "$c")
+    done
+    rm -f "$list"
     return $rc
 }
