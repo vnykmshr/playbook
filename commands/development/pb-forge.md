@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-10"
 version: "1.11.0"
-version_notes: "v1.11.0: The vet saves each TAKE's tested replacement text as a diff under todos/ with its rulings. For a release, every finder reads the range from the last tag; before the cut is committed, the cut and notes are read as /pb-release Steps 2.1 and 2.4 say and the PR title against the same range, the gate for a release-docs commit; Land names /pb-release. A diff that changes how a network service takes input gets a /pb-tavis-security pass, run for a release and offered otherwise. A re-review round's vet lands under the user's confirmation at the first vet stop unless the user held re-review back, and stops again only at the cap, on a design question or an instrument change, or on a vet ruling that reverses or narrows a ruling the user made. An arc that starts at Execute (--arc build) still stops at Execute→Self-gate. The rule for pulling a versioned change out of a release now lives in docs/command-versioning.md. Closing the cursor repoints each file a later session reads to find open work, ignored files included; archives keep their paths."
+version_notes: "v1.11.0: The vet saves each TAKE's tested replacement text as a diff under todos/ with its rulings. For a release, every finder reads the range from the last tag; before the cut is committed, the cut and notes are read as /pb-release Steps 2.1 and 2.4 say and the PR title against the same range, the gate for a release-docs commit; Land names /pb-release. A diff that changes how a network service takes input gets a /pb-tavis-security pass, run for a release and offered otherwise. A re-review round's vet lands under the user's confirmation at the first vet stop unless the user held re-review back, and stops again only at the cap, on a design question or an instrument change, or on a vet ruling that reverses or narrows a ruling the user made. An arc that starts at Execute (--arc build) still stops at Execute→Self-gate. The rule for pulling a versioned change out of a release now lives in docs/command-versioning.md. Closing the cursor repoints each file a later session reads to find open work, ignored files included; archives keep their paths. Evidence a record cites from a worktree or scratch directory is copied under todos/."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -147,7 +147,7 @@ Forge keeps one file per deliverable at `todos/forge/{slug}.md`, under the dev-o
 - deliverable paths as they appear: sketch -> plan -> branch -> PR
 - the falsifier stated for any acceptance gate the front arc runs
 - decisions resolved at each seam, written as they are made
-- the next action, and the path of everything the next leg needs (briefs, panel records, measurements; a reviewer's record is its findings, not its transcript), under `todos/`, never only in the conversation or a session scratchpad
+- the next action, and the path of everything the next leg needs (briefs, panel records, measurements; a reviewer's record is its findings, not its transcript), under `todos/`, never only in the conversation or a session scratchpad; evidence a record cites from a worktree or scratch directory is copied under `todos/` too
 - the after-Land list: every step the plan defers to Land or the cursor's close (tracking-file rows, link and status updates, archive moves), so none rests on memory
 - one log line per stage transition
 
