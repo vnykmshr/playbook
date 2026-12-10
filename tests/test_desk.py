@@ -47,7 +47,8 @@ jq -r "$q" "$f"
 """
 
 GOOD_GH = {
-    "repos_o_desk": {"visibility": "private", "fork": False, "allow_forking": False, "forks_count": 0},
+    "repos_o_desk": {"visibility": "private", "fork": False, "allow_forking": False, "forks_count": 0,
+                     "owner": {"type": "Organization"}},
     "repos_o_desk_keys": [],
     "user": {"login": "me"},
     "repos_o_desk_collaborators": [{"login": "me"}],
@@ -254,6 +255,9 @@ def test_check_refuses_a_malformed_allowlist(kit: Kit, body: str, why: str):
     ("# sub:\tm\n", "need exactly one '# src:' line, found 0"),
     ("# sub:\tm\n# src:\t/x\n# src:\t/y\n", "need exactly one '# src:' line, found 2"),
     ("# sub:\tm/n\n# src:\t/x\n", "bad mirror dir 'm/n'"),
+    ("# sub:\tbin\n# src:\t/x\n", "mirror dir 'bin' is the desk's own"),
+    ("# sub:\t.githooks\n# src:\t/x\n", "mirror dir '.githooks' is the desk's own"),
+    ("# sub:\tBIN\n# src:\t/x\n", "mirror dir 'BIN' is the desk's own"),
     ("# sub:\tm\n# src:\t\n", "'# src:' is empty"),
 ])
 def test_check_refuses_a_bad_header(kit: Kit, header: str, why: str):
@@ -326,17 +330,67 @@ def test_sync_refuses_without_gitleaks(kit: Kit):
     assert "gitleaks not installed" in r.stderr
 
 
-@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
-def test_sync_refuses_a_secret_with_the_real_gitleaks(kit: Kit):
+ALLOW_ALL = "[extend]\nuseDefault = true\n[allowlist]\npaths = ['.*']\n"
+
+
+def real_gitleaks(kit: Kit) -> dict[str, str]:
     real = kit.tmp / "real"
     real.mkdir()
     (real / "gitleaks").symlink_to(_need("gitleaks"))
+    (real / "gh").symlink_to(kit.fakes / "gh")
+    return {"PATH": kit.env["PATH"].replace(str(kit.fakes), str(real))}
+
+
+def token() -> str:
     # Built at run time, so this file holds no token for a repository scan to find.
-    token = "ghp_" + "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(36))
-    _ = kit.put("notes/a.md", f"GITHUB_TOKEN={token}\n")
-    r = kit.sync(env={"PATH": kit.env["PATH"].replace(str(kit.fakes), str(real))})
+    return "ghp_" + "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(36))
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_sync_refuses_a_secret_with_the_real_gitleaks(kit: Kit):
+    _ = kit.put("notes/a.md", f"GITHUB_TOKEN={token()}\n")
+    r = kit.sync(env=real_gitleaks(kit))
     assert r.returncode == 1, r.stderr
     assert not (kit.desk / "mirror").exists()
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_sync_ignores_gitleaks_config_from_the_environment(kit: Kit):
+    allow_all = kit.tmp / "allow-all.toml"
+    _ = allow_all.write_text(ALLOW_ALL)
+    _ = kit.put("notes/a.md", f"GITHUB_TOKEN={token()}\n")
+    r = kit.sync(env={**real_gitleaks(kit), "GITLEAKS_CONFIG": str(allow_all)})
+    assert r.returncode == 1, r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+@pytest.mark.parametrize("plant", [".gitleaksignore", ".gitleaks.toml"])
+def test_check_refuses_an_ignored_gitleaks_config_in_the_desk(kit: Kit, plant: str):
+    _ = kit.synced()
+    with (kit.desk / ".git" / "info" / "exclude").open("a") as f:
+        _ = f.write(f"{plant}\n")
+    _ = (kit.desk / plant).write_text("x\n")
+    r = kit.check()
+    assert r.returncode == 1
+    assert f"gitleaks config in the desk: {plant}" in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_push_ignores_gitleaks_config_from_the_environment(kit: Kit):
+    allow_all = kit.tmp / "allow-all.toml"
+    _ = allow_all.write_text(ALLOW_ALL)
+    env = {**real_gitleaks(kit), "GITLEAKS_CONFIG": str(allow_all)}
+    _ = kit.synced()
+    _ = (kit.desk / "mirror" / "notes" / "a.md").write_text(f"GITHUB_TOKEN={token()}\n")
+    head = kit.commit("by hand")
+    # The planted config silences a scan that reads it.
+    bare = subprocess.run([_need("gitleaks"), "git", str(kit.desk), "--no-banner"], capture_output=True,
+                          text=True, env={**kit.env, **env}, cwd=kit.desk)
+    assert bare.returncode == 0, bare.stderr
+    r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/heads/main {head} refs/heads/main {ZERO}\n",
+                env=env)
+    assert r.returncode == 1
+    assert "leaks found" in r.stderr
 
 
 def test_a_second_sync_changes_nothing(kit: Kit):
@@ -422,6 +476,27 @@ def test_push_refuses_a_repo_that_is_not_private_and_closed(kit: Kit, field: str
     assert f"is '{shown}', not 'private false false 0'" in r.stderr
 
 
+def test_push_allows_forking_on_a_personal_repo(kit: Kit):
+    _ = kit.synced()
+    kit.answer(repos_o_desk={**GOOD_GH["repos_o_desk"], "allow_forking": True, "owner": {"type": "User"}})
+    r = kit.push()
+    assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.parametrize(("field", "value", "shown"), [
+    ("visibility", "public", "public false true 0"),
+    ("forks_count", 1, "private false true 1"),
+])
+def test_push_refuses_a_personal_repo_that_is_not_private_and_closed(kit: Kit, field: str, value: object,
+                                                                      shown: str):
+    _ = kit.synced()
+    kit.answer(repos_o_desk={**GOOD_GH["repos_o_desk"], "allow_forking": True, "owner": {"type": "User"},
+                             field: value})
+    r = kit.push()
+    assert r.returncode == 1
+    assert f"is '{shown}', not 'private false false 0'" in r.stderr
+
+
 def test_push_refuses_deploy_keys(kit: Kit):
     _ = kit.synced()
     kit.answer(repos_o_desk_keys=[{"id": 1}])
@@ -470,6 +545,20 @@ def added_then_removed(kit: Kit, rel: str, link: bool = False, text: str = "x\n"
     ("mirror/notes/link", True, "link or gitlink (pushed): mirror/notes/link"),
 ])
 def test_push_refuses_a_bad_path_anywhere_in_the_range(kit: Kit, rel: str, link: bool, why: str):
+    _ = kit.synced()
+    added_then_removed(kit, rel, link)
+    assert kit.check().returncode == 0
+    r = kit.push()
+    assert r.returncode == 1
+    assert why in r.stderr
+
+
+@pytest.mark.parametrize(("rel", "link", "why"), [
+    ("mirror/old/.env", False, "never-list (pushed): mirror/old/.env"),
+    ("mirror/old/link", True, "link or gitlink (pushed): mirror/old/link"),
+])
+def test_push_refuses_a_bad_name_under_an_excluded_path(kit: Kit, rel: str, link: bool, why: str):
+    kit.allowlist("CLAUDE.md\tinstructions\nnotes\tnotes\n# excluded:\told\tretired\n")
     _ = kit.synced()
     added_then_removed(kit, rel, link)
     assert kit.check().returncode == 0
@@ -1004,7 +1093,9 @@ def test_drill_names_each_item_a_disabled_check_lets_through(kit: Kit):
 def test_drill_names_a_secret_that_sync_lets_through(kit: Kit):
     _ = kit.synced()
     sync = kit.desk / "bin" / "sync.sh"
-    _ = sync.write_text(sync.read_text().replace('gitleaks dir "$stage"', 'true "$stage"'))
+    text = sync.read_text()
+    assert text.count('leaks dir "$stage"') == 1
+    _ = sync.write_text(text.replace('leaks dir "$stage"', 'true "$stage"'))
     r = drill(kit)
     assert r.returncode == 1
     assert "FAIL  a secret through sync.sh" in r.stdout
@@ -1043,3 +1134,32 @@ def test_drill_wants_the_message_as_well_as_the_rc(kit: Kit):
     r = drill(kit)
     assert r.returncode == 1
     assert "FAIL  an untracked file: want rc 1 and 'not on ALLOWLIST (untracked): drill-stray', got rc 1" in r.stdout
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+@pytest.mark.parametrize("plant", ["attributes", "color"])
+def test_push_sees_through_git_config(kit: Kit, plant: str):
+    env = real_gitleaks(kit)
+    _ = kit.synced()
+    _ = (kit.desk / "mirror" / "notes" / "a.md").write_text(f"GITHUB_TOKEN={token()}\n")
+    head = kit.commit("by hand")
+    if plant == "attributes":
+        _ = (kit.desk / ".git" / "info" / "attributes").write_text("* -diff\n")
+    else:
+        with (kit.desk / ".git" / "config").open("a") as f:
+            _ = f.write("[color]\n\tui = always\n")
+    bare = subprocess.run([_need("gitleaks"), "git", str(kit.desk), "--no-banner"], capture_output=True,
+                          text=True, env={**kit.env, **env}, cwd=kit.desk)
+    assert bare.returncode == 0, bare.stderr
+    r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/heads/main {head} refs/heads/main {ZERO}\n",
+                env=env)
+    assert r.returncode == 1
+    assert "leaks found" in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_sync_ignores_gitleaks_allow(kit: Kit):
+    _ = kit.put("notes/a.md", f"GITHUB_TOKEN={token()} # gitleaks:allow\n")
+    r = kit.sync(env=real_gitleaks(kit))
+    assert r.returncode == 1, r.stderr
+    assert not (kit.desk / "mirror").exists()

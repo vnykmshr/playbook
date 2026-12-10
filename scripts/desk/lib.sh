@@ -1,4 +1,5 @@
-# Sourced by sync.sh and check.sh: the one ALLOWLIST parser. Bash 3.2: no mapfile, no assoc arrays.
+# shellcheck shell=bash
+# Sourced by sync.sh, check.sh, drill.sh and pre-push: the one ALLOWLIST parser. Bash 3.2: no mapfile, no assoc arrays.
 # Line: path<TAB>reason. "# excluded:<TAB>path<TAB>reason" records a path deliberately not tracked.
 # "# sub:<TAB>dir" names the mirror dir and "# src:<TAB>path" the live source (~/, absolute, or relative
 # to the desk), once each: the desk's data, so bin/ is the same in every desk.
@@ -11,6 +12,25 @@
 # Never tracked, whatever the list says. Names only; content is gitleaks' job. The private-notes
 # rule matches paths under todos/ only, never the bare word, so a file that merely names it still syncs.
 NEVER_RE='(\.jsonl$|\.env(rc)?($|[._/-])|credentials|(^|/)[.a-z_]*history(\.[a-z]+)?$|\.mcp\.json$|\.claude\.json$|id_(rsa|dsa|ecdsa|ed25519)|\.pem$|\.key$|\.p12$|\.pfx$|(^|/)\.netrc$|(^|/)\.pgpass$|(^|/)\.npmrc$|(^|/)\.gitleaks|(^|/)todos/\.?scratch-?pad|(^|/)todos/[^/]*\.local(/|$)|(^|/)settings\.local\.json$|\.log$)'
+
+# gitleaks on its built-in rules: --config overrides $GITLEAKS_CONFIG and a .gitleaks.toml in the scanned
+# dir. A .gitleaksignore at the root it scans is read whatever the flags, so check.sh refuses one.
+leaks() { # leaks <gitleaks args...>
+    local d rc=0
+    d="$(mktemp -d)"
+    printf '[extend]\nuseDefault = true\n' > "$d/gitleaks.toml"
+    gitleaks "$@" --config "$d/gitleaks.toml" --ignore-gitleaks-allow || rc=$?
+    rm -rf "$d"
+    return $rc
+}
+
+own_top() { # own_top <name>: rc 0 when it names a top-level entry of the desk's own, in any case (macOS folds case)
+    local rc=1
+    shopt -s nocasematch
+    [[ " ALLOWLIST README.md .gitignore bin .githooks " == *" $1 "* ]] && rc=0
+    shopt -u nocasematch
+    return $rc
+}
 
 never_hit() { # never_hit <path>: rc 0 when the name is on the never-list
     local rc=1
@@ -186,13 +206,13 @@ parse_allowlist() {
             { echo "ALLOWLIST: a nested desk is edited in place: no '# sub:', '# src:', '# filter:' or '# watch:'" >&2; err=1; }
         for path in ${all[@]+"${all[@]}"}; do
             [[ "$path" != */* ]] || { echo "ALLOWLIST: $path: a nested desk lists top-level entries only" >&2; err=1; }
-            for x in ALLOWLIST README.md .gitignore bin .githooks; do
-                [[ "$path" != "$x" ]] || { echo "ALLOWLIST: $path is the desk's own file" >&2; err=1; }
-            done
+            if own_top "$path"; then echo "ALLOWLIST: $path is the desk's own file" >&2; err=1; fi
         done
     else
         if [[ $nsub -ne 1 ]]; then echo "ALLOWLIST: need exactly one '# sub:' line, found $nsub" >&2; err=1
         elif [[ "$SUB" == */* ]] || bad_shape "$SUB" >/dev/null; then echo "ALLOWLIST: bad mirror dir '$SUB'" >&2; err=1
+        elif own_top "$SUB"; then
+            echo "ALLOWLIST: mirror dir '$SUB' is the desk's own" >&2; err=1
         fi
         if [[ $nsrc -ne 1 ]]; then echo "ALLOWLIST: need exactly one '# src:' line, found $nsrc" >&2; err=1
         elif [[ -z "$srcraw" ]]; then echo "ALLOWLIST: '# src:' is empty" >&2; err=1
@@ -203,6 +223,7 @@ parse_allowlist() {
     [[ ${#ALLOW_PATHS[@]} -gt 0 ]] || { echo "ALLOWLIST: no entries" >&2; return 2; }
     [[ "$mode" == live ]] || return 0
     [[ "$LAYOUT" != nested ]] || { echo "nested desk: edited in place, nothing to sync" >&2; return 2; }
+    # shellcheck disable=SC2088 # a literal ~/ prefix, matched, not expanded
     case "$srcraw" in
         "~/"*) SRC="$HOME/${srcraw#\~/}" ;;
         /*) SRC="$srcraw" ;;
@@ -249,16 +270,15 @@ range_hits() { # range_hits <range>: each path added or changed in <range> throu
     local meta path mode rc=0 e skip
     while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
         [[ "${meta##* }" == D ]] && continue
-        # A path moved to '# excluded:' can still appear in unpushed commits from when it was
-        # listed; skip it like a deletion, or the push that moves its line fails as not covered.
+        # A path moved to '# excluded:' can still appear in unpushed commits from when it was listed;
+        # it skips the coverage rule only, or the push that moves its line fails as not covered.
         skip=0
         for e in ${EXCLUDED_PATHS[@]+"${EXCLUDED_PATHS[@]}"}; do
             [[ "$path" == "$AT$e" || "$path" == "$AT$e"/* ]] && { skip=1; break; }
         done
-        [[ $skip -eq 1 ]] && continue
         mode="${meta#:* }"; mode="${mode%% *}"
         if never_hit "$path"; then echo "never-list (pushed): $path" >&2; rc=1; fi
-        if ! covered "$path"; then echo "not on ALLOWLIST (pushed): $path" >&2; rc=1; fi
+        if [[ $skip -eq 0 ]] && ! covered "$path"; then echo "not on ALLOWLIST (pushed): $path" >&2; rc=1; fi
         case "$mode" in 120000|160000) echo "link or gitlink (pushed): $path" >&2; rc=1 ;; esac
     done < <(git log --raw --no-renames -z --format= "$1")
     return $rc

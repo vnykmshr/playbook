@@ -28,6 +28,12 @@ while IFS= read -r -d '' f; do
     echo "gitignored $where, so never backed up: $f" >&2; fail=1
 done < <(git ls-files -z --others --ignored --exclude-standard -- "${SUB:-.}")
 
+# Ignored or not: gitleaks reads a .gitleaksignore at the root it scans whatever its flags; a
+# .gitleaks.toml is refused with it.
+for x in .gitleaksignore .gitleaks.toml; do
+    [[ ! -e "$x" && ! -L "$x" ]] || { echo "gitleaks config in the desk: $x" >&2; fail=1; }
+done
+
 while IFS= read -r -d '' e; do
     case "${e%% *}" in
         120000|160000) echo "link or gitlink in the index: ${e#*$'\t'}" >&2; fail=1 ;;

@@ -49,7 +49,7 @@ while IFS= read -r -d '' f; do
     if never_hit "$f"; then echo "never-list: $f" >&2; hit=1; fi
 done < <(find "$stage" -type f -print0)
 [[ $hit -eq 0 ]] || exit 1
-gitleaks dir "$stage" --no-banner --redact
+leaks dir "$stage" --no-banner --redact
 
 [[ ! -L "$root/$SUB" ]] || { echo "$root/$SUB is a symlink; refusing to rsync --delete through it" >&2; exit 2; }
 mkdir -p "$root/$SUB"
