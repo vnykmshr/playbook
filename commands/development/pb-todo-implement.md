@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-spec', 'pb-start', 'pb-review', 'pb-cycle', 'pb-commit']
-last_reviewed: "2026-11-05"
-version: "1.4.0"
-version_notes: "v1.4.0: Spaced double hyphens replaced. The Integration section is gone; its directory layout stays as its own section. Mindset added."
+last_reviewed: "2026-12-10"
+version: "1.4.1"
+version_notes: "v1.4.1: Approved-plan mode names the user."
 breaking_changes: []
 ---
 # Todo-Based Implementation Workflow
@@ -49,7 +49,7 @@ You MUST follow these phases in order: **INIT → SELECT → REFINE → IMPLEMEN
 
 At each STOP, you MUST get user confirmation or input before proceeding.
 
-**Approved-plan mode.** When the owner has already approved the plan (a `/pb-spec` plan, a huddle-reviewed one), the REFINE STOPs re-ask an approval already given, and a change-approval STOP per checkpoint repeats one review N times. Say so, and ask for one explicit "y" for this todo that covers exactly these STOPs: "Use this description?", "Use this implementation plan?", "Ready to implement?", and each checkpoint's "Approve these changes?". The commit STOP stays and shows the whole todo's diff with `git diff --cached` (each checkpoint has already staged its files): the written code is what a plan cannot answer, so it is reviewed once, in full, before commit. Deviation, failed validation, manual verification, the description update and the next todo still stop. Without that "y", every STOP applies.
+**Approved-plan mode.** When the user has already approved the plan (a `/pb-spec` plan, a huddle-reviewed one), the REFINE STOPs re-ask an approval already given, and a change-approval STOP per checkpoint repeats one review N times. Say so, and ask for one explicit "y" for this todo that covers exactly these STOPs: "Use this description?", "Use this implementation plan?", "Ready to implement?", and each checkpoint's "Approve these changes?". The commit STOP stays and shows the whole todo's diff with `git diff --cached` (each checkpoint has already staged its files): the written code is what a plan cannot answer, so it is reviewed once, in full, before commit. Deviation, failed validation, manual verification, the description update and the next todo still stop. Without that "y", every STOP applies.
 
 ---
 
