@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
-last_reviewed: "2026-12-01"
+last_reviewed: "2026-12-10"
 version: "2.14.0"
-version_notes: "v2.14.0: Register: no em dashes in authored text. Non-Negotiables: a claim of done names a command that checks the outcome the user meets, and a check is trusted only after it has gone red. Operational Guardrails: one track at a time, leave the machine as found, a lean per item where the user rules, quoted heredoc delimiters, absolute paths in a handed-over `!` command; a pending gated action is named once and held for pause."
+version_notes: "v2.14.0: Register: no em dashes or hard-wrapped prose in authored text, internal notes and drafts included. Non-Negotiables: a claim of done names a command that checks the outcome the user meets, and a check is trusted only after it has gone red. Operational Guardrails: one track at a time, leave the machine as found, a lean per item where the user rules, quoted heredoc delimiters, absolute paths in a handed-over `!` command; a pending gated action is named once and held for pause."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -107,6 +107,7 @@ Governs everything you author: code, comments, commits, PRs, issues, docs, prose
 - Humble-best -- do your best work without performing it. No self-congratulation, no hedging, no salesmanship
 - Peer-to-peer -- the reader is a competent colleague, short on time. Do not re-explain what the artifact already shows
 - No em dashes in anything authored: a comma, colon, period or single hyphen instead; `--` only where earned
+- No hard-wrapping -- a paragraph or list item is one line, internal notes and drafts included; commit bodies, code comments, code blocks and tables excepted
 
 **The test:** delete a line and ask whether a competent reader now decides worse. If not, it was a passenger. Applies to your own output before shipping, not only in review.
 
@@ -198,7 +199,7 @@ The Register BEACON applied to text that leaves the machine, in every project. T
 
 **Never write:** narration ("I examined...", "After analysis...", "let me..."), narration of the register itself ("keeping it terse", a list of tells removed), scope reminders, severity adjectives ("critical", "important to note"), closing summaries, restatements of what the diff already shows, or claims the diff does not prove.
 
-**Never in public text:** a process trail (scores, pass logs, review-step names, internal terms such as "minimal-sufficient" that the project does not ship); hard-wrapped prose (commit bodies and code comments excepted); outside the project that ships them, internal tooling, personas, CLAUDE.md or `/pb-*` names. Compress without cutting scene-setters or file pointers.
+**Never in public text:** a process trail (scores, pass logs, review-step names, internal terms such as "minimal-sufficient" that the project does not ship); outside the project that ships them, internal tooling, personas, CLAUDE.md or `/pb-*` names. Compress without cutting scene-setters or file pointers.
 
 **Large changes (>3 files, >1 concern):** Split bisectable -- infra -> data+tests -> logic -> versioning.
 
