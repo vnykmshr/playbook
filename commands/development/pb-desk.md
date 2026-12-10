@@ -15,7 +15,7 @@ breaking_changes: []
 
 A desk is a private GitHub repo that keeps a copy of the hand-written state a project's own repo does not: notes, archives, a local instruction file, untracked config with no other copy. A list you write, `ALLOWLIST`, names every path it may hold, and its scripts refuse anything else before it is committed or pushed.
 
-**Skip it** when there is nothing hand-written outside the repo, when those files already have a backup you trust (a second copy is a second thing to keep private), or, for project memory under `~/.claude/projects/`, when a `~/.claude` desk already holds it: a project desk is only for that project's own files.
+**Skip it** when nothing hand-written lives outside the repo, or those files already have a backup you trust (a second copy is a second thing to keep private). Project memory under `~/.claude/projects/` belongs in a `~/.claude` desk, if you keep one: a project desk is only for that project's own files.
 
 **Resource Hint:** sonnet - a fixed procedure; the judgment is yours, one line of the list at a time.
 
@@ -25,7 +25,7 @@ A desk is a private GitHub repo that keeps a copy of the hand-written state a pr
 
 ## Mindset
 
-Apply `/pb-design-rules` thinking: fail noisily and early (a script refuses before anything lands) and simple by default (a copy, not a sync engine). Apply `/pb-preamble` thinking to each line of the list: a path is in because losing it would cost real work, not because it might be useful.
+Apply `/pb-design-rules` thinking: fail noisily and early (a script refuses before anything lands) and simple by default (a copy, not a sync engine). Apply `/pb-preamble` thinking to each line of the list: its reason must still hold.
 
 ---
 
@@ -39,10 +39,10 @@ Apply `/pb-design-rules` thinking: fail noisily and early (a script refuses befo
 
 ## Shape
 
-- **Sibling (the default).** A private repo `<repo>-desk`, cloned beside the project, never inside it. Files are copied into a mirror dir the list names, such as `tree/`, so a tool that walks the project never reads them twice.
+- **Sibling (the default).** A private repo `<repo>-desk`, cloned beside the project, never inside it, so a tool that walks the project never reads its files twice. Files are copied into a mirror dir the list names, such as `tree/`.
 - **Nested, only if you want the desk inside the project.** It sits at `<project>/todos/<name>/`, and a `.gitignore` the project tracks ignores it (`todos/` or `todos/<name>/`). It is edited in place, so there is nothing to sync. `check.sh` refuses it anywhere else, and when the ignore rule comes from `.git/info/exclude` or a global excludes file, which another clone would not have.
 
-The repo holds durable public material, the desk durable private material, and `todos/` the session layer, which no desk backs up.
+The repo holds durable public material and the desk durable private material, the recap archive in `todos/done/` among it. The rest of `todos/` (plans, drafts, pause notes) is the session layer, which a desk usually leaves out.
 
 **Copy model (sibling).** The live files stay where your tools expect them and are the source. `bin/sync.sh` copies exactly the listed paths into the mirror: an edit made in the mirror is lost at the next sync, and a file deleted at the source is deleted in the desk, so a `D` line in `git status` is a loss to check before committing. Restore is the reverse, after reading the diff, and never overwrites a live file.
 
@@ -109,7 +109,7 @@ At each pause, for every desk: run `bin/sync.sh` (a nested desk has nothing to s
 
 `bin/drill.sh` copies the desk to a temp dir and plants one fault per guard: an untracked file, a malformed line, a never-list name, a symlink, a gitlink, and a secret through `sync.sh` (for a nested desk, sync's refusal instead). Each must be refused with its exit code and message. It also checks that `pre-push` is wired, never writes the desk, and exits 1 naming each item that got through. Run it after Create and after any script change. By hand:
 
-1. Restore: clone the remote under a scratch `HOME`, run `bin/check.sh` (exit 0), and compare the listed paths with the live ones.
+1. Restore: clone the remote under a scratch `HOME` as Restore says, run `bin/check.sh` (exit 0), and compare the listed paths with the live ones.
 2. Who can read the remote: review org members and installed GitHub Apps with access to it.
 3. The list: does each line's reason still hold?
 
@@ -117,7 +117,7 @@ At each pause, for every desk: run `bin/sync.sh` (a nested desk has nothing to s
 
 ## Restore
 
-Clone the desk into a scratch dir and read it, scripts and hooks included, before running anything. Run `bin/check.sh`. For each listed path, diff the desk's copy against the live one and copy back only what you mean to, never over a live file you have not read. A `.fragment.` file is merged into its live file by hand; for `settings.fragment.json`, that is `~/.claude/settings.json` *(Claude Code)*.
+Clone the desk into a scratch dir (a nested desk into `todos/<name>` of a scratch git project whose tracked `.gitignore` ignores `todos/`) and read it, scripts and hooks included, before running anything. Run `bin/check.sh`. For each listed path, diff the desk's copy against the live one and copy back only what you mean to, never over a live file you have not read. A `.fragment.` file is merged into its live file by hand; for `settings.fragment.json`, that is `~/.claude/settings.json` *(Claude Code)*.
 
 ---
 

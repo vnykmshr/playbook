@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-resume', 'pb-start', 'pb-standup', 'pb-handoff', 'pb-desk']
 last_reviewed: "2026-12-10"
 version: "1.12.0"
-version_notes: "v1.12.0: Step 3a carries an old entry's unsurfaced Session Recap into the new entry before archiving, so a second pause without a resume between does not bury it. Step 0 offers /pb-desk once when hand-written private files have no backup, saying what a desk needs; a no is recorded in todos/.desk-declined and not asked again. A project with a desk runs its pause steps."
+version_notes: "v1.12.0: Step 3a carries an old entry's unsurfaced Session Recap into the new entry before archiving, so a second pause without a resume between does not bury it. Step 0 offers /pb-desk once when hand-written private files have no backup, saying what a desk needs; a no is recorded in todos/.desk-declined and not asked again. A project with a desk runs the desk's pause steps."
 breaking_changes: []
 ---
 # Pause Development Work
@@ -60,7 +60,7 @@ mkdir -p todos/done
 
 Confirm `todos/` is gitignored; if it is not, add it. Each note has one home, by lifetime and audience. `todos/` holds session state (position, scratch, reflection) and is never tracked. Durable and public belongs in `docs/`. Durable and private belongs in a private repo, because git does not keep `todos/`.
 
-**Offer a desk once.** If the project keeps hand-written private files that would cost work to rebuild (a recap archive, a local instruction file, a notes or memory dir), no desk or other backup holds them, and `todos/.desk-declined` does not exist, offer `/pb-desk` and say what it needs: a private GitHub repo, `gh`, `gitleaks` and `jq`. On a no, write today's date to `todos/.desk-declined` and do not offer again while it exists. A project with a desk runs the desk's pause steps (`/pb-desk`).
+**Offer a desk once.** If the project keeps hand-written private files that would cost work to rebuild (a recap archive, a local instruction file, a notes or memory dir), no desk or other backup holds them, and `todos/.desk-declined` does not exist, offer `/pb-desk` and say what it needs: a private GitHub repo, `gh`, `gitleaks`, `jq` and `rsync`. On a no, write today's date to `todos/.desk-declined` and do not offer again while it exists. A project with a desk runs the desk's pause steps (`/pb-desk`).
 
 Do not treat a missing file as "nothing to preserve." A first pause is exactly when the breadcrumbs matter most.
 
@@ -261,7 +261,7 @@ Additional checks:
 - `/pb-start` - Begin work on a new feature or fix
 - `/pb-standup` - Post async status update to team
 - `/pb-handoff` - Write a handoff for another repo or person (deep Step 7 runs it)
-- `/pb-desk` - A private repo for the durable private files `todos/` does not keep
+- `/pb-desk` - A private repo for durable private files the project's repo does not keep
 
 ---
 
