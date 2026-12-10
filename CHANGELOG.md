@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`/pb-standards` v1.4.1.** The command-quality rule is left to `/pb-documentation`, and the non-negotiables are stated in place. The goal names no project's stack.
 - **`/pb-review-hygiene` v2.2.1.** Spaced double hyphens replaced. The review owes a twice-kept guard its recorded reason.
 - **`/pb-plan` v2.2.1.** Spaced double hyphens replaced. The gitignore note applies to any planning artifacts.
 - **`/pb-threat-hunt` v1.2.1.** Key judgment calls name Go for stdlib findings and cover any debug logging the project documents as intentional.

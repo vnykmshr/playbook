@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "reference"
 related_commands: ['pb-preamble', 'pb-design-rules', 'pb-guide', 'pb-commit', 'pb-testing']
-last_reviewed: "2026-11-06"
-version: "1.4.0"
-version_notes: "v1.4.0: Commit discipline states the one exception to never git add . (a fresh repo's first commit, then check the tree); SDLC Discipline calls /pb-release the separate release step rather than the cycle's close. Mindset labelled; the first-commit check reads staged names before committing; SDLC Discipline names the ritual and /pb-cycle as the manual path."
+last_reviewed: "2026-12-10"
+version: "1.4.1"
+version_notes: "v1.4.1: The command-quality rule is left to /pb-documentation, and the non-negotiables are stated in place. The goal names no project's stack."
 breaking_changes: []
 ---
 # Project Guidelines & Working Principles
@@ -47,7 +47,7 @@ breaking_changes: []
 
 ### Project Motivation & North Star
 * **Consult `project-description.md`:** This is the single source of truth for scope. Any feature must directly serve the documented goals.
-* **Goal:** Deliver a **clean, practical, self-contained solution** demonstrating strong backend engineering and production-ready architecture.
+* **Goal:** Deliver a **clean, practical, self-contained solution**.
 * **Anti-Bloat Principle (YAGNI):** Focus on real value. Do not implement features or abstract solutions for problems that do not exist yet. **Over-engineering is technical debt.**
 
 ### Target Market & Localization
@@ -202,7 +202,7 @@ Before declaring work complete, ask:
 
 If any answer is "no": keep refining. If all are "yes": ship it.
 
-### Calm Quality Bar (v2.12.0)
+### Calm Quality Bar
 
 Extend the MLP criteria with attention-respect:
 
@@ -240,9 +240,7 @@ The ritual is `/pb-start`, code, `/pb-review`, `/pb-pr`; `/pb-cycle` is the manu
 
 **Commit discipline.** One concern per commit, every commit deployable, conventional prefix, and **never `git add .`**: stage the specific files that belong together. The one exception is the first commit of a fresh repo: add everything, then read `git diff --cached --name-only` for files that do not belong before committing. Commit after each meaningful unit of work, not at end of session.
 
-**Command quality.** Every multi-step command carries a Definition of Done checklist. Execution gates on the boxes, not on a judgment that it feels done.
-
-Non-negotiables (never ship known bugs, never skip testing, never ignore warnings) are stated once in the global CLAUDE.md Non-Negotiables BEACON and are not repeated here.
+Non-negotiables apply throughout: never ship known bugs, never skip testing, never ignore warnings.
 
 ---
 
