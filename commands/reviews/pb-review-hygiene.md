@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-review', 'pb-review-code', 'pb-review-tests', 'pb-security', 'pb-repo-organize']
-last_reviewed: "2026-07-31"
-version: "2.2.0"
-version_notes: "v2.2.0: Step 1.2a -- a backstop is unreachable by design, so ask what the guard in front of it assumes rather than whether it fires. Cleanup passes had a delete-dead-code checkbox and no way to tell a backstop from an orphan; a real guard sat on a delete list for three review rounds because the guard in front of it compared each item to its cohort's own median, which moves with the damage under correlated failure. v2.1.0: Reference global GitHub Artifact Register rule for review-comment register."
+last_reviewed: "2026-12-10"
+version: "2.2.1"
+version_notes: "v2.2.1: Spaced double hyphens replaced."
 breaking_changes: []
 ---
 # Codebase Hygiene Review (Periodic Health Check)
@@ -85,7 +85,7 @@ So do not ask whether it fires. Ask **what the guard in front of it assumes, and
 
 | The primary guard | Assumes | Breaks when | Leaving only |
 |---|---|---|---|
-| Compares each item to the population's own median | the population is mostly healthy | failure is correlated -- the median moves with the damage | the absolute ceiling |
+| Compares each item to the population's own median | the population is mostly healthy | failure is correlated: the median moves with the damage | the absolute ceiling |
 | Retries on a transient error class | the error is classified correctly | a new failure arrives wearing the wrong class | the total-attempt cap |
 | Validates at the boundary | every path enters through it | a second caller is added later | the invariant check downstream |
 
@@ -93,7 +93,7 @@ Relative guards, freshness windows and anything comparing a member to its own co
 
 Two rules follow:
 
-- **A guard proposed for deletion twice and kept twice is evidence, not indecision.** If a candidate keeps returning, the register owes it a recorded reason -- the assumption it covers, written down -- so the next review reads a finding instead of re-litigating a hunch.
+- **A guard proposed for deletion twice and kept twice is evidence, not indecision.** If a candidate keeps returning, the register owes it a recorded reason (the assumption it covers, written down) so the next review reads a finding instead of re-litigating a hunch.
 - **Delete the assumption, not the backstop.** When the primary guard's assumption genuinely cannot break, say why in the deletion note. If you cannot, you are removing the only thing standing under the case nobody tested.
 
 ### 1.3 AI/Boilerplate Bloat Detection

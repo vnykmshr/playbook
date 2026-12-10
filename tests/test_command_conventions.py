@@ -531,7 +531,6 @@ class TestChangelogLandsWithChange:
 DASH_BASELINE = {
     "pb-caveman.md": 17,
     "pb-handoff.md": 20,
-    "pb-review-hygiene.md": 3,
 }
 
 PROSE_FIXTURE = [
