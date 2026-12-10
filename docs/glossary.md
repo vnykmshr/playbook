@@ -11,11 +11,7 @@ that ages.
 
 **What must never appear here:** command titles, command descriptions, command counts,
 version numbers, thresholds, or file paths written as prose. Each of those already lives
-in exactly one authoritative place and changes without announcing itself. This page
-carried twenty-three such rows for months; seven of seven sampled were wrong, and one
-published the wrong description for `/pb-review` on the public site, sending readers
-confidently to a different command. A corpus-wide hygiene sweep touched this file a day
-earlier and walked past all seven, because nothing here could be checked.
+in exactly one authoritative place and changes without announcing itself.
 
 So the rule is mechanical rather than a matter of care:
 
