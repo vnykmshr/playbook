@@ -43,11 +43,13 @@ while read -r _lref lsha _rref rsha; do
     # neither scan reads.
     [[ "$(git cat-file -t "$lsha" 2>/dev/null)" == commit ]] ||
         { echo "pre-push: $_lref is not a commit; push refused" >&2; exit 1; }
-    # Only the commits the remote lacks: past its tip for this ref when that is here, and past this
-    # remote's tracking refs (none on a first push: everything reachable).
+    # Only the commits the remote lacks: past its tip for this ref when that is here; for a new ref,
+    # past this remote's tracking refs (none on a first push: everything reachable). An update trusts
+    # only the remote's own tip, and nothing when that is not here (a forced push over work not
+    # fetched): a stale tracking ref would hide a commit the remote lacks.
     range=("$lsha" --not)
-    if git cat-file -e "$rsha^{commit}" 2>/dev/null; then range+=("$rsha"); fi
-    [[ -z "$remote" ]] || range+=("--remotes=$remote")
+    if git cat-file -e "$rsha^{commit}" 2>/dev/null; then range+=("$rsha")
+    elif [[ "$rsha" == "$zero" && -n "$remote" ]]; then range+=("--remotes=$remote"); fi
     git rev-list "${range[@]}" >/dev/null         # gitleaks exits 0 on a bad range; fail here instead
     # Neither scan sees what a merge itself adds: git log -p and diff-tree print no diff for one.
     [[ -z "$(git rev-list --merges "${range[@]}")" ]] ||
