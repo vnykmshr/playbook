@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`/pb-review-comprehensive` v3.0.2.** The coverage record drops its attribution to another tool.
 - **`/pb-review-playbook` v1.1.1.** Systemic patterns are recorded where the project keeps its notes.
 - **`/pb-review-code` v2.4.2.** The decision tree's unreachable-author branch no longer says where the change was authored.
 - **`/pb-claude-orchestration` v1.6.0.** A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch. The second-model rule for deep audits names no model.

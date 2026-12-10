@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "reference"
 related_commands: ['pb-review-code', 'pb-review-hygiene', 'pb-review-tests', 'pb-security', 'pb-cycle']
-last_reviewed: "2026-11-12"
-version: "3.0.1"
-version_notes: "v3.0.1: The security persona is /pb-tavis-security; it takes the security role in the hardening pair and the conflict example, and joins Phase 2 when a change crosses a trust boundary."
+last_reviewed: "2026-12-10"
+version: "3.0.2"
+version_notes: "v3.0.2: The coverage record drops its attribution to another tool."
 breaking_changes: ['/pb-review-backend, /pb-review-frontend and /pb-review-infrastructure are retired; the Multi-Perspective Reviews table names their lens pairs. Re-run scripts/install.sh to prune the three links.']
 ---
 # Comprehensive Project Review
@@ -33,7 +33,7 @@ breaking_changes: ['/pb-review-backend, /pb-review-frontend and /pb-review-infra
 
 ---
 
-## Multi-Perspective Reviews (v2.11.0+)
+## Multi-Perspective Reviews
 
 For deeper reviews, run two complementary personas in parallel, then synthesize; the first named leads the order:
 
@@ -216,7 +216,7 @@ After all reviews complete, synthesize into unified report. Start by reconciling
 
 ### Coverage Ledger
 
-Changed files mapped to the review that covered each; anything skipped is named with a reason. A visible record, not a guarantee - but a silently dropped file shows up here. (OCR's `--preview` honesty, scoped to where coverage actually bites: large, multi-file changesets.)
+Changed files mapped to the review that covered each; anything skipped is named with a reason. A visible record, not a guarantee - but a silently dropped file shows up here.
 
 | Changed file / area | Covered by | Notes |
 |---------------------|------------|-------|
