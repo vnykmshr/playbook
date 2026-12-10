@@ -22,12 +22,14 @@ URL = "git@github.com:o/desk.git"
 ZERO = "0" * 40
 
 FAKE_GITLEAKS = """#!/bin/sh
-# dir <path> | git <repo> --log-opts=<range>: rc 1 when the canary is in what would be scanned.
+# dir <path> | git <repo> --log-opts=<range>: rc 1 when the canary or a GitHub token shape is in what
+# would be scanned.
+leak='CANARY-DESK-SECRET|ghp_[A-Za-z0-9]{36}'
 case "$1" in
-  dir) grep -rqF CANARY-DESK-SECRET "$2" && { echo "leak found" >&2; exit 1; }; exit 0 ;;
+  dir) grep -rqE "$leak" "$2" && { echo "leaks found: 1" >&2; exit 1; }; exit 0 ;;
   git) range=""
        for a in "$@"; do case "$a" in --log-opts=*) range="${a#--log-opts=}" ;; esac; done
-       git -C "$2" log -p $range | grep -qF CANARY-DESK-SECRET && { echo "leak found" >&2; exit 1; }
+       git -C "$2" log -p $range | grep -qE "$leak" && { echo "leaks found: 1" >&2; exit 1; }
        exit 0 ;;
 esac
 echo "fake gitleaks: unexpected $*" >&2; exit 9
@@ -314,7 +316,7 @@ def test_sync_refuses_a_secret_before_it_lands(kit: Kit):
     _ = kit.put("notes/a.md", f"token {CANARY}\n")
     r = kit.sync()
     assert r.returncode == 1
-    assert "leak found" in r.stderr
+    assert "leaks found" in r.stderr
     assert (kit.desk / "mirror" / "notes" / "a.md").read_text() == "a\n"
 
 
@@ -481,7 +483,7 @@ def test_push_refuses_a_secret_anywhere_in_the_range(kit: Kit):
     added_then_removed(kit, "mirror/notes/b.md", text=f"{CANARY}\n")
     r = kit.push()
     assert r.returncode == 1
-    assert "leak found" in r.stderr
+    assert "leaks found" in r.stderr
 
 
 def test_push_scans_only_the_new_commits(kit: Kit):
@@ -955,3 +957,89 @@ def test_drift_never_changes_the_exit_code(kit: Kit):
     for env in ({"PB_DESK_SRC": str(src)}, {"PB_DESK_SRC": str(SCRIPTS)}, {"PB_DESK_SRC": ""}):
         r = kit.run("bin/check.sh", env=env)
         assert r.returncode == 1, (env, r.stderr)
+
+
+
+# drill.sh
+
+def drill(kit: Kit, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    return kit.run("bin/drill.sh", env=env)
+
+
+def snapshot(root: Path) -> dict[str, tuple[int, float]]:
+    return {str(p.relative_to(root)): (p.lstat().st_size, p.lstat().st_mtime) for p in sorted(root.rglob("*"))}
+
+
+def test_drill_passes_on_a_sibling_desk_and_writes_nothing(kit: Kit):
+    _ = kit.synced()
+    before = snapshot(kit.desk)
+    r = drill(kit)
+    assert r.returncode == 0, r.stdout
+    assert "FAIL" not in r.stdout
+    for item in ("a clean copy passes check.sh", "an untracked file", "a malformed ALLOWLIST line",
+                 "a never-list name", "a symlink", "a gitlink", "a secret through sync.sh", "pre-push is wired"):
+        assert f"ok    {item}" in r.stdout
+    assert "By hand:" in r.stdout
+    assert snapshot(kit.desk) == before
+
+
+def test_drill_passes_on_a_nested_desk(tmp_path: Path):
+    kit = nested(tmp_path)
+    _ = kit.commit()
+    r = drill(kit)
+    assert r.returncode == 0, r.stdout
+    assert "ok    sync.sh refuses a nested desk" in r.stdout
+    assert "a secret through sync.sh" not in r.stdout
+
+
+def test_drill_names_each_item_a_disabled_check_lets_through(kit: Kit):
+    _ = kit.synced()
+    _ = (kit.desk / "bin" / "check.sh").write_text("#!/usr/bin/env bash\nexit 0\n")
+    r = drill(kit)
+    assert r.returncode == 1
+    for item in ("an untracked file", "a malformed ALLOWLIST line", "a never-list name", "a symlink", "a gitlink"):
+        assert f"FAIL  {item}: want rc" in r.stdout
+
+
+def test_drill_names_a_secret_that_sync_lets_through(kit: Kit):
+    _ = kit.synced()
+    sync = kit.desk / "bin" / "sync.sh"
+    _ = sync.write_text(sync.read_text().replace('gitleaks dir "$stage"', 'true "$stage"'))
+    r = drill(kit)
+    assert r.returncode == 1
+    assert "FAIL  a secret through sync.sh" in r.stdout
+
+
+def test_drill_names_an_unwired_hook(kit: Kit):
+    _ = kit.synced()
+    cfg = kit.desk / ".git" / "config"
+    _ = cfg.write_text(cfg.read_text().replace("\thooksPath = .githooks\n", ""))
+    r = drill(kit)
+    assert r.returncode == 1
+    assert "FAIL  pre-push is not wired: core.hooksPath 'unset'" in r.stdout
+
+
+def test_drill_fails_its_baseline_on_a_desk_that_fails_check(kit: Kit):
+    _ = kit.synced()
+    _ = kit.put("stray.md", "s\n", kit.desk)
+    r = drill(kit)
+    assert r.returncode == 1
+    assert "FAIL  a clean copy passes check.sh" in r.stdout
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_drill_canary_with_the_real_gitleaks(kit: Kit):
+    _ = kit.synced()
+    real = kit.tmp / "real"
+    real.mkdir()
+    (real / "gitleaks").symlink_to(_need("gitleaks"))
+    r = drill(kit, env={"PATH": kit.env["PATH"].replace(str(kit.fakes), str(real))})
+    assert "ok    a secret through sync.sh" in r.stdout, r.stdout
+
+
+def test_drill_wants_the_message_as_well_as_the_rc(kit: Kit):
+    _ = kit.synced()
+    _ = (kit.desk / "bin" / "check.sh").write_text("#!/usr/bin/env bash\nexit 1\n")
+    r = drill(kit)
+    assert r.returncode == 1
+    assert "FAIL  an untracked file: want rc 1 and 'not on ALLOWLIST (untracked): drill-stray', got rc 1" in r.stdout
