@@ -6,8 +6,7 @@
 //
 // CONVENTION: All schemas are var declarations at the top. Never inline
 // schema objects in agent() calls — the workflow parser is brittle with
-// inline objects and error messages are unhelpful. See plugin-dev/skills/
-// command-development/references/advanced-workflows.md § JS Workflow Script Patterns.
+// inline objects and error messages are unhelpful.
 //
 // Usage: invoke via /pb-threat-hunt skill, or load this script into a
 // Workflow call. The skill's SKILL.md is the entry point.

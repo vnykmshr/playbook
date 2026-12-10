@@ -6,9 +6,9 @@ difficulty: "expert"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-security', 'pb-secrets', 'pb-hardening', 'pb-incident', 'pb-debug']
-last_reviewed: "2026-11-20"
-version: "1.2.0"
-version_notes: "v1.2.0: Step 4 tests each input by its sink and no payload reaches a real network or DNS; a fetch sink, and rows 13-16 at any sink, run in a test with the resolver and dialer stubbed. Row 16 tests rebinding with two stub answers, always loopback and public then loopback, in place of a public wildcard name. The skill's methodology and deep-audit prompt follow."
+last_reviewed: "2026-12-10"
+version: "1.2.1"
+version_notes: "v1.2.1: Key judgment calls name Go for stdlib findings and cover any debug logging the project documents as intentional."
 breaking_changes: []
 ---
 # Security Threat Hunt: Deep Audit Methodology
@@ -370,9 +370,9 @@ A compound executable skill is available at `skills/pb-threat-hunt/` with workfl
 
 ## Key Judgment Calls
 
-- **Govulncheck stdlib findings** - report as release/toolchain notes. Do not recommend raising the `go` directive to clear scanner warnings.
+- **Govulncheck stdlib findings (Go)** - report as release or toolchain notes; raising the `go` directive only to clear scanner warnings is not a fix.
 - **Forwarded-IP trust** - this is a deployment assumption, not a library vulnerability. Flag if the code silently trusts it without documentation.
-- **OAuth debug logging** - intentional admin diagnostics unless the data escapes outside debug level. Flag only if production log level exposes tokens or codes.
+- **Debug logging the project documents as intentional** - Info while the data stays at debug level; flag it when the production log level emits tokens or codes.
 - **Test/benchmark panic patterns** - `panic` in `_test.go` or benchmark files is normal. Skip.
 - **`unsafe` usage** - flag for review but do not auto-classify as a vulnerability. `unsafe` has legitimate uses (FFI, performance-critical paths). The question is whether it's exploitable from outside.
 

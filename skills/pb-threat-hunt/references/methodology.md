@@ -321,9 +321,9 @@ The hunt is not complete until ALL boxes are checked:
 
 ## Key Judgment Calls
 
-- **Govulncheck stdlib findings** - report as release/toolchain notes. Do not recommend raising the `go` directive to clear scanner warnings.
+- **Govulncheck stdlib findings (Go)** - report as release or toolchain notes; raising the `go` directive only to clear scanner warnings is not a fix.
 - **Forwarded-IP trust** - this is a deployment assumption, not a library vulnerability. Flag if the code silently trusts it without documentation.
-- **OAuth debug logging** - intentional admin diagnostics unless the data escapes outside debug level. Flag only if production log level exposes tokens or codes.
+- **Debug logging the project documents as intentional** - Info while the data stays at debug level; flag it when the production log level emits tokens or codes.
 - **Test/benchmark panic patterns** - `panic` in `_test.go` or benchmark files is normal. Skip.
 - **`unsafe` usage** - flag for review but do not auto-classify as a vulnerability. `unsafe` has legitimate uses (FFI, performance-critical paths). The question is whether it's exploitable from outside.
 
