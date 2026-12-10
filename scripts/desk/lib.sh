@@ -4,6 +4,8 @@
 # to the desk), once each: the desk's data, so bin/ is the same in every desk.
 # "# filter:<TAB>live path<TAB>name" stores the named filter's output of a live file as the listed
 # <stem>.fragment.<ext>; the filters are defined here, so ALLOWLIST stays data and runs no code.
+# "# watch:<TAB>glob" names live dirs that sync reports when neither listed nor excluded; '*' only as a
+# whole component.
 
 # Never tracked, whatever the list says. Names only; content is gitleaks' job. The private-notes
 # rule matches paths under todos/ only, never the bare word, so a file that merely names it still syncs.
@@ -85,16 +87,16 @@ filter_name() { # filter_name <listed path>: the filter's name, or rc 1 when the
     return 1
 }
 
-# parse_allowlist <file> <desk> [live]: fills SUB, ALLOW_PATHS, ALLOW_REASONS, EXCLUDED_PATHS and the
-# FILTER_* arrays; rc 2 on any bad line. With "live" it also resolves SRC and refuses an entry that is
-# the desk or an ancestor of it; without, it needs no live config, so it runs on a fresh clone.
+# parse_allowlist <file> <desk> [live]: fills SUB, ALLOW_PATHS, ALLOW_REASONS, EXCLUDED_PATHS, FILTER_*
+# and WATCH; rc 2 on any bad line. With "live" it also resolves SRC and refuses an entry that is the
+# desk or an ancestor of it; without, it needs no live config, so it runs on a fresh clone.
 parse_allowlist() {
     local file="$1" mode="${3:-}" desk n=0 nsub=0 nsrc=0 srcraw="" line kind path reason i j a b err=0 why live
     [[ -z "$mode" || "$mode" == live ]] || { echo "parse_allowlist: bad mode '$mode'" >&2; return 2; }
     desk="$(cd "$2" && pwd -P)"
     SUB=""; SRC=""; ALLOW_PATHS=(); ALLOW_REASONS=(); EXCLUDED_PATHS=()
-    FILTER_LIVE=(); FILTER_NAME=(); FILTER_STORED=()
-    local all=() name stored f x
+    FILTER_LIVE=(); FILTER_NAME=(); FILTER_STORED=(); WATCH=()
+    local all=() name stored f x probe star
     while IFS= read -r line || [[ -n "$line" ]]; do
         n=$((n + 1))
         kind=allow
@@ -116,6 +118,14 @@ parse_allowlist() {
                     [[ "$x" == "$path" ]] && { echo "ALLOWLIST:$n: second '# filter:' for $path" >&2; err=1; continue 2; }
                 done
                 FILTER_LIVE+=("$path"); FILTER_NAME+=("$name"); FILTER_STORED+=("$stored")
+                continue ;;
+            "# watch:"$'\t'*)
+                path="${line#\# watch:$'\t'}"
+                probe="/$path/"; star="/*/"
+                while [[ "$probe" == *"$star"* ]]; do probe="${probe/"$star"//x/}"; done
+                probe="${probe#/}"
+                if why="$(bad_shape "${probe%/}")"; then echo "ALLOWLIST:$n: watch $path: $why" >&2; err=1; continue; fi
+                WATCH+=("$path")
                 continue ;;
             ""|\#*) continue ;;
         esac

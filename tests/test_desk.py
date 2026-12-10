@@ -596,3 +596,66 @@ def test_filter_refuses_a_live_file_inside_the_desk(kit: Kit):
     r = kit.sync()
     assert r.returncode == 2
     assert "conf/settings.fragment.json overlaps the desk itself" in r.stderr
+
+
+# '# watch:'
+
+WATCHED = "CLAUDE.md\tx\nnotes\tx\n# watch:\tprojects/*/memory\n"
+
+
+def test_watch_reports_an_unlisted_dir(kit: Kit):
+    _ = kit.put("projects/new/memory/m.md", "m\n")
+    kit.allowlist(WATCHED)
+    r = kit.sync()
+    assert r.returncode == 0, r.stderr
+    assert "not on ALLOWLIST: projects/new/memory (vet it and list it, or add a '# excluded:' line)" in r.stderr
+    assert not (kit.desk / "mirror" / "projects").exists()
+
+
+@pytest.mark.parametrize("extra", [
+    "projects/a/memory\tx\n",
+    "# excluded:\tprojects/a/memory\tx\n",
+    "projects/a\tx\n",
+    "projects\tx\n",
+])
+def test_watch_is_silent_on_a_known_dir(kit: Kit, extra: str):
+    _ = kit.put("projects/a/memory/m.md", "m\n")
+    kit.allowlist(WATCHED + extra)
+    r = kit.sync()
+    assert r.returncode == 0, r.stderr
+    assert "not on ALLOWLIST" not in r.stderr
+
+
+def test_watch_skips_an_empty_dir_a_file_and_a_link(kit: Kit):
+    (kit.src / "projects" / "empty" / "memory").mkdir(parents=True)
+    _ = kit.put("projects/file/memory", "not a dir\n")
+    (kit.src / "projects" / "link").mkdir()
+    (kit.src / "projects" / "link" / "memory").symlink_to(kit.src / "notes")
+    kit.allowlist(WATCHED)
+    r = kit.sync()
+    assert r.returncode == 0, r.stderr
+    assert "not on ALLOWLIST" not in r.stderr
+
+
+def test_watch_reports_each_dir_once(kit: Kit):
+    for name in ("a", "b"):
+        _ = kit.put(f"projects/{name}/memory/m.md", "m\n")
+    kit.allowlist(WATCHED + "projects/a/memory\tx\n")
+    r = kit.sync()
+    assert r.stderr.count("not on ALLOWLIST: ") == 1
+    assert "not on ALLOWLIST: projects/b/memory " in r.stderr
+
+
+@pytest.mark.parametrize(("glob", "why"), [
+    ("proj*/memory", "characters outside"),
+    ("projects/**/memory", "characters outside"),
+    ("../memory", "'..' component"),
+    ("projects/*/.git", "'.git' component"),
+    ("", "empty path"),
+    ("/abs/*", "empty component"),
+])
+def test_watch_refuses_a_bad_glob(kit: Kit, glob: str, why: str):
+    kit.allowlist(f"CLAUDE.md\tx\n# watch:\t{glob}\n")
+    r = kit.check()
+    assert r.returncode == 2, r.stderr
+    assert f"watch {glob}: {why}" in r.stderr

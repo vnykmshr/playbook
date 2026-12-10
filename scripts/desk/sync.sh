@@ -55,5 +55,20 @@ mkdir -p "$root/$SUB"
 rsync -a --delete "$stage/" "$root/$SUB/"
 "$root/bin/check.sh"
 
+# Report, never add: a non-empty dir a '# watch:' glob matches, not under a listed or excluded path.
+shopt -s nullglob
+for glob in ${WATCH[@]+"${WATCH[@]}"}; do
+    for d in "$src"/$glob; do
+        [[ -d "$d" && ! -L "$d" && -n "$(ls -A "$d")" ]] || continue
+        p="${d#"$src"/}"
+        known=0
+        for e in "${ALLOW_PATHS[@]}" ${EXCLUDED_PATHS[@]+"${EXCLUDED_PATHS[@]}"}; do
+            [[ "$p" == "$e" || "$p" == "$e"/* ]] && { known=1; break; }
+        done
+        [[ $known -eq 1 ]] || echo "not on ALLOWLIST: $p (vet it and list it, or add a '# excluded:' line)" >&2
+    done
+done
+shopt -u nullglob
+
 git -C "$root" diff --shortstat
 git -C "$root" status --short
