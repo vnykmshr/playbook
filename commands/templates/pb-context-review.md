@@ -6,14 +6,14 @@ difficulty: "intermediate"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-pause', 'pb-resume', 'pb-context', 'pb-claude-global', 'pb-evolve']
-last_reviewed: "2026-11-15"
-version: "2.4.2"
-version_notes: "v2.4.2: Step 3 archives pause notes as /pb-pause Step 3a says."
+last_reviewed: "2026-12-10"
+version: "2.4.3"
+version_notes: "v2.4.3: On-demand memory is topic files linked from the index; the duplication greps match any version number or command count and say which hits are copies; running it before /pb-evolve is scoped to a playbook checkout or fork."
 breaking_changes: ["pb-review-context merged into this command; use `--violations` mode instead"]
 ---
 # Context Layer Review & Hygiene
 
-**Purpose:** Comprehensive audit of all context layers, both structural (sizes, duplication, archival) and behavioral (CLAUDE.md violations, staleness). Run quarterly before `/pb-evolve` to ensure context earns its space and actually works.
+**Purpose:** Comprehensive audit of all context layers, both structural (sizes, duplication, archival) and behavioral (CLAUDE.md violations, staleness). Run quarterly to ensure context earns its space and actually works; where you maintain a playbook checkout or fork, run it before `/pb-evolve`.
 
 **Mindset:** Context is necessary but expensive. Every line loaded competes for attention. Every guideline either influences behavior or should be deleted. Apply `/pb-design-rules` thinking: Simplicity (remove what doesn't earn its place) and Clarity (what remains should be immediately useful). Apply `/pb-preamble` thinking: challenge whether each section is still relevant.
 
@@ -23,7 +23,7 @@ breaking_changes: ["pb-review-context merged into this command; use `--violation
 
 ## When to Use
 
-- **Quarterly, before /pb-evolve** - Data-driven evolution planning (Feb, May, Aug, Nov)
+- **Quarterly** - A scheduled check that context still earns its space; also before `/pb-evolve` in a playbook checkout or fork
 - **After a release** - Trim release-specific details, verify context still works
 - **When sessions start slow** - Diagnose context bloat (structural or behavioral)
 - **When Claude ignores a guideline** - Check if CLAUDE.md is stale or misguided
@@ -68,11 +68,8 @@ LOADED VIA /pb-resume (small, focused):
                                                           Target:  ~80 total
 
 ON-DEMAND (not auto-loaded - no budget pressure):
-  memory/release-history.md        Ship logs by version
-  memory/beacon-reference.md       Full BEACON reference
-  memory/session-templates.md      Templates for working-context + pause-notes
-  memory/project-patterns.md       MkDocs anchors, conventions, verification
-  memory/orchestration-lessons.md  Model selection, subagent patterns
+  memory/<topic>.md                Topic files (ship logs, full references, templates),
+                                   each linked from the index
   todos/done/*.md                  Archived session data
 ```
 
@@ -118,7 +115,7 @@ Look for the same information repeated across layers. Common duplications:
 
 **Version/release details:**
 - Should appear in: working context (1 line per release)
-- Should NOT appear in: Global CLAUDE.md, MEMORY.md (move to release-history.md)
+- Should NOT appear in: Global CLAUDE.md, MEMORY.md (move to a topic file)
 
 **Project metrics (command count, test count):**
 - Should appear in: working context (current state table)
@@ -126,19 +123,20 @@ Look for the same information repeated across layers. Common duplications:
 
 **BEACON definitions:**
 - Should appear in: Global/Project CLAUDE.md (summaries only)
-- Full reference in: memory/beacon-reference.md (on-demand)
+- Full reference in: a memory topic file (on-demand)
 - Should NOT appear in: MEMORY.md index
 
 **Session management explanation:**
 - Should NOT appear in: any auto-loaded file (the system works without explaining itself)
-- Reference in: memory/session-templates.md (on-demand) or docs/
+- Reference in: a memory topic file (on-demand) or docs/
 
 **Detection method:**
 ```bash
 # Find repeated phrases across context files
 # Look for version numbers, release dates, command counts
-grep -l "v2.12.0" ~/.claude/CLAUDE.md .claude/CLAUDE.md <memory-path>/MEMORY.md todos/*working-context*
-grep -l "98 commands" ~/.claude/CLAUDE.md .claude/CLAUDE.md <memory-path>/MEMORY.md todos/*working-context*
+# For each hit, grep the other files for its value: a match stating the same fact is a copy, except the generated header of ~/.claude/CLAUDE.md
+grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' ~/.claude/CLAUDE.md .claude/CLAUDE.md <memory-path>/MEMORY.md todos/*working-context*
+grep -nE '[0-9]+ commands' ~/.claude/CLAUDE.md .claude/CLAUDE.md <memory-path>/MEMORY.md todos/*working-context*
 ```
 
 **Rule of thumb:** Each fact should have ONE canonical home. Other files cross-reference, not copy.
@@ -196,7 +194,7 @@ For each auto-loaded file over its soft target, review content. Consolidate, don
 ### Memory Index (memory/MEMORY.md)
 
 **Should contain:** Current state (4 lines), active patterns, context architecture diagram, verification sequence, workflow lessons, context hygiene reminders, next evolution
-**Should NOT contain:** Release histories (move to release-history.md), BEACON full reference (move to beacon-reference.md), templates (move to session-templates.md)
+**Should NOT contain:** Release histories, the full BEACON reference, templates (move each to a topic file)
 
 **Managed by:** Claude auto-memory (consolidate when over ~100 lines)
 
@@ -364,7 +362,7 @@ Based on findings:
 
 3. **Stale content** → Remove or archive. Every stale line costs tokens and dilutes signal.
 
-4. **Feed into /pb-evolve** → If findings suggest structural changes (new BEACONs, reclassified commands, workflow shifts), queue them for the next quarterly evolution.
+4. **Feed into /pb-evolve** → If findings suggest playbook changes (new BEACONs, reclassified commands, workflow shifts), queue them for the playbook's next evolution cycle.
 
 ```bash
 # Cleanup temporary conversation extracts
@@ -380,7 +378,7 @@ Daily context hygiene is embedded in `/pb-pause` (Step 3):
 - Archives old pause entries
 - Reports context layer sizes
 
-`/pb-context-review` is the **deeper quarterly audit** - run before `/pb-evolve` to ensure context is both structurally lean AND behaviorally sound. `/pb-pause` handles the daily maintenance.
+`/pb-context-review` is the **deeper quarterly audit**, to ensure context is both structurally lean AND behaviorally sound; in a playbook checkout or fork, run it before `/pb-evolve`. `/pb-pause` handles the daily maintenance.
 
 **Evolution cycle flow:**
 ```
