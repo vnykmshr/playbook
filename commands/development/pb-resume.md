@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-start', 'pb-pause', 'pb-cycle', 'pb-review-incoming', 'pb-settle']
-last_reviewed: "2026-12-01"
+last_reviewed: "2026-12-10"
 version: "1.14.0"
-version_notes: "v1.14.0: Step 5 names /pb-settle when items need a ruling, not by item count; mechanical leftovers are one batch approved with a single go."
+version_notes: "v1.14.0: Step 5 names /pb-settle when items need a ruling, not by item count; mechanical leftovers are one batch approved with a single go. Inbox notes are notes left for this project; commits to ratify include those authored elsewhere. The Q3-candidate disposition becomes a later-cycle candidate."
 breaking_changes: ['Step 0b changes from ACT to CLASSIFY -- standard mode no longer applies fixes or commits while surfacing the recap; the SURFACE-ACT-ARCHIVE model becomes SURFACE-ARCHIVE', 'Standard mode gains a terminal Step 5 and ends there; deep-mode steps renumber 5-6 to 6-7', 'Quick Commands section removed -- every row duplicated a command already in Steps 1-3']
 ---
 # Resume Development Work
@@ -72,7 +72,7 @@ Sort every finding into one of four dispositions. **Do not execute any of them h
 
 - **Fixable now** (wording, guardrail, convention) → goes to Step 5 as a proposed change, with the file and the edit named
 - **Worth doing, needs planning** → goes to Step 5 as a proposed working-context entry under Next
-- **Q3 candidate** → note it; `/pb-evolve` mines quarterly. No proposal needed
+- **Later-cycle candidate** → note it where the next periodic review reads (an evolve cycle's inputs, a quarterly plan). No proposal needed
 - **No action** → state explicitly: "Archived only - no immediate action"
 
 A finding is a claim about what should change. Reading it is not the same as being authorized to make the change, and the gap between those two is where the person who paused gets to speak.
@@ -104,7 +104,7 @@ After archiving, report how each finding was **classified**, not what was done t
 
 - Finding 1: proposed fix → <file>, carried to Step 5
 - Finding 2: proposed for working context under Next
-- Finding 3: Q3 candidate noted
+- Finding 3: later-cycle candidate noted
 - Finding 4: archived only
 ```
 
@@ -146,7 +146,7 @@ git diff                                # Uncommitted changes
 git diff --staged                       # Staged changes
 ```
 
-**Detection, not action:** if commits here have not been ratified against this project's conventions (authored in another project's session, or simply never reviewed here), record that and carry `/pb-review-incoming` to Step 5 as a proposed next command.
+**Detection, not action:** if commits here have not been ratified against this project's conventions (authored elsewhere, or simply never reviewed here), record that and carry `/pb-review-incoming` to Step 5 as a proposed next command.
 
 Do not begin ratifying here. The user may already know what this batch is for and what they intend to do with it, and that intent is cheaper to receive than to reconstruct.
 
@@ -158,7 +158,7 @@ Do not begin ratifying here. The user may already know what this batch is for an
 cat todos/*working-context*.md        # Project snapshot, any project filename
 cat todos/pause-notes.md               # Where you left off
 ls todos/forge/ 2>/dev/null            # /pb-forge arc cursors, if any
-ls todos/inbox/ 2>/dev/null            # Notes other projects left here; read each, carry its items to Step 5
+ls todos/inbox/ 2>/dev/null            # Notes left for this project, if any; read each, carry its items to Step 5
 ```
 
 **If pause notes exist:** Follow documented next steps, verify blockers resolved. For a job the user runs between sessions, read its live state (logs, counts) before trusting the notes.
@@ -266,7 +266,7 @@ cat todos/pause-notes.md               # Any breadcrumbs?
 - `/pb-start` - Begin work on a new feature or fix
 - `/pb-pause` - Gracefully pause work and preserve context
 - `/pb-cycle` - Self-review and peer review during development
-- `/pb-review-incoming` - Ratify commits authored in another project's session
+- `/pb-review-incoming` - Ratify commits authored elsewhere
 - `/pb-settle` - Work a long proposal down to a clean baseline
 
 ---
