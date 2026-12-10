@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-sketch', 'pb-spec', 'pb-adr', 'pb-start', 'pb-todo-implement']
 last_reviewed: "2026-12-10"
 version: "2.2.1"
-version_notes: "v2.2.1: Spaced double hyphens replaced."
+version_notes: "v2.2.1: Spaced double hyphens replaced. The gitignore note applies to any planning artifacts."
 breaking_changes:
   - "Content moved out of this file. /pb-plan no longer contains Phase 1-4 framework; it orchestrates /pb-sketch and /pb-spec. Direct readers looking for the discovery/analysis framework: see /pb-sketch. Direct readers looking for scope-lock/release-doc templates: see /pb-spec."
 ---
@@ -58,7 +58,7 @@ Invoke `/pb-sketch` with the focus area. This produces:
 
 Read the sketch output. If it says "No forks," skip to Step 4.
 
-> **File side-effect:** `/pb-sketch` writes `todos/sketch/{name}.md` and `/pb-spec` writes either `todos/plan/{name}.md` or `todos/releases/vX.Y.Z/`. All land under `todos/`, the working-material root: gitignore `todos/` to keep dogfood planning artifacts out of the repo.
+> **File side-effect:** `/pb-sketch` writes `todos/sketch/{name}.md` and `/pb-spec` writes either `todos/plan/{name}.md` or `todos/releases/vX.Y.Z/`. All land under `todos/`, the working-material root: gitignore `todos/` to keep planning artifacts out of the repo.
 
 ### Step 3: Present decisions to user
 
