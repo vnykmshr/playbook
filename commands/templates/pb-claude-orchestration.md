@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
-last_reviewed: "2026-11-05"
-version: "1.5.2"
-version_notes: "v1.5.2: Spaced double hyphens replaced. Harness Reality drops model versions, prices and its date; an independent re-derivation is the named exception to never delegating your own check; the model mapping and Example 1 name the commands' real hints; Anti-Patterns says parallel subagent calls."
+last_reviewed: "2026-12-10"
+version: "1.6.0"
+version_notes: "v1.6.0: A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch."
 breaking_changes: []
 ---
 # Claude Code Orchestration
@@ -109,7 +109,7 @@ The subagent that has to read a whole repo before it can answer is the one that 
 
 Reserve broad exploratory delegation for when you genuinely do not know where to look. Once you know, stop delegating the search and delegate the judgment.
 
-For long or failure-prone runs, each pass writes its result to disk and returns the path, so a crash, refusal or API error costs one item, not the run.
+For long or failure-prone runs, each pass writes each item's result to disk as the item lands and returns the path, so a crash, refusal, API error or the user's stop costs one item, not the run. When a delegated run will take more than about 20 minutes, give the user its estimate at launch.
 
 ### Parallel vs Sequential
 
