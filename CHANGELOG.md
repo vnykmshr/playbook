@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`/pb-review-code` v2.4.2.** The decision tree's unreachable-author branch no longer says where the change was authored.
 - **`/pb-claude-orchestration` v1.6.0.** A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch.
 - **`/pb-pause` v1.12.0.** Step 3a carries an old entry's unsurfaced Session Recap into the new entry before archiving, so a second pause without a resume between does not bury it.
 - **`/pb-forge` v1.11.0.** The vet saves each TAKE's tested replacement text as a diff under `todos/`. For a release, every finder reads the range from the last tag; the CHANGELOG cut and notes are read as `/pb-release` Steps 2.1 and 2.4 say and the PR title against the same range, and that read is the gate for a release-docs commit; Land names `/pb-release`. A diff that changes how a network service takes input gets a `/pb-tavis-security` pass, run for a release and offered otherwise. A re-review round's vet lands under the user's confirmation at the first vet stop unless the user held re-review back, and stops again only at the cap, on a design question or an instrument change, or on a vet ruling that reverses or narrows a ruling the user made. An arc that starts at Execute (`--arc build`) still stops at Execute→Self-gate. The rule for pulling a versioned change out of a release now lives in `docs/command-versioning.md`.

@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-review', 'pb-review-hygiene', 'pb-review-tests', 'pb-security']
-last_reviewed: "2026-11-20"
-version: "2.4.1"
-version_notes: "v2.4.1: The decision tree says /pb-review-incoming checks the evidence."
+last_reviewed: "2026-12-10"
+version: "2.4.2"
+version_notes: "v2.4.2: The decision tree's unreachable-author branch no longer says where the change was authored."
 breaking_changes: []
 ---
 # Code Review (Specific Changes)
@@ -45,7 +45,7 @@ Q1: Is this for a specific change (PR/commit)?
   │        │        ✓ Detailed architecture/security/correctness analysis
   │        │        ✓ ~30-60 min per PR
   │        │
-  │        └─ NO (authored in another project's session) → /pb-review-incoming
+  │        └─ NO → /pb-review-incoming
   │                 ✓ Checks the evidence, scrutinizes the conformance
   │                 ✓ Checks against THIS project's declared conventions
   │                 ✓ Verdict resolves to take / fix-then-take / revert
