@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-huddle', 'pb-evolve', 'pb-deprecation', 'pb-review-hygiene', 'pb-maya-product']
-last_reviewed: "2026-11-15"
-version: "1.1.1"
-version_notes: "v1.1.1: The Boundary names /pb-adam-simplicity."
+last_reviewed: "2026-12-10"
+version: "1.1.2"
+version_notes: "v1.1.2: The /pb-evolve link says what Clara's complexity budget gives a cycle."
 breaking_changes: []
 ---
 
@@ -97,7 +97,7 @@ Roles and lead selection are defined in `/pb-huddle` Step 3. Clara is the curato
 ## Related Commands
 
 - `/pb-huddle` - Multi-perspective decision session (Clara is its orchestration and synthesis seat)
-- `/pb-evolve` - Quarterly evolution cycles (Clara's complexity budget is the missing shrink-half)
+- `/pb-evolve` - Quarterly evolution cycles (Clara's complexity budget surfaces what a cycle could cut)
 - `/pb-deprecation` - Deprecation and backwards-compatibility strategy (the mechanism Clara's voice feeds)
 - `/pb-review-hygiene` - Codebase hygiene review (coherence and drift, applied periodically)
 - `/pb-maya-product` - Product and user strategy (the user-value whole, next to Clara's system whole)
