@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Second net, for hand commits: bin/sync.sh is the primary guard. Scans exactly the commits leaving
+# the box, so --no-verify commits and ones made before core.hooksPath was set are covered too.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+
+# A desk pushes only to a private GitHub repo that is not forkable, has no forks and no deploy keys, and
+# whose only collaborator is you. Asked of GitHub on every push; anything unreadable counts as a refusal.
+# It cannot pull back what a public flip exposed.
+url="${2:-}"
+slug="$(sed -E 's#^(git@github\.com:|ssh://git@github\.com/|https://github\.com/)##; s#\.git$##' <<<"$url")"
+[[ "$slug" != "$url" && "$slug" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] ||
+    { echo "pre-push: '$url' is not a GitHub repo; push refused" >&2; exit 1; }
+ask() { "$@" </dev/null 2>/dev/null || true; }
+vis="$(ask gh api "repos/$slug" --hostname github.com --jq '"\(.visibility) \(.fork) \(.allow_forking) \(.forks_count)"')"
+[[ "$vis" == "private false false 0" ]] ||
+    { echo "pre-push: $slug is '${vis:-unreadable}', not 'private false false 0' (visibility, fork, forking, forks); push refused" >&2; exit 1; }
+keys="$(ask gh api "repos/$slug/keys" --hostname github.com --jq length)"
+[[ "$keys" == 0 ]] || { echo "pre-push: $slug has '${keys:-unreadable}' deploy keys, not 0; push refused" >&2; exit 1; }
+me="$(ask gh api user --hostname github.com --jq .login)"
+readers="$(ask gh api "repos/$slug/collaborators" --hostname github.com --jq '[.[].login] | join(",")')"
+[[ -n "$me" && "$readers" == "$me" ]] ||
+    { echo "pre-push: $slug collaborators are '${readers:-unreadable}', not only '${me:-unreadable}'; push refused" >&2; exit 1; }
+
+"$root/bin/check.sh"
+command -v gitleaks >/dev/null || { echo "pre-push: gitleaks not installed; push refused" >&2; exit 3; }
+. "$root/bin/lib.sh"
+cd "$root"
+parse_allowlist ALLOWLIST "$root" || exit 2
+
+zero=0000000000000000000000000000000000000000
+while read -r _lref lsha _rref rsha; do
+    [[ "$lsha" == "$zero" ]] && continue          # a delete pushes no content
+    range="$rsha..$lsha"
+    git cat-file -e "$rsha^{commit}" 2>/dev/null || range="$lsha"   # new ref, or remote sha not here: everything reachable
+    git rev-list "$range" >/dev/null              # gitleaks exits 0 on a bad range; fail here instead
+    range_hits "$range"
+    gitleaks git "$root" --no-banner --redact --log-opts="$range"
+done

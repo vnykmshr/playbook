@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Copy exactly the ALLOWLIST paths from the live source into $SUB/. The live file is the source:
+# unlisted paths and any edit made under $SUB/ are overwritten, and a file deleted live is deleted
+# here, so read the D lines before committing. Every check runs on the stage before it lands.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+. "$root/bin/lib.sh"
+
+command -v gitleaks >/dev/null || { echo "gitleaks not installed: do not commit until it runs" >&2; exit 3; }
+parse_allowlist "$root/ALLOWLIST" "$root" live || exit 2
+src="$SRC"
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+
+missing=0
+for path in "${ALLOW_PATHS[@]}"; do
+    if [[ ! -e "$src/$path" ]]; then
+        echo "missing in $src: $path" >&2
+        missing=1
+        continue
+    fi
+    mkdir -p "$stage/$(dirname "$path")"
+    cp -Rp "$src/$path" "$stage/$path"
+done
+[[ $missing -eq 0 ]] || exit 1
+
+find "$stage" -name .DS_Store -delete
+links="$(find "$stage" -type l)"
+if [[ -n "$links" ]]; then
+    printf 'symlink in a listed path; copy its target or drop it:\n%s\n' "$links" >&2
+    exit 2
+fi
+gits="$(find "$stage" -iname .git)"
+if [[ -n "$gits" ]]; then
+    printf 'git dir in a listed path (gitleaks skips it; git stores a gitlink):\n%s\n' "$gits" >&2
+    exit 2
+fi
+hit=0
+while IFS= read -r -d '' f; do
+    f="${f#"$stage"/}"
+    if never_hit "$f"; then echo "never-list: $f" >&2; hit=1; fi
+done < <(find "$stage" -type f -print0)
+[[ $hit -eq 0 ]] || exit 1
+gitleaks dir "$stage" --no-banner --redact
+
+[[ ! -L "$root/$SUB" ]] || { echo "$root/$SUB is a symlink; refusing to rsync --delete through it" >&2; exit 2; }
+mkdir -p "$root/$SUB"
+rsync -a --delete "$stage/" "$root/$SUB/"
+"$root/bin/check.sh"
+
+git -C "$root" diff --shortstat
+git -C "$root" status --short

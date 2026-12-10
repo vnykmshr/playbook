@@ -1,0 +1,503 @@
+"""scripts/desk: a private desk's guards, run on fixture desks.
+
+Each test builds a desk under tmp_path from the scripts as shipped. Git runs with a scrubbed
+environment and no global or system config, and fake gh and gitleaks come first on PATH, so no
+test reaches GitHub, the real gitleaks, the caller's git config or this repository.
+"""
+import json
+import secrets
+import shutil
+import string
+import subprocess
+from pathlib import Path
+from typing import final
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPTS = REPO / "scripts" / "desk"
+BASH = "/bin/bash" if Path("/bin/bash").exists() else shutil.which("bash") or "bash"
+CANARY = "CANARY-DESK-SECRET"
+URL = "git@github.com:o/desk.git"
+ZERO = "0" * 40
+
+FAKE_GITLEAKS = """#!/bin/sh
+# dir <path> | git <repo> --log-opts=<range>: rc 1 when the canary is in what would be scanned.
+case "$1" in
+  dir) grep -rqF CANARY-DESK-SECRET "$2" && { echo "leak found" >&2; exit 1; }; exit 0 ;;
+  git) range=""
+       for a in "$@"; do case "$a" in --log-opts=*) range="${a#--log-opts=}" ;; esac; done
+       git -C "$2" log -p $range | grep -qF CANARY-DESK-SECRET && { echo "leak found" >&2; exit 1; }
+       exit 0 ;;
+esac
+echo "fake gitleaks: unexpected $*" >&2; exit 9
+"""
+
+FAKE_GH = """#!/bin/sh
+# api <endpoint> ... --jq <expr>: answers from $FAKE_GH/<endpoint, / as _>.json; no file, rc 1.
+[ "$1" = api ] || exit 9
+f="$FAKE_GH/$(printf %s "$2" | tr / _).json"
+[ -f "$f" ] || { echo "fake gh: no answer for $2" >&2; exit 1; }
+shift 2
+q=.
+while [ $# -gt 0 ]; do case "$1" in --jq) q="$2"; shift 2 ;; *) shift ;; esac; done
+jq -r "$q" "$f"
+"""
+
+GOOD_GH = {
+    "repos_o_desk": {"visibility": "private", "fork": False, "allow_forking": False, "forks_count": 0},
+    "repos_o_desk_keys": [],
+    "user": {"login": "me"},
+    "repos_o_desk_collaborators": [{"login": "me"}],
+}
+
+
+def _need(tool: str) -> str:
+    path = shutil.which(tool)
+    assert path, f"{tool} is required by scripts/desk and by these tests"
+    return path
+
+
+@final
+class Kit:
+    """A source dir, a desk wired to it, and the environment both run in."""
+
+    def __init__(self, tmp: Path):
+        self.tmp = tmp
+        self.src = tmp / "src"
+        self.desk = tmp / "desk"
+        (tmp / "home").mkdir()
+        (tmp / "t").mkdir()
+        tools = tmp / "tools"
+        tools.mkdir()
+        for tool in ("git", "jq", "rsync", "find", "mktemp"):
+            (tools / tool).symlink_to(_need(tool))
+        self.fakes = tmp / "fakes"
+        self.fakes.mkdir()
+        for name, body in (("gitleaks", FAKE_GITLEAKS), ("gh", FAKE_GH)):
+            _ = (self.fakes / name).write_text(body)
+            (self.fakes / name).chmod(0o755)
+        self.gh = tmp / "gh"
+        self.gh.mkdir()
+        self.answer(**GOOD_GH)
+        self.env = {
+            "PATH": f"{self.fakes}:{tools}:/usr/bin:/bin",
+            "HOME": str(tmp / "home"),
+            "TMPDIR": str(tmp / "t"),
+            "LC_ALL": "C",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "FAKE_GH": str(self.gh),
+        }
+        _ = self.put("CLAUDE.md", "instructions\n")
+        _ = self.put("notes/a.md", "a\n")
+        _ = self.put("notes/deep/b.md", "b\n")
+        (self.desk / "bin").mkdir(parents=True)
+        (self.desk / ".githooks").mkdir()
+        for name in ("lib.sh", "sync.sh", "check.sh"):
+            _ = shutil.copy2(SCRIPTS / name, self.desk / "bin" / name)
+        _ = shutil.copy2(SCRIPTS / "pre-push", self.desk / ".githooks" / "pre-push")
+        _ = (self.desk / ".gitignore").write_text(".DS_Store\n")
+        self.allowlist()
+        _ = self.git("init", "-q", "-b", "main")
+        # A file write, not git config: nothing here can reach another repository's config.
+        with (self.desk / ".git" / "config").open("a") as f:
+            _ = f.write("[core]\n\thooksPath = .githooks\n")
+
+    def put(self, rel: str, text: str, root: Path | None = None) -> Path:
+        p = (root or self.src) / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        _ = p.write_text(text)
+        return p
+
+    def allowlist(self, body: str = "CLAUDE.md\tinstructions\nnotes\thand-written notes\n",
+                  header: str | None = None) -> None:
+        if header is None:
+            header = f"# sub:\tmirror\n# src:\t{self.src}\n"
+        _ = (self.desk / "ALLOWLIST").write_text(header + body)
+
+    def answer(self, **answers: object) -> None:
+        for name, value in answers.items():
+            path = self.gh / f"{name}.json"
+            if value is None:
+                path.unlink(missing_ok=True)
+            else:
+                _ = path.write_text(json.dumps(value))
+
+    def git(self, *args: str) -> str:
+        r = subprocess.run(
+            [_need("git"), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+             "-c", "commit.gpgsign=false", "-C", str(self.desk), *args],
+            capture_output=True, text=True, env=self.env,
+        )
+        assert r.returncode == 0, r.stderr
+        return r.stdout.rstrip("\n")
+
+    def commit(self, msg: str = "x") -> str:
+        _ = self.git("add", "--", ".")
+        _ = self.git("commit", "-q", "--allow-empty", "-m", msg)
+        return self.git("rev-parse", "HEAD")
+
+    def run(self, script: str, *args: str, stdin: str = "",
+            env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [BASH, str(self.desk / script), *args], input=stdin, capture_output=True,
+            text=True, env={**self.env, **(env or {})}, cwd=self.desk,
+        )
+
+    def sync(self, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+        return self.run("bin/sync.sh", env=env)
+
+    def check(self) -> subprocess.CompletedProcess[str]:
+        return self.run("bin/check.sh")
+
+    def push(self, url: str = URL) -> subprocess.CompletedProcess[str]:
+        head = self.git("rev-parse", "HEAD")
+        return self.run(".githooks/pre-push", "origin", url,
+                        stdin=f"refs/heads/main {head} refs/heads/main {ZERO}\n")
+
+    def synced(self) -> str:
+        r = self.sync()
+        assert r.returncode == 0, r.stderr
+        return self.commit("sync")
+
+
+@pytest.fixture
+def kit(tmp_path: Path) -> Kit:
+    return Kit(tmp_path)
+
+
+def without_gitleaks(kit: Kit) -> dict[str, str]:
+    for d in ("/usr/bin", "/bin"):
+        if Path(d, "gitleaks").exists():
+            pytest.skip(f"a real gitleaks in {d} cannot be hidden from PATH")
+    bare = kit.tmp / "fakes-no-gitleaks"
+    bare.mkdir()
+    (bare / "gh").symlink_to(kit.fakes / "gh")
+    return {"PATH": kit.env["PATH"].replace(str(kit.fakes), str(bare))}
+
+
+# check.sh
+
+def test_check_passes_a_synced_desk(kit: Kit):
+    _ = kit.synced()
+    r = kit.check()
+    assert r.returncode == 0, r.stderr
+    assert r.stderr == ""
+
+
+def test_check_refuses_an_untracked_file(kit: Kit):
+    _ = kit.synced()
+    _ = kit.put("stray.txt", "x\n", kit.desk)
+    r = kit.check()
+    assert r.returncode == 1
+    assert "not on ALLOWLIST (untracked): stray.txt" in r.stderr
+
+
+def test_check_refuses_a_listed_path_absent_from_the_mirror(kit: Kit):
+    _ = kit.synced()
+    kit.allowlist("CLAUDE.md\tinstructions\nnotes\tnotes\nother\tnot synced yet\n")
+    r = kit.check()
+    assert r.returncode == 1
+    assert "listed but absent from mirror/: other" in r.stderr
+
+
+def test_check_refuses_a_gitignored_file_in_the_mirror(kit: Kit):
+    _ = kit.synced()
+    _ = (kit.desk / ".gitignore").write_text(".DS_Store\n*.tmp\n")
+    _ = kit.put("mirror/notes/x.tmp", "x\n", kit.desk)
+    r = kit.check()
+    assert r.returncode == 1
+    assert "gitignored under mirror/, so never backed up: mirror/notes/x.tmp" in r.stderr
+
+
+def test_check_warns_without_hooks_path(kit: Kit):
+    _ = kit.synced()
+    cfg = kit.desk / ".git" / "config"
+    _ = cfg.write_text(cfg.read_text().replace("\thooksPath = .githooks\n", ""))
+    r = kit.check()
+    assert r.returncode == 0
+    assert "core.hooksPath is not .githooks" in r.stderr
+
+
+BAD_BODIES = [
+    ("no*tes\tr\n", "characters outside [A-Za-z0-9._/-]"),
+    ("a b\tr\n", "characters outside [A-Za-z0-9._/-]"),
+    ("a/../b\tr\n", "'..' component"),
+    ("./notes\tr\n", "'.' component"),
+    ("a/.git/b\tr\n", "'.git' component"),
+    ("/notes\tr\n", "empty component"),
+    ("notes\n", "notes has no reason"),
+    ("notes\t  \n", "notes has no reason"),
+    ("notes\tr\nnotes\tr\n", "duplicate notes"),
+    ("notes\tr\nnotes/a.md\tr\n", "notes and notes/a.md nest"),
+    ("notes\tr\n# excluded:\tnotes/deep\tr\n", "notes and notes/deep nest"),
+    ("x.fragment.json\tr\n", "a .fragment. file needs a '# filter:' line"),
+    ("# excluded:\tnotes\tr\n", "no entries"),
+]
+
+
+@pytest.mark.parametrize(("body", "why"), BAD_BODIES)
+def test_check_refuses_a_malformed_allowlist(kit: Kit, body: str, why: str):
+    kit.allowlist(body)
+    r = kit.check()
+    assert r.returncode == 2, r.stderr
+    assert why in r.stderr
+
+
+@pytest.mark.parametrize(("header", "why"), [
+    ("# src:\t/x\n", "need exactly one '# sub:' line, found 0"),
+    ("# sub:\tm\n# sub:\tn\n# src:\t/x\n", "need exactly one '# sub:' line, found 2"),
+    ("# sub:\tm\n", "need exactly one '# src:' line, found 0"),
+    ("# sub:\tm\n# src:\t/x\n# src:\t/y\n", "need exactly one '# src:' line, found 2"),
+    ("# sub:\tm/n\n# src:\t/x\n", "bad mirror dir 'm/n'"),
+    ("# sub:\tm\n# src:\t\n", "'# src:' is empty"),
+])
+def test_check_refuses_a_bad_header(kit: Kit, header: str, why: str):
+    kit.allowlist(header=header)
+    r = kit.check()
+    assert r.returncode == 2, r.stderr
+    assert why in r.stderr
+
+
+# sync.sh
+
+def test_sync_refuses_a_missing_live_path(kit: Kit):
+    kit.allowlist("notes\tnotes\ngone\tnot there\n")
+    r = kit.sync()
+    assert r.returncode == 1
+    assert f"missing in {kit.src.resolve()}: gone" in r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+def test_sync_refuses_a_source_that_holds_the_desk(kit: Kit):
+    kit.allowlist(header=f"# sub:\tmirror\n# src:\t{kit.tmp}\n", body="elsewhere\tnot the desk\n")
+    r = kit.sync()
+    assert r.returncode == 2
+    assert f"source {kit.tmp.resolve()} overlaps the desk itself" in r.stderr
+
+
+def test_sync_refuses_a_listed_path_that_reaches_the_desk(kit: Kit):
+    (kit.src / "desk").symlink_to(kit.desk)
+    kit.allowlist("notes\tnotes\ndesk\ta link to the desk\n")
+    r = kit.sync()
+    assert r.returncode == 2
+    assert "ALLOWLIST: desk overlaps the desk itself" in r.stderr
+
+
+def test_sync_refuses_a_symlink(kit: Kit):
+    (kit.src / "notes" / "link").symlink_to("a.md")
+    r = kit.sync()
+    assert r.returncode == 2
+    assert "symlink in a listed path" in r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+def test_sync_refuses_a_nested_git_dir(kit: Kit):
+    (kit.src / "notes" / "repo" / ".git").mkdir(parents=True)
+    r = kit.sync()
+    assert r.returncode == 2
+    assert "git dir in a listed path" in r.stderr
+
+
+def test_sync_refuses_a_never_list_name(kit: Kit):
+    _ = kit.put("notes/.env", "X=1\n")
+    r = kit.sync()
+    assert r.returncode == 1
+    assert "never-list: notes/.env" in r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+def test_sync_refuses_a_secret_before_it_lands(kit: Kit):
+    _ = kit.synced()
+    _ = kit.put("notes/a.md", f"token {CANARY}\n")
+    r = kit.sync()
+    assert r.returncode == 1
+    assert "leak found" in r.stderr
+    assert (kit.desk / "mirror" / "notes" / "a.md").read_text() == "a\n"
+
+
+def test_sync_refuses_without_gitleaks(kit: Kit):
+    r = kit.sync(env=without_gitleaks(kit))
+    assert r.returncode == 3
+    assert "gitleaks not installed" in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_sync_refuses_a_secret_with_the_real_gitleaks(kit: Kit):
+    real = kit.tmp / "real"
+    real.mkdir()
+    (real / "gitleaks").symlink_to(_need("gitleaks"))
+    # Built at run time, so this file holds no token for a repository scan to find.
+    token = "ghp_" + "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(36))
+    _ = kit.put("notes/a.md", f"GITHUB_TOKEN={token}\n")
+    r = kit.sync(env={"PATH": kit.env["PATH"].replace(str(kit.fakes), str(real))})
+    assert r.returncode == 1, r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+def test_a_second_sync_changes_nothing(kit: Kit):
+    _ = kit.synced()
+    r = kit.sync()
+    assert r.returncode == 0, r.stderr
+    assert kit.git("status", "--porcelain") == ""
+
+
+def test_sync_mirrors_a_live_delete(kit: Kit):
+    _ = kit.synced()
+    (kit.src / "notes" / "deep" / "b.md").unlink()
+    assert kit.sync().returncode == 0
+    assert kit.git("status", "--porcelain") == " D mirror/notes/deep/b.md"
+
+
+def test_restore_round_trip(kit: Kit):
+    _ = kit.synced()
+    restored = kit.tmp / "restored"
+    _ = shutil.copytree(kit.desk / "mirror", restored)
+    for path in ("CLAUDE.md", "notes"):
+        r = subprocess.run(["diff", "-r", str(kit.src / path), str(restored / path)],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout
+
+
+# pre-push
+
+def test_push_passes_a_clean_desk(kit: Kit):
+    _ = kit.synced()
+    r = kit.push()
+    assert r.returncode == 0, r.stderr
+
+
+def test_push_with_no_excluded_lines(kit: Kit):
+    """Bash 3.2 with set -u aborts on an empty array expanded bare; the desk has no '# excluded:' line."""
+    assert "# excluded:" not in (kit.desk / "ALLOWLIST").read_text()
+    _ = kit.synced()
+    r = kit.push()
+    assert r.returncode == 0, r.stderr
+    assert "unbound variable" not in r.stderr
+
+
+def test_push_skips_history_of_a_path_moved_to_excluded(kit: Kit):
+    _ = kit.put("old.md", "old\n")
+    kit.allowlist("CLAUDE.md\tinstructions\nnotes\tnotes\nold.md\tretired\n")
+    _ = kit.synced()
+    kit.allowlist("CLAUDE.md\tinstructions\nnotes\tnotes\n# excluded:\told.md\tretired\n")
+    r = kit.sync()
+    assert r.returncode == 1
+    assert "not on ALLOWLIST (tracked): mirror/old.md" in r.stderr
+    _ = kit.commit("drop old.md")
+    assert kit.check().returncode == 0
+    r = kit.push()
+    assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.parametrize("url", [
+    "git@gitlab.com:o/desk.git",
+    "https://github.com/o/desk/extra",
+    "/srv/git/desk.git",
+    "",
+])
+def test_push_refuses_a_remote_that_is_not_github(kit: Kit, url: str):
+    _ = kit.synced()
+    r = kit.push(url)
+    assert r.returncode == 1
+    assert "is not a GitHub repo; push refused" in r.stderr
+
+
+@pytest.mark.parametrize(("field", "value", "shown"), [
+    ("visibility", "public", "public false false 0"),
+    ("visibility", "internal", "internal false false 0"),
+    ("fork", True, "private true false 0"),
+    ("allow_forking", True, "private false true 0"),
+    ("forks_count", 1, "private false false 1"),
+])
+def test_push_refuses_a_repo_that_is_not_private_and_closed(kit: Kit, field: str, value: object, shown: str):
+    _ = kit.synced()
+    kit.answer(repos_o_desk={**GOOD_GH["repos_o_desk"], field: value})
+    r = kit.push()
+    assert r.returncode == 1
+    assert f"is '{shown}', not 'private false false 0'" in r.stderr
+
+
+def test_push_refuses_deploy_keys(kit: Kit):
+    _ = kit.synced()
+    kit.answer(repos_o_desk_keys=[{"id": 1}])
+    r = kit.push()
+    assert r.returncode == 1
+    assert "has '1' deploy keys, not 0" in r.stderr
+
+
+def test_push_refuses_another_collaborator(kit: Kit):
+    _ = kit.synced()
+    kit.answer(repos_o_desk_collaborators=[{"login": "me"}, {"login": "other"}])
+    r = kit.push()
+    assert r.returncode == 1
+    assert "collaborators are 'me,other', not only 'me'" in r.stderr
+
+
+@pytest.mark.parametrize(("missing", "why"), [
+    ("repos_o_desk", "is 'unreadable'"),
+    ("repos_o_desk_keys", "has 'unreadable' deploy keys"),
+    ("user", "not only 'unreadable'"),
+    ("repos_o_desk_collaborators", "collaborators are 'unreadable'"),
+])
+def test_push_refuses_an_unreadable_answer(kit: Kit, missing: str, why: str):
+    _ = kit.synced()
+    kit.answer(**dict.fromkeys([missing]))
+    r = kit.push()
+    assert r.returncode == 1
+    assert why in r.stderr
+
+
+def added_then_removed(kit: Kit, rel: str, link: bool = False, text: str = "x\n") -> None:
+    p = kit.desk / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if link:
+        p.symlink_to("a.md")
+    else:
+        _ = p.write_text(text)
+    _ = kit.commit("add")
+    p.unlink()
+    _ = kit.commit("remove")
+
+
+@pytest.mark.parametrize(("rel", "link", "why"), [
+    ("mirror/notes/.envrc", False, "never-list (pushed): mirror/notes/.envrc"),
+    ("stray.txt", False, "not on ALLOWLIST (pushed): stray.txt"),
+    ("mirror/notes/link", True, "link or gitlink (pushed): mirror/notes/link"),
+])
+def test_push_refuses_a_bad_path_anywhere_in_the_range(kit: Kit, rel: str, link: bool, why: str):
+    _ = kit.synced()
+    added_then_removed(kit, rel, link)
+    assert kit.check().returncode == 0
+    r = kit.push()
+    assert r.returncode == 1
+    assert why in r.stderr
+
+
+def test_push_refuses_a_secret_anywhere_in_the_range(kit: Kit):
+    _ = kit.synced()
+    added_then_removed(kit, "mirror/notes/b.md", text=f"{CANARY}\n")
+    r = kit.push()
+    assert r.returncode == 1
+    assert "leak found" in r.stderr
+
+
+def test_push_scans_only_the_new_commits(kit: Kit):
+    _ = kit.synced()
+    added_then_removed(kit, "stray.txt")
+    pushed = kit.git("rev-parse", "HEAD")
+    _ = kit.put("notes/c.md", "c\n")
+    head = kit.synced()
+    r = kit.run(".githooks/pre-push", "origin", URL,
+                stdin=f"refs/heads/main {head} refs/heads/main {pushed}\n")
+    assert r.returncode == 0, r.stderr
+
+
+def test_push_refuses_without_gitleaks(kit: Kit):
+    _ = kit.synced()
+    head = kit.git("rev-parse", "HEAD")
+    r = kit.run(".githooks/pre-push", "origin", URL, env=without_gitleaks(kit),
+                stdin=f"refs/heads/main {head} refs/heads/main {ZERO}\n")
+    assert r.returncode == 3
+    assert "gitleaks not installed; push refused" in r.stderr
