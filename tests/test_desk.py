@@ -501,3 +501,98 @@ def test_push_refuses_without_gitleaks(kit: Kit):
                 stdin=f"refs/heads/main {head} refs/heads/main {ZERO}\n")
     assert r.returncode == 3
     assert "gitleaks not installed; push refused" in r.stderr
+
+
+# '# filter:'
+
+SETTINGS = {
+    "permissions": {"allow": ["Bash(ls:*)"], "deny": ["Bash(rm:*)"], "defaultMode": "auto"},
+    "env": {"TOKEN_FILE": "/x"},
+    "enabledPlugins": {"p@m": True},
+    "hooks": {"PreToolUse": []},
+    "statusLine": {"type": "command", "command": "x"},
+    "attribution": {"commit": ""},
+    "model": "m",
+}
+FILTERED = "CLAUDE.md\tinstructions\nsettings.fragment.json\tsafety wiring\n# filter:\tsettings.json\tclaude-settings\n"
+
+
+def test_filter_stores_only_the_keys_that_grant_nothing(kit: Kit):
+    _ = kit.put("settings.json", json.dumps(SETTINGS))
+    kit.allowlist(FILTERED)
+    _ = kit.synced()
+    stored = json.loads((kit.desk / "mirror" / "settings.fragment.json").read_text())
+    assert list(stored) == ["permissions", "hooks", "statusLine", "attribution"]
+    assert stored["permissions"] == {"deny": ["Bash(rm:*)"]}
+    assert not (kit.desk / "mirror" / "settings.json").exists()
+    assert kit.push().returncode == 0
+
+
+def test_filter_leaves_out_optional_keys_that_are_absent(kit: Kit):
+    settings = {k: v for k, v in SETTINGS.items() if k not in ("statusLine", "attribution")}
+    _ = kit.put("settings.json", json.dumps(settings))
+    kit.allowlist(FILTERED)
+    _ = kit.synced()
+    stored = json.loads((kit.desk / "mirror" / "settings.fragment.json").read_text())
+    assert list(stored) == ["permissions", "hooks"]
+
+
+@pytest.mark.parametrize(("drop", "bad", "why"), [
+    ("hooks", None, "lacks a required key"),
+    ("permissions", None, "lacks a required key"),
+    (None, ("permissions", {"deny": "Bash(rm:*)"}), "lacks a required key"),
+    (None, ("statusLine", "x"), "statusLine or attribution is not an object"),
+    (None, ("attribution", None), "statusLine or attribution is not an object"),
+])
+def test_filter_refuses_a_file_without_its_keys(kit: Kit, drop: str | None, bad: tuple[str, object] | None, why: str):
+    settings = {k: v for k, v in SETTINGS.items() if k != drop}
+    if bad:
+        settings[bad[0]] = bad[1]
+    _ = kit.put("settings.json", json.dumps(settings))
+    kit.allowlist(FILTERED)
+    r = kit.sync()
+    assert r.returncode == 5, r.stderr
+    assert why in r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+def test_filter_reports_a_missing_live_file(kit: Kit):
+    kit.allowlist(FILTERED)
+    r = kit.sync()
+    assert r.returncode == 1
+    assert f"missing in {kit.src.resolve()}: settings.json" in r.stderr
+
+
+def test_filter_binds_a_path_under_a_dir(kit: Kit):
+    _ = kit.put("conf/settings.json", json.dumps(SETTINGS))
+    kit.allowlist("CLAUDE.md\tx\nconf/settings.fragment.json\tx\n# filter:\tconf/settings.json\tclaude-settings\n")
+    _ = kit.synced()
+    assert (kit.desk / "mirror" / "conf" / "settings.fragment.json").exists()
+
+
+@pytest.mark.parametrize(("body", "why"), [
+    ("CLAUDE.md\tx\nsettings.fragment.json\tx\n# filter:\tsettings.json\tshell-out\n", "unknown filter 'shell-out'"),
+    ("CLAUDE.md\tx\nsettings.fragment.json\tx\n# filter:\tsettings.json\n", "unknown filter ''"),
+    ("CLAUDE.md\tx\n# filter:\tsettings.json\tclaude-settings\n", "needs a listed settings.fragment.json"),
+    (FILTERED + "# filter:\tsettings.json\tclaude-settings\n", "second '# filter:' for settings.json"),
+    (FILTERED + "settings.json\tthe whole file\n", "settings.json copies settings.json whole"),
+    ("conf\tx\nconf.fragment\tx\n# filter:\tconf/settings.json\tclaude-settings\n", "conf copies conf/settings.json whole"),
+    ("CLAUDE.md\tx\nsettings.fragment\tx\n# filter:\tsettings\tclaude-settings\n", "the name needs an extension"),
+    ("CLAUDE.md\tx\n# filter:\t../settings.json\tclaude-settings\n", "'..' component"),
+    ("CLAUDE.md\tx\nother.fragment.json\tx\n# filter:\tsettings.json\tclaude-settings\n", "other.fragment.json: a .fragment. file needs"),
+])
+def test_filter_refuses_a_bad_directive(kit: Kit, body: str, why: str):
+    kit.allowlist(body)
+    r = kit.check()
+    assert r.returncode == 2, r.stderr
+    assert why in r.stderr
+
+
+def test_filter_refuses_a_live_file_inside_the_desk(kit: Kit):
+    (kit.desk / "conf").mkdir()
+    _ = (kit.desk / "conf" / "settings.json").write_text(json.dumps(SETTINGS))
+    (kit.src / "conf").symlink_to(kit.desk / "conf")
+    kit.allowlist("CLAUDE.md\tx\nconf/settings.fragment.json\tx\n# filter:\tconf/settings.json\tclaude-settings\n")
+    r = kit.sync()
+    assert r.returncode == 2
+    assert "conf/settings.fragment.json overlaps the desk itself" in r.stderr

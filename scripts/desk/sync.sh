@@ -16,13 +16,18 @@ trap 'rm -rf "$stage"' EXIT
 
 missing=0
 for path in "${ALLOW_PATHS[@]}"; do
-    if [[ ! -e "$src/$path" ]]; then
-        echo "missing in $src: $path" >&2
+    live="$(live_of "$path")"
+    if [[ ! -e "$src/$live" ]]; then
+        echo "missing in $src: $live" >&2
         missing=1
         continue
     fi
     mkdir -p "$stage/$(dirname "$path")"
-    cp -Rp "$src/$path" "$stage/$path"
+    if name="$(filter_name "$path")"; then
+        run_filter "$name" "$src/$live" > "$stage/$path" || { echo "filter $name: $src/$live refused" >&2; exit 5; }
+    else
+        cp -Rp "$src/$path" "$stage/$path"
+    fi
 done
 [[ $missing -eq 0 ]] || exit 1
 

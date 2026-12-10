@@ -2,6 +2,8 @@
 # Line: path<TAB>reason. "# excluded:<TAB>path<TAB>reason" records a path deliberately not tracked.
 # "# sub:<TAB>dir" names the mirror dir and "# src:<TAB>path" the live source (~/, absolute, or relative
 # to the desk), once each: the desk's data, so bin/ is the same in every desk.
+# "# filter:<TAB>live path<TAB>name" stores the named filter's output of a live file as the listed
+# <stem>.fragment.<ext>; the filters are defined here, so ALLOWLIST stays data and runs no code.
 
 # Never tracked, whatever the list says. Names only; content is gitleaks' job. The private-notes
 # rule matches paths under todos/ only, never the bare word, so a file that merely names it still syncs.
@@ -39,15 +41,60 @@ resolve() { # resolve <path>: physical absolute path; the parent must exist
     fi
 }
 
-# parse_allowlist <file> <desk> [live]: fills SUB, ALLOW_PATHS, ALLOW_REASONS, EXCLUDED_PATHS; rc 2 on any
-# bad line. With "live" it also resolves SRC and refuses an entry that is the desk or an ancestor of it;
-# without, it needs no live config, so it runs on a fresh clone.
+FILTERS=(claude-settings)
+
+run_filter() { # run_filter <name> <live file>: the stored form on stdout, non-zero rc when the file lacks a key
+    case "$1" in
+        claude-settings)
+            # Keys that grant nothing, so a restore brings back no allow rule, plugin or env.
+            # A missing or mistyped key is an error (jq rc 5), never a silent null.
+            jq 'if (.permissions.deny|type) != "array" or (.hooks|type) != "object"
+                then error("lacks a required key: permissions.deny (array), hooks (object)")
+                elif (has("statusLine") and (.statusLine|type) != "object")
+                    or (has("attribution") and (.attribution|type) != "object")
+                then error("statusLine or attribution is not an object")
+                else {permissions: {deny: .permissions.deny}, hooks}
+                    + (if has("statusLine") then {statusLine} else {} end)
+                    + (if has("attribution") then {attribution} else {} end) end' "$2" ;;
+        *) echo "unknown filter '$1'" >&2; return 2 ;;
+    esac
+}
+
+fragment_of() { # fragment_of <live path>: <stem>.fragment.<ext>, or rc 1 when the name has no extension
+    local dir="" base="${1##*/}"
+    [[ "$1" == */* ]] && dir="${1%/*}/"
+    [[ "$base" == *.* && -n "${base%.*}" ]] || return 1
+    echo "$dir${base%.*}.fragment.${base##*.}"
+}
+
+live_of() { # live_of <listed path>: the live path it is copied or filtered from
+    local i=0
+    while [[ $i -lt ${#FILTER_STORED[@]} ]]; do
+        [[ "${FILTER_STORED[$i]}" == "$1" ]] && { echo "${FILTER_LIVE[$i]}"; return 0; }
+        i=$((i + 1))
+    done
+    echo "$1"
+}
+
+filter_name() { # filter_name <listed path>: the filter's name, or rc 1 when the path is copied as is
+    local i=0
+    while [[ $i -lt ${#FILTER_STORED[@]} ]]; do
+        [[ "${FILTER_STORED[$i]}" == "$1" ]] && { echo "${FILTER_NAME[$i]}"; return 0; }
+        i=$((i + 1))
+    done
+    return 1
+}
+
+# parse_allowlist <file> <desk> [live]: fills SUB, ALLOW_PATHS, ALLOW_REASONS, EXCLUDED_PATHS and the
+# FILTER_* arrays; rc 2 on any bad line. With "live" it also resolves SRC and refuses an entry that is
+# the desk or an ancestor of it; without, it needs no live config, so it runs on a fresh clone.
 parse_allowlist() {
     local file="$1" mode="${3:-}" desk n=0 nsub=0 nsrc=0 srcraw="" line kind path reason i j a b err=0 why live
     [[ -z "$mode" || "$mode" == live ]] || { echo "parse_allowlist: bad mode '$mode'" >&2; return 2; }
     desk="$(cd "$2" && pwd -P)"
     SUB=""; SRC=""; ALLOW_PATHS=(); ALLOW_REASONS=(); EXCLUDED_PATHS=()
-    local all=()
+    FILTER_LIVE=(); FILTER_NAME=(); FILTER_STORED=()
+    local all=() name stored f x
     while IFS= read -r line || [[ -n "$line" ]]; do
         n=$((n + 1))
         kind=allow
@@ -55,6 +102,21 @@ parse_allowlist() {
             "# excluded:"$'\t'*) kind=excluded; line="${line#\# excluded:$'\t'}" ;;
             "# sub:"$'\t'*) SUB="${line#\# sub:$'\t'}"; nsub=$((nsub + 1)); continue ;;
             "# src:"$'\t'*) srcraw="${line#\# src:$'\t'}"; nsrc=$((nsrc + 1)); continue ;;
+            "# filter:"$'\t'*)
+                line="${line#\# filter:$'\t'}"
+                path="${line%%$'\t'*}"; name=""
+                [[ "$line" == *$'\t'* ]] && name="${line#*$'\t'}"
+                if why="$(bad_shape "$path")"; then echo "ALLOWLIST:$n: filter $path: $why" >&2; err=1; continue; fi
+                f=0
+                for x in "${FILTERS[@]}"; do [[ "$x" == "$name" ]] && f=1; done
+                [[ $f -eq 1 ]] || { echo "ALLOWLIST:$n: filter $path: unknown filter '$name'" >&2; err=1; continue; }
+                stored="$(fragment_of "$path")" ||
+                    { echo "ALLOWLIST:$n: filter $path: the name needs an extension" >&2; err=1; continue; }
+                for x in ${FILTER_LIVE[@]+"${FILTER_LIVE[@]}"}; do
+                    [[ "$x" == "$path" ]] && { echo "ALLOWLIST:$n: second '# filter:' for $path" >&2; err=1; continue 2; }
+                done
+                FILTER_LIVE+=("$path"); FILTER_NAME+=("$name"); FILTER_STORED+=("$stored")
+                continue ;;
             ""|\#*) continue ;;
         esac
         path="${line%%$'\t'*}"
@@ -65,9 +127,6 @@ parse_allowlist() {
         fi
         if why="$(bad_shape "$path")"; then
             echo "ALLOWLIST:$n: $path: $why" >&2; err=1; continue
-        fi
-        if [[ $kind == allow && "${path##*/}" == *.fragment.* ]]; then
-            echo "ALLOWLIST:$n: $path: a .fragment. file needs a '# filter:' line" >&2; err=1; continue
         fi
         all+=("$path")
         if [[ $kind == allow ]]; then
@@ -89,6 +148,22 @@ parse_allowlist() {
         done
         i=$((i + 1))
     done
+    # A filter binds to its listed fragment, and nothing else may copy the live file whole.
+    for path in ${ALLOW_PATHS[@]+"${ALLOW_PATHS[@]}"}; do
+        [[ "${path##*/}" == *.fragment.* ]] && ! filter_name "$path" >/dev/null &&
+            { echo "ALLOWLIST: $path: a .fragment. file needs a '# filter:' line" >&2; err=1; }
+        for x in ${FILTER_LIVE[@]+"${FILTER_LIVE[@]}"}; do
+            [[ "$x" == "$path" || "$x" == "$path"/* ]] &&
+                { echo "ALLOWLIST: $path copies $x whole, which a '# filter:' line stores filtered" >&2; err=1; }
+        done
+    done
+    i=0
+    while [[ $i -lt ${#FILTER_STORED[@]} ]]; do
+        f=0
+        for path in ${ALLOW_PATHS[@]+"${ALLOW_PATHS[@]}"}; do [[ "$path" == "${FILTER_STORED[$i]}" ]] && f=1; done
+        [[ $f -eq 1 ]] || { echo "ALLOWLIST: '# filter:' for ${FILTER_LIVE[$i]} needs a listed ${FILTER_STORED[$i]}" >&2; err=1; }
+        i=$((i + 1))
+    done
     if [[ $nsub -ne 1 ]]; then echo "ALLOWLIST: need exactly one '# sub:' line, found $nsub" >&2; err=1
     elif [[ "$SUB" == */* ]] || bad_shape "$SUB" >/dev/null; then echo "ALLOWLIST: bad mirror dir '$SUB'" >&2; err=1
     fi
@@ -108,8 +183,9 @@ parse_allowlist() {
     [[ "$desk/" != "${SRC%/}/"* && "${SRC%/}/" != "$desk/"* ]] ||
         { echo "ALLOWLIST: source $SRC overlaps the desk itself ($desk)" >&2; return 2; }
     for path in "${ALLOW_PATHS[@]}"; do
-        [[ -e "$SRC/$path" ]] || continue
-        live="$(resolve "$SRC/$path")"
+        live="$(live_of "$path")"
+        [[ -e "$SRC/$live" ]] || continue
+        live="$(resolve "$SRC/$live")"
         if [[ "$desk" == "$live" || "$desk" == "$live"/* || "$live" == "$desk"/* ]]; then
             echo "ALLOWLIST: $path overlaps the desk itself ($desk)" >&2; err=1
         fi
