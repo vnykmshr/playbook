@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
 last_reviewed: "2026-12-10"
 version: "2.14.0"
-version_notes: "v2.14.0: Register: no em dashes or hard-wrapped prose in authored text, internal notes and drafts included. Non-Negotiables: a claim of done names a command that checks the outcome the user meets, and a check is trusted only after it has gone red. Operational Guardrails: one track at a time, leave the machine as found, a lean per item where the user rules, quoted heredoc delimiters, absolute paths in a handed-over `!` command where permission settings deny a command, a note for another project in its `todos/inbox/`, moved to `todos/done/` once taken in; a pending gated action is named once and held for pause; the user is asked only for what depends on them; the gate hook is described as the playbook's, where installed. Code Quality Essentials: a review finding or bug diagnosis is confirmed on the code before it is acted on; a review counts as independent only from a context that wrote none of the change, and runs again on the fix diff once its findings are fixed."
+version_notes: "v2.14.0: Register: no em dashes or hard-wrapped prose in authored text, internal notes and drafts included. Non-Negotiables: a claim of done names a command that checks the outcome the user meets, and a check is trusted only after it has gone red. Operational Guardrails: one track at a time, leave the machine as found, a lean per item where the user rules, quoted heredoc delimiters, absolute paths in a handed-over `!` command where permission settings deny a command, a note for another project in its `todos/inbox/`, moved to `todos/done/` once taken in; a pending gated action is named once and held for pause; the user is asked only for what depends on them; the gate hook is described as the playbook's, where installed. Code Quality Essentials: a review finding or bug diagnosis is confirmed on the code before it is acted on; a review counts as independent only from a context that wrote none of the change, and runs again on the fix diff once its findings are fixed. Quick Reference: a decision with real tension goes to /pb-huddle."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -218,6 +218,7 @@ The Register BEACON applied to text that leaves the machine, in every project. T
 | Finishing feature | `/pb-review` |
 | Peer review | `/pb-pr` |
 | Deep architecture | `/pb-plan` |
+| Decision with real tension | `/pb-huddle` |
 | Security concern | `/pb-security` (quick) or `/pb-threat-hunt` (deep audit) |
 | CI failure | `/pb-gha` |
 | Context audit | `/pb-context-review` |
