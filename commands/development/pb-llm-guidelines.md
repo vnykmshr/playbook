@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "reference"
 related_commands: ['pb-preamble', 'pb-design-rules', 'pb-handcraft', 'pb-start', 'pb-forge']
-last_reviewed: "2026-11-04"
-version: "1.4.0"
-version_notes: "v1.4.0: Verify the referent, not a proxy (second probe for absence, origin after a seen fetch, sample size, pipes, background tail, stalled watches); prove the instrument can fail (known answer, re-break, invariant, red on main, isolated evals); mutating commands check where and how often they run. The Integration table, which repeated each section's coverage line, is gone."
+last_reviewed: "2026-12-10"
+version: "1.4.1"
+version_notes: "v1.4.1: Rules are stated without the incidents behind them."
 breaking_changes: []
 ---
 # LLM Coding Guidelines
@@ -76,9 +76,9 @@ When your changes create orphans:
 
 The test: Every changed line should trace directly to the user's request.
 
-Before a mutating command, check where and how often it runs: an unchecked `cd` once ran a git command in the wrong repo; re-running a command to see its output again repeats its side effect (a paid call), so keep the first result; importing a repo's script writes `__pycache__` into it, so run Python with `-B`.
+Before a mutating command, check where and how often it runs: an unchecked `cd` can run it in the wrong repo; re-running a command to see its output again repeats its side effect (a paid call), so keep the first result; importing a repo's script writes `__pycache__` into it, so run Python with `-B`.
 
-**A deliberate mutation is cleanup you have not done yet.** Editing source to prove something (a harness checking that a test can actually fail, a guard disabled to force a branch) is the one case where residue is the default outcome rather than a slip: the restore runs last, so it is exactly what a timeout, a `Ctrl-C`, or a raised exception kills. Put the restore in a `finally` or outside whatever bounds the experiment, then confirm the tree with `git diff --stat` instead of trusting the script's own cleanup. A killed harness once left a *disabled production guard* in a tree another session was committing from; the mutation was intentional and reviewed, and the residue still nearly shipped.
+**A deliberate mutation is cleanup you have not done yet.** Editing source to prove something (a harness checking that a test can actually fail, a guard disabled to force a branch) is the one case where residue is the default outcome rather than a slip: the restore runs last, so it is exactly what a timeout, a `Ctrl-C`, or a raised exception kills. Put the restore in a `finally` or outside whatever bounds the experiment, then confirm the tree with `git diff --stat` instead of trusting the script's own cleanup.
 
 **Playbook coverage:** `/pb-handcraft` Surgeon Rule, Convention Match, Scope Guard (do NOT refactor adjacent code). The "mention dead code, don't delete it" convention is explicitly in Scope Guard.
 
@@ -104,8 +104,8 @@ For multi-step tasks, state a brief plan:
 **Verify the referent, not a proxy.** A proxy (an HTTP 200, a flag, "0 failures" beside zero runs, a grep miss, a README, a stale checkout) does not answer a state question. The test: could the signal come back the same if the answer were no?
 - A claim that something does not exist takes a second probe (a synonym, the owning file) before it drives action.
 - An upstream claim reads `origin/<default>` after a fetch you saw land.
-- A conclusion states its sample size and how faithful its setup was: 3 runs hid a cause that 8 found, and local limits flipped a result.
-- A pipeline exits with its last command's status, so `build | tail` reports success on a failure: carry the exit code through. A dropped `gh run watch` reports failure on a green run; a notification is a hint, not a verdict.
+- A conclusion states its sample size and how faithful its setup was: a small sample can hide causes, and local limits can flip a result.
+- A pipeline exits with its last command's status, so `build | tail` reports success on a failure: carry the exit code through. A watcher's or a notification's status is a hint, not a verdict: read the run.
 - `| tail` on a background job shows nothing until it ends: `tee` to a file and read the file.
 - A watch that matches only progress is silent on a stall: match the failure signatures too (timeout, retry, traceback, empty output), or give it a deadline.
 
