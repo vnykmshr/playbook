@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`/pb-documentation` v1.2.1.** The Definition of Done rule covers any multi-step command or procedure.
 - **`/pb-todo-implement` v1.4.1.** Approved-plan mode names the user.
 - **`/pb-clara-curator` v1.1.2.** The `/pb-evolve` link says what Clara's complexity budget gives a cycle.
 - **`/pb-standards` v1.4.1.** The command-quality rule is left to `/pb-documentation`, and the non-negotiables are stated in place. The goal names no project's stack.

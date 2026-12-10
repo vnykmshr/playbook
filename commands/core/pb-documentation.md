@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-adr', 'pb-review-docs', 'pb-sam-documentation', 'pb-repo-readme', 'pb-onboarding']
-last_reviewed: "2026-11-05"
-version: "1.2.0"
-version_notes: "v1.2.0: The Level 5 sample is a process structure (Overview, Steps, Rollback) and sends releases to /pb-release, which tags after CI is green; Compose commands use `docker compose`; Integration with Playbook section removed. Mindset cites /pb-preamble in its own line."
+last_reviewed: "2026-12-10"
+version: "1.2.1"
+version_notes: "v1.2.1: The Definition of Done rule covers any multi-step command or procedure."
 breaking_changes: []
 ---
 # Writing Great Engineering Documentation
@@ -678,9 +678,9 @@ Engineer: "Yes, added new endpoint and examples"
 
 ## Command Structure: Definition of Done Checklists
 
-Multi-step playbook commands should end with a terminal Definition of Done checklist. The checklist converts a qualitative "are we done?" into a quantitative "N of N checked."
+Multi-step commands and procedures should end with a terminal Definition of Done checklist. The checklist converts a qualitative "are we done?" into a quantitative "N of N checked."
 
-**Why:** A multi-step methodology without a terminal gate allows an agent to claim completion after step 8 because it "feels done." The checklist is mechanical verification — every box must be checked.
+**Why:** A multi-step methodology without a terminal gate allows an agent or a reader to claim completion because the work "feels done." The checklist is mechanical verification: every box must be checked.
 
 **Structure:**
 ```markdown
