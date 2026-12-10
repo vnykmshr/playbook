@@ -271,14 +271,17 @@ covered() { # covered <repo path>: rc 0 when it is an own file or under $AT<list
 # record, listed or excluded, in the tip's: a path listed then and moved to '# excluded:' since still
 # pushes; one listed and dropped again inside the range does not. Run from the desk root.
 range_hits() {
-    local tip="$1" c meta path mode rc=0 list x rec tipped=()
+    local tip="$1" c commits meta path mode rc=0 list x rec tipped=()
     shift
     list="$(mktemp)"
     if ! git show "$tip:ALLOWLIST" >"$list" 2>/dev/null || ! parse_allowlist "$list" .; then
         echo "ALLOWLIST missing or malformed at the pushed tip $tip" >&2; rm -f "$list"; return 1
     fi
     for x in "${ALLOW_PATHS[@]}" ${EXCLUDED_PATHS[@]+"${EXCLUDED_PATHS[@]}"}; do tipped+=("$AT$x"); done
-    for c in $(git rev-list --reverse "$@"); do
+    # A failed command substitution in a for list does not trip set -e: the loop would run zero times.
+    commits="$(git rev-list --reverse "$@")" ||
+        { echo "range_hits: git rev-list $* failed" >&2; rm -f "$list"; return 1; }
+    for c in $commits; do
         if git cat-file -e "$c:ALLOWLIST" 2>/dev/null; then
             if ! git show "$c:ALLOWLIST" >"$list" || ! parse_allowlist "$list" .; then
                 echo "ALLOWLIST malformed at $c (pushed)" >&2; rc=1; continue

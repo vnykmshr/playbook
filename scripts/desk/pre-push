@@ -39,13 +39,15 @@ parse_allowlist ALLOWLIST "$root" || exit 2
 zero=0000000000000000000000000000000000000000
 while read -r _lref lsha _rref rsha; do
     [[ "$lsha" == "$zero" ]] && continue          # a delete pushes no content
-    # A ref to a tree or blob sends content that is in no commit, so neither scan reads it.
-    git cat-file -e "$lsha^{commit}" 2>/dev/null || { echo "pre-push: $_lref is not a commit; push refused" >&2; exit 1; }
-    # Only the commits the remote lacks: past its tip when that is here, else past this remote's
-    # tracking refs (none on a first push: everything reachable).
-    if git cat-file -e "$rsha^{commit}" 2>/dev/null; then range=("$rsha..$lsha")
-    elif [[ -n "$remote" ]]; then range=("$lsha" --not "--remotes=$remote")
-    else range=("$lsha"); fi
+    # A ref to a tree, a blob or an annotated tag sends content in no commit (a tag's message), which
+    # neither scan reads.
+    [[ "$(git cat-file -t "$lsha" 2>/dev/null)" == commit ]] ||
+        { echo "pre-push: $_lref is not a commit; push refused" >&2; exit 1; }
+    # Only the commits the remote lacks: past its tip for this ref when that is here, and past this
+    # remote's tracking refs (none on a first push: everything reachable).
+    range=("$lsha" --not)
+    if git cat-file -e "$rsha^{commit}" 2>/dev/null; then range+=("$rsha"); fi
+    [[ -z "$remote" ]] || range+=("--remotes=$remote")
     git rev-list "${range[@]}" >/dev/null         # gitleaks exits 0 on a bad range; fail here instead
     # Neither scan sees what a merge itself adds: git log -p and diff-tree print no diff for one.
     [[ -z "$(git rev-list --merges "${range[@]}")" ]] ||

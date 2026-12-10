@@ -666,10 +666,38 @@ def test_push_of_a_new_branch_checks_only_what_the_remote_lacks(kit: Kit):
 
 def test_push_of_a_tag_on_pushed_history_passes(kit: Kit):
     _ = old_merge_on_the_remote(kit)
-    _ = kit.git("tag", "-a", "v1", "-m", "v1")
+    _ = kit.git("tag", "v1")
     tag = kit.git("rev-parse", "v1")
     r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/tags/v1 {tag} refs/tags/v1 {ZERO}\n")
     assert r.returncode == 0, r.stderr
+
+
+def test_push_refuses_an_annotated_tag(kit: Kit):
+    _ = old_merge_on_the_remote(kit)
+    _ = kit.git("tag", "-a", "v1", "-m", CANARY)
+    tag = kit.git("rev-parse", "v1")
+    r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/tags/v1 {tag} refs/tags/v1 {ZERO}\n")
+    assert r.returncode == 1
+    assert "refs/tags/v1 is not a commit" in r.stderr
+
+
+def test_push_updating_a_branch_skips_what_the_remote_holds_elsewhere(kit: Kit):
+    _ = old_merge_on_the_remote(kit)
+    before_merge = kit.git("rev-parse", "side")
+    _ = kit.put("notes/c.md", "c\n")
+    head = kit.synced()
+    r = kit.run(".githooks/pre-push", "origin", URL,
+                stdin=f"refs/heads/feature {head} refs/heads/feature {before_merge}\n")
+    assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.parametrize("args", [[], ["no-such-rev"]])
+def test_range_hits_fails_when_rev_list_fails(kit: Kit, args: list[str]):
+    head = kit.synced()
+    r = subprocess.run([BASH, "-c", '. bin/lib.sh; range_hits "$@"', "range_hits", head, *args],
+                       capture_output=True, text=True, env=kit.env, cwd=kit.desk)
+    assert r.returncode == 1
+    assert "range_hits: git rev-list" in r.stderr
 
 
 def test_push_of_a_new_branch_still_checks_its_new_commits(kit: Kit):
