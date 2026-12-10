@@ -27,6 +27,7 @@ Quick reference for all playbook commands.
 | `/pb-resume` | Resuming after a break |
 | `/pb-settle` | After resuming: rule on leftovers, land the small ones, reach a clean baseline before new work |
 | `/pb-pause` | Pausing work, preserving context for later |
+| `/pb-desk` | Keeping hand-written private state the repo does not hold in a private, allowlisted repo |
 | `/pb-ship` | Ready to ship: full reviews → PR → merge → release |
 | `/pb-pr` | Creating a pull request (standalone) |
 | `/pb-testing` | Testing philosophy (unit, integration, E2E strategies) |

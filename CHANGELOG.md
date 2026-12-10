@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`/pb-desk` v1.0.0.** A private GitHub repo for hand-written state a project's repo does not keep, beside the project or nested under its ignored `todos/`, with guard and drill scripts in `scripts/desk/`.
+
 ### Changed
 
 - **`/pb-context-review` v2.4.3.** On-demand memory is topic files linked from the index; the duplication greps match any version number or command count and say which hits are copies; running it before `/pb-evolve` is scoped to a playbook checkout or fork.
