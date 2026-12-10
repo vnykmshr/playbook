@@ -266,21 +266,38 @@ covered() { # covered <repo path>: rc 0 when it is an own file or under $AT<list
     return 1
 }
 
-# range_hits <range>: each path a commit in <range> adds or changes, through the name and mode rules and
-# the ALLOWLIST of that commit, so a path listed then, and moved to '# excluded:' since, still pushes.
-# Leaves the globals of the last commit's ALLOWLIST; run from the desk root.
+# range_hits <tip> <rev-list args>: each path a commit in the range adds or changes, through the name and
+# mode rules, the ALLOWLIST of that commit (the tip's, for a commit made before there was one), and a
+# record, listed or excluded, in the tip's: a path listed then and moved to '# excluded:' since still
+# pushes; one listed and dropped again inside the range does not. Run from the desk root.
 range_hits() {
-    local c meta path mode rc=0 list
+    local tip="$1" c meta path mode rc=0 list x rec tipped=()
+    shift
     list="$(mktemp)"
-    for c in $(git rev-list --reverse "$1"); do
-        if ! git show "$c:ALLOWLIST" >"$list" 2>/dev/null || ! parse_allowlist "$list" .; then
-            echo "ALLOWLIST missing or malformed at $c (pushed)" >&2; rc=1; continue
+    if ! git show "$tip:ALLOWLIST" >"$list" 2>/dev/null || ! parse_allowlist "$list" .; then
+        echo "ALLOWLIST missing or malformed at the pushed tip $tip" >&2; rm -f "$list"; return 1
+    fi
+    for x in "${ALLOW_PATHS[@]}" ${EXCLUDED_PATHS[@]+"${EXCLUDED_PATHS[@]}"}; do tipped+=("$AT$x"); done
+    for c in $(git rev-list --reverse "$@"); do
+        if git cat-file -e "$c:ALLOWLIST" 2>/dev/null; then
+            if ! git show "$c:ALLOWLIST" >"$list" || ! parse_allowlist "$list" .; then
+                echo "ALLOWLIST malformed at $c (pushed)" >&2; rc=1; continue
+            fi
+        else
+            git show "$tip:ALLOWLIST" >"$list"; parse_allowlist "$list" .
         fi
         while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
             [[ "${meta##* }" == D ]] && continue
             mode="${meta#:* }"; mode="${mode%% *}"
             if never_hit "$path"; then echo "never-list (pushed): $path" >&2; rc=1; fi
-            if ! covered "$path"; then echo "not on ALLOWLIST (pushed): $path, at ${c:0:12}" >&2; rc=1; fi
+            if ! covered "$path"; then
+                echo "not on ALLOWLIST (pushed): $path, at ${c:0:12}" >&2; rc=1
+            else
+                rec=0
+                for x in "${OWN[@]}" "${tipped[@]}"; do [[ "$path" == "$x" || "$path" == "$x"/* ]] && { rec=1; break; }; done
+                [[ $rec -eq 1 ]] ||
+                    { echo "not listed or excluded in the pushed ALLOWLIST (pushed): $path, at ${c:0:12}" >&2; rc=1; }
+            fi
             case "$mode" in 120000|160000) echo "link or gitlink (pushed): $path" >&2; rc=1 ;; esac
         done < <(git diff-tree -r --raw -z --no-renames --no-commit-id --root "$c")
     done

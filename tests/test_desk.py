@@ -589,6 +589,112 @@ def test_push_reads_the_root_commit(kit: Kit):
     assert "not on ALLOWLIST (pushed): stray.txt" in r.stderr
 
 
+def test_push_reads_a_commit_made_before_the_allowlist_against_the_tip(kit: Kit):
+    allowlist = kit.desk / "ALLOWLIST"
+    body = allowlist.read_text()
+    allowlist.unlink()
+    _ = kit.commit("scripts first")
+    _ = allowlist.write_text(body)
+    _ = kit.synced()
+    r = kit.push()
+    assert r.returncode == 0, r.stderr
+
+
+def test_push_refuses_a_stray_in_a_commit_made_before_the_allowlist(kit: Kit):
+    allowlist = kit.desk / "ALLOWLIST"
+    body = allowlist.read_text()
+    allowlist.unlink()
+    _ = kit.put("stray.txt", "s\n", kit.desk)
+    _ = kit.commit("scripts first")
+    (kit.desk / "stray.txt").unlink()
+    _ = kit.commit("drop the stray")
+    _ = allowlist.write_text(body)
+    _ = kit.synced()
+    r = kit.push()
+    assert r.returncode == 1
+    assert "not on ALLOWLIST (pushed): stray.txt" in r.stderr
+
+
+def test_push_refuses_a_path_listed_and_dropped_inside_the_range(kit: Kit):
+    _ = kit.synced()
+    allowlist = kit.desk / "ALLOWLIST"
+    body = allowlist.read_text()
+    _ = allowlist.write_text(body + "private\tfor a moment\n")
+    _ = kit.put("mirror/private/n.md", "n\n", kit.desk)
+    _ = kit.commit("list and add")
+    _ = allowlist.write_text(body)
+    (kit.desk / "mirror" / "private" / "n.md").unlink()
+    _ = kit.commit("drop both")
+    assert kit.check().returncode == 0
+    r = kit.push()
+    assert r.returncode == 1
+    assert "not listed or excluded in the pushed ALLOWLIST (pushed): mirror/private/n.md" in r.stderr
+
+
+def old_merge_on_the_remote(kit: Kit) -> str:
+    """A merge and a malformed ALLOWLIST, both already on the remote: neither is pushed again."""
+    _ = kit.synced()
+    good = (kit.desk / "ALLOWLIST").read_text()
+    _ = (kit.desk / "ALLOWLIST").write_text(good + "bad*line\tx\n")
+    _ = kit.commit("break")
+    _ = (kit.desk / "ALLOWLIST").write_text(good)
+    _ = kit.commit("mend")
+    _ = kit.git("checkout", "-q", "-b", "side")
+    _ = (kit.desk / "mirror" / "notes" / "s.md").write_text("s\n")
+    _ = kit.commit("side")
+    _ = kit.git("checkout", "-q", "main")
+    _ = kit.git("merge", "-q", "--no-ff", "-m", "merge", "side")
+    (kit.desk / "mirror" / "notes" / "s.md").unlink()
+    old = kit.commit("drop side")
+    _ = kit.git("update-ref", "refs/remotes/origin/main", old)
+    return old
+
+
+def test_push_of_a_new_branch_checks_only_what_the_remote_lacks(kit: Kit):
+    _ = old_merge_on_the_remote(kit)
+    _ = kit.put("notes/c.md", "c\n")
+    head = kit.synced()
+    r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/heads/feature {head} refs/heads/feature {ZERO}\n")
+    assert r.returncode == 0, r.stderr
+    # Pushed by URL, or run by hand with no remote, nothing names what is already there: the whole
+    # history is checked.
+    for remote in (URL, ""):
+        r = kit.run(".githooks/pre-push", remote, URL, stdin=f"refs/heads/feature {head} refs/heads/feature {ZERO}\n")
+        assert r.returncode == 1
+        assert "a merge commit in" in r.stderr
+
+
+def test_push_of_a_tag_on_pushed_history_passes(kit: Kit):
+    _ = old_merge_on_the_remote(kit)
+    _ = kit.git("tag", "-a", "v1", "-m", "v1")
+    tag = kit.git("rev-parse", "v1")
+    r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/tags/v1 {tag} refs/tags/v1 {ZERO}\n")
+    assert r.returncode == 0, r.stderr
+
+
+def test_push_of_a_new_branch_still_checks_its_new_commits(kit: Kit):
+    _ = old_merge_on_the_remote(kit)
+    added_then_removed(kit, "stray.txt")
+    head = kit.git("rev-parse", "HEAD")
+    r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/heads/feature {head} refs/heads/feature {ZERO}\n")
+    assert r.returncode == 1
+    assert "not on ALLOWLIST (pushed): stray.txt" in r.stderr
+
+
+def test_push_refuses_a_ref_that_is_not_a_commit(kit: Kit):
+    _ = kit.synced()
+    _ = (kit.desk / "mirror" / "notes" / "z.md").write_text(f"{CANARY}\n")
+    _ = kit.git("add", "--", "mirror/notes/z.md")
+    tree = kit.git("write-tree")
+    _ = kit.git("rm", "-q", "--cached", "--", "mirror/notes/z.md")
+    (kit.desk / "mirror" / "notes" / "z.md").unlink()
+    _ = kit.git("tag", "t", tree)
+    assert kit.check().returncode == 0
+    r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/tags/t {tree} refs/tags/t {ZERO}\n")
+    assert r.returncode == 1
+    assert "refs/tags/t is not a commit" in r.stderr
+
+
 def test_push_refuses_a_malformed_allowlist_anywhere_in_the_range(kit: Kit):
     _ = kit.synced()
     good = (kit.desk / "ALLOWLIST").read_text()
@@ -599,7 +705,7 @@ def test_push_refuses_a_malformed_allowlist_anywhere_in_the_range(kit: Kit):
     assert kit.check().returncode == 0
     r = kit.push()
     assert r.returncode == 1
-    assert f"ALLOWLIST missing or malformed at {bad} (pushed)" in r.stderr
+    assert f"ALLOWLIST malformed at {bad} (pushed)" in r.stderr
 
 
 def test_push_scans_the_commit_a_replace_ref_hides(kit: Kit):

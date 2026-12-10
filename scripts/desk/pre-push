@@ -11,6 +11,7 @@ root="$(git rev-parse --show-toplevel)"
 # cannot; see below), no forks and no deploy keys, and whose only collaborator is you. Asked of
 # GitHub on every push; anything unreadable counts as a refusal. It cannot pull back what a public
 # flip exposed.
+remote="${1:-}"   # a push by URL passes the URL, which names no tracking refs: everything is checked
 url="${2:-}"
 slug="$(sed -E 's#^(git@github\.com:|ssh://git@github\.com/|https://github\.com/)##; s#\.git$##' <<<"$url")"
 [[ "$slug" != "$url" && "$slug" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] ||
@@ -38,12 +39,18 @@ parse_allowlist ALLOWLIST "$root" || exit 2
 zero=0000000000000000000000000000000000000000
 while read -r _lref lsha _rref rsha; do
     [[ "$lsha" == "$zero" ]] && continue          # a delete pushes no content
-    range="$rsha..$lsha"
-    git cat-file -e "$rsha^{commit}" 2>/dev/null || range="$lsha"   # new ref, or remote sha not here: everything reachable
-    git rev-list "$range" >/dev/null              # gitleaks exits 0 on a bad range; fail here instead
+    # A ref to a tree or blob sends content that is in no commit, so neither scan reads it.
+    git cat-file -e "$lsha^{commit}" 2>/dev/null || { echo "pre-push: $_lref is not a commit; push refused" >&2; exit 1; }
+    # Only the commits the remote lacks: past its tip when that is here, else past this remote's
+    # tracking refs (none on a first push: everything reachable).
+    if git cat-file -e "$rsha^{commit}" 2>/dev/null; then range=("$rsha..$lsha")
+    elif [[ -n "$remote" ]]; then range=("$lsha" --not "--remotes=$remote")
+    else range=("$lsha"); fi
+    git rev-list "${range[@]}" >/dev/null         # gitleaks exits 0 on a bad range; fail here instead
     # Neither scan sees what a merge itself adds: git log -p and diff-tree print no diff for one.
-    [[ -z "$(git rev-list --merges "$range")" ]] || { echo "pre-push: a merge commit in $range; push refused" >&2; exit 1; }
-    range_hits "$range"
+    [[ -z "$(git rev-list --merges "${range[@]}")" ]] ||
+        { echo "pre-push: a merge commit in ${range[*]}; push refused" >&2; exit 1; }
+    range_hits "$lsha" "${range[@]}"
     # Attributes (-diff, binary, textconv) and color.ui=always hide a diff from gitleaks.
-    leaks git "$root" --no-banner --redact --log-opts="--text --no-textconv --no-color $range"
+    leaks git "$root" --no-banner --redact --log-opts="--text --no-textconv --no-color ${range[*]}"
 done
