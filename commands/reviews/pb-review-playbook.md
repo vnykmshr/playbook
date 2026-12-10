@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-new-playbook', 'pb-claude-orchestration', 'pb-review-docs', 'pb-standards', 'pb-design-rules']
-last_reviewed: "2026-04-26"
-version: "1.1.0"
-version_notes: "v1.1.0: Reference global GitHub Artifact Register rule for review-comment register."
+last_reviewed: "2026-12-10"
+version: "1.1.1"
+version_notes: "v1.1.1: Systemic patterns are recorded where the project keeps its notes."
 breaking_changes: []
 ---
 # Playbook Command Review
@@ -240,7 +240,7 @@ After individual review:
 - Identify missing commands (gaps in workflows)
 - Verify workflow continuity (can user flow through without dead ends?)
 
-**Self-improvement trigger:** After review, record systemic patterns in auto-memory. If a gap appears in 3+ commands, propose a playbook update rather than noting the same issue repeatedly.
+**Self-improvement trigger:** After review, record systemic patterns where the project keeps its notes. If a gap appears in 3+ commands, propose a playbook update rather than noting the same issue repeatedly.
 
 ---
 
