@@ -79,7 +79,7 @@ class Item:
     where: str       # path:line
     when: str        # YYYY-MM-DD, prefixed "~" when it is the file's mtime
     memory: bool
-    nested: bool = False  # inside a git repo nested under todos/: the owner's private companion
+    nested: bool = False  # inside a git repo nested under todos/ (a private companion repo)
 
 
 @dataclass
@@ -366,7 +366,7 @@ def harvest_memory(root: Path, h: Harvest) -> tuple[list[Item], list[str]]:
     """(one item per feedback_*.md keyed on its description, files with no description).
 
     The description, not the body: bodies get edited, descriptions rarely. A project dir for a
-    path under a todos/ (name has -todos- or ends -todos) is the owner's private companion.
+    path under a todos/ (name has -todos- or ends -todos) belongs to a private companion repo.
     """
     items, skipped = [], []
     for path in memory_files(root, h):

@@ -448,20 +448,20 @@ def test_digest_says_whether_the_config_was_read(tmp_path: Path):
 
 def test_a_note_in_a_repo_nested_under_todos_is_private(tmp_path: Path):
     repo_note(tmp_path, "o/pub", "## 2026-10-01\nPlaybook feedback:\n- public note\n")
-    repo_note(tmp_path, "o/pub", "## 2026-10-01\nPlaybook feedback:\n- desk note\n", "desk/notes/a.md")
-    repo_note(tmp_path, "o/pub", "## 2026-10-01\nPlaybook feedback:\n- git internals\n", "desk/.git/x.md")
+    repo_note(tmp_path, "o/pub", "## 2026-10-01\nPlaybook feedback:\n- companion note\n", "companion/notes/a.md")
+    repo_note(tmp_path, "o/pub", "## 2026-10-01\nPlaybook feedback:\n- git internals\n", "companion/.git/x.md")
     assert run(tmp_path) == 1
     md = digest(tmp_path)
-    assert "[private]: desk note" in md and "[private]" not in next(x for x in md.splitlines() if "public note" in x)
+    assert "[private]: companion note" in md and "[private]" not in next(x for x in md.splitlines() if "public note" in x)
     assert "git internals" not in md
 
 
-@pytest.mark.parametrize("project", ["-u-o-r-todos", "-u-o-r-todos-desk"])
+@pytest.mark.parametrize("project", ["-u-o-r-todos", "-u-o-r-todos-companion"])
 def test_memory_for_a_path_under_todos_is_private(tmp_path: Path, project: str):
     repo_note(tmp_path, "o/r", "## 2026-10-01\nPlaybook feedback:\n- one\n")
-    write(tmp_path / "mem" / project / "memory" / "feedback_x.md", "---\ndescription: Desk mem\n---\n")
+    write(tmp_path / "mem" / project / "memory" / "feedback_x.md", "---\ndescription: Companion mem\n---\n")
     assert run(tmp_path) == 1
-    assert "[private]: Desk mem" in digest(tmp_path)
+    assert "[private]: Companion mem" in digest(tmp_path)
 
 
 def test_skips_tracked_files_and_its_own_output(tmp_path: Path):
