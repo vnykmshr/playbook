@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`/pb-plan` v2.2.1.** Spaced double hyphens replaced.
 - **`/pb-threat-hunt` v1.2.1.** Key judgment calls name Go for stdlib findings and cover any debug logging the project documents as intentional.
 - **`/pb-review-comprehensive` v3.0.2.** The coverage record drops its attribution to another tool.
 - **`/pb-review-playbook` v1.1.1.** Systemic patterns are recorded where the project keeps its notes.
