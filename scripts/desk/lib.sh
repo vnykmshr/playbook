@@ -223,6 +223,18 @@ parse_allowlist() {
     [[ $err -eq 0 ]] || return 2
 }
 
+desk_source() { # desk_source: the playbook's scripts/desk dir these scripts were copied from, or rc 1
+    local dir="${PB_DESK_SRC:-}" link="$HOME/.claude/commands/pb-desk.md" target
+    if [[ -z "$dir" && -L "$link" ]]; then
+        target="$(readlink "$link")"
+        [[ "$target" == /* ]] || target="${link%/*}/$target"
+        dir="$( unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
+                git -C "${target%/*}" rev-parse --show-toplevel 2>/dev/null )" && dir="$dir/scripts/desk"
+    fi
+    [[ -n "$dir" && -f "$dir/lib.sh" ]] || return 1
+    echo "$dir"
+}
+
 # The desk's own files; anything else outside $AT<listed path> fails.
 OWN=(ALLOWLIST README.md .gitignore bin/lib.sh bin/sync.sh bin/check.sh bin/drill.sh .githooks/pre-push)
 

@@ -68,4 +68,16 @@ fi
 [[ "$(git config core.hooksPath || true)" == .githooks ]] ||
     echo "warning: core.hooksPath is not .githooks, so pre-push will not run (git config core.hooksPath .githooks)" >&2
 
+# Drift from the playbook's copy is a warning: a desk restores from a fresh clone with no playbook.
+# The source is compared, never sourced or run.
+if src="$(desk_source)"; then
+    for x in "$src"/*.sh "$src"/pre-push; do
+        [[ -f "$x" ]] || continue
+        mine="bin/${x##*/}"; [[ "${x##*/}" == pre-push ]] && mine=.githooks/pre-push
+        cmp -s "$x" "$mine" || echo "drift: $mine differs from $x" >&2
+    done
+else
+    echo "drift not checked: no playbook source (set PB_DESK_SRC to its scripts/desk)" >&2
+fi
+
 exit $fail

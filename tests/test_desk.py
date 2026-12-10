@@ -88,14 +88,15 @@ class Kit:
             "GIT_CONFIG_NOSYSTEM": "1",
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "FAKE_GH": str(self.gh),
+            "PB_DESK_SRC": str(SCRIPTS),
         }
         _ = self.put("CLAUDE.md", "instructions\n")
         _ = self.put("notes/a.md", "a\n")
         _ = self.put("notes/deep/b.md", "b\n")
         (self.desk / "bin").mkdir(parents=True)
         (self.desk / ".githooks").mkdir()
-        for name in ("lib.sh", "sync.sh", "check.sh"):
-            _ = shutil.copy2(SCRIPTS / name, self.desk / "bin" / name)
+        for script in SCRIPTS.glob("*.sh"):
+            _ = shutil.copy2(script, self.desk / "bin" / script.name)
         _ = shutil.copy2(SCRIPTS / "pre-push", self.desk / ".githooks" / "pre-push")
         _ = (self.desk / ".gitignore").write_text(".DS_Store\n")
         self.allowlist()
@@ -850,3 +851,107 @@ def test_an_unknown_layout_is_refused(kit: Kit):
     r = kit.check()
     assert r.returncode == 2
     assert "unknown layout 'flat'" in r.stderr
+
+
+
+# drift
+
+def drift_lines(r: subprocess.CompletedProcess[str]) -> list[str]:
+    return [line for line in r.stderr.splitlines() if line.startswith("drift")]
+
+
+def checkout(tmp: Path, with_scripts: bool = True) -> Path:
+    """A playbook checkout: a git repo holding the command file and, unless told not, scripts/desk."""
+    pb = tmp / "pb"
+    (pb / "commands" / "development").mkdir(parents=True)
+    _ = (pb / "commands" / "development" / "pb-desk.md").write_text("command\n")
+    if with_scripts:
+        _ = shutil.copytree(SCRIPTS, pb / "scripts" / "desk")
+    r = subprocess.run([_need("git"), "init", "-q", str(pb)], capture_output=True, text=True,
+                       env={"PATH": "/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"})
+    assert r.returncode == 0, r.stderr
+    return pb
+
+
+def link_command(kit: Kit, target: Path | str) -> None:
+    commands = kit.tmp / "home" / ".claude" / "commands"
+    commands.mkdir(parents=True)
+    (commands / "pb-desk.md").symlink_to(target)
+    del kit.env["PB_DESK_SRC"]
+
+
+def test_drift_is_silent_when_the_scripts_match(kit: Kit):
+    _ = kit.synced()
+    r = kit.check()
+    assert r.returncode == 0
+    assert drift_lines(r) == []
+
+
+@pytest.mark.parametrize("name", [*(p.name for p in SCRIPTS.glob("*.sh")), "pre-push"])
+def test_drift_names_the_file_that_differs(kit: Kit, name: str):
+    _ = kit.synced()
+    src = kit.tmp / "src-desk"
+    _ = shutil.copytree(SCRIPTS, src)
+    with (src / name).open("a") as f:
+        _ = f.write("#\n")
+    r = kit.run("bin/check.sh", env={"PB_DESK_SRC": str(src)})
+    assert r.returncode == 0
+    mine = ".githooks/pre-push" if name == "pre-push" else f"bin/{name}"
+    assert drift_lines(r) == [f"drift: {mine} differs from {src}/{name}"]
+
+
+@pytest.mark.parametrize("relative", [False, True])
+def test_drift_follows_the_installed_command_link(kit: Kit, relative: bool):
+    _ = kit.synced()
+    target = checkout(kit.tmp) / "commands" / "development" / "pb-desk.md"
+    link_command(kit, Path("../../..") / target.relative_to(kit.tmp) if relative else target)
+    with (kit.tmp / "pb" / "scripts" / "desk" / "lib.sh").open("a") as f:
+        _ = f.write("#\n")
+    r = kit.check()
+    assert r.returncode == 0
+    assert drift_lines(r) == [f"drift: bin/lib.sh differs from {kit.tmp}/pb/scripts/desk/lib.sh"]
+
+
+NOT_CHECKED = "drift not checked: no playbook source (set PB_DESK_SRC to its scripts/desk)"
+
+
+def test_drift_not_checked_without_a_source(kit: Kit):
+    _ = kit.synced()
+    del kit.env["PB_DESK_SRC"]
+    r = kit.check()
+    assert r.returncode == 0
+    assert drift_lines(r) == [NOT_CHECKED]
+
+
+def test_drift_not_checked_for_a_link_to_a_checkout_without_scripts(kit: Kit):
+    _ = kit.synced()
+    link_command(kit, checkout(kit.tmp, with_scripts=False) / "commands" / "development" / "pb-desk.md")
+    r = kit.check()
+    assert r.returncode == 0
+    assert drift_lines(r) == [NOT_CHECKED]
+
+
+def test_drift_not_checked_for_a_real_command_file(kit: Kit):
+    _ = kit.synced()
+    del kit.env["PB_DESK_SRC"]
+    _ = kit.put(".claude/commands/pb-desk.md", "a private copy\n", kit.tmp / "home")
+    r = kit.check()
+    assert drift_lines(r) == [NOT_CHECKED]
+
+
+def test_drift_ignores_a_source_dir_without_lib(kit: Kit):
+    _ = kit.synced()
+    (kit.tmp / "empty").mkdir()
+    r = kit.run("bin/check.sh", env={"PB_DESK_SRC": str(kit.tmp / "empty")})
+    assert r.returncode == 0
+    assert drift_lines(r) == [NOT_CHECKED]
+
+
+def test_drift_never_changes_the_exit_code(kit: Kit):
+    _ = kit.put("stray.txt", "x\n", kit.desk)
+    src = kit.tmp / "src-desk"
+    _ = shutil.copytree(SCRIPTS, src)
+    _ = (src / "sync.sh").write_text("changed\n")
+    for env in ({"PB_DESK_SRC": str(src)}, {"PB_DESK_SRC": str(SCRIPTS)}, {"PB_DESK_SRC": ""}):
+        r = kit.run("bin/check.sh", env=env)
+        assert r.returncode == 1, (env, r.stderr)
