@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
-last_reviewed: "2026-12-02"
+last_reviewed: "2026-12-10"
 version: "1.11.0"
-version_notes: "v1.11.0: The vet saves each TAKE's tested replacement text as a diff under todos/ with its rulings. For a release, every finder reads the range from the last tag; before the cut is committed, the cut and notes are read as /pb-release Steps 2.1 and 2.4 say and the PR title against the same range, the gate for a release-docs commit; Land names /pb-release. A diff that changes how a network service takes input gets a /pb-tavis-security pass, run for a release and offered otherwise."
+version_notes: "v1.11.0: The vet saves each TAKE's tested replacement text as a diff under todos/ with its rulings. For a release, every finder reads the range from the last tag; before the cut is committed, the cut and notes are read as /pb-release Steps 2.1 and 2.4 say and the PR title against the same range, the gate for a release-docs commit; Land names /pb-release. A diff that changes how a network service takes input gets a /pb-tavis-security pass, run for a release and offered otherwise. A re-review round's vet lands under the user's confirmation at the first vet stop unless the user held re-review back, and stops again only at the cap, on a design question or an instrument change, or on a vet ruling that reverses or narrows a ruling the user made."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -77,7 +77,7 @@ Self-gate runs in three phases: find, then vet and fix, then judge. Every gate t
 2. **Fix.** Start from a clean tree (`git status --porcelain` prints nothing) and record HEAD in the cursor as the pre-fix SHA. Land the TAKEs, `git add -N` any new file so the re-review diff sees it, and count the fix done only when the project's tests pass on their exit code (`/pb-review --no-auto-commit` holds the commit if the user wants signoff first). A fix that approximates a spec runs against the cases the spec names before re-review.
 3. **Re-review.** An independent pass on the diff from the pre-fix SHA to the working tree, committed or not: the fixes are a new surface. Findings go back to the vet. When they are counterexamples to a fix that approximates a spec (a regex standing in for a parser), propose the instrument change at round 1, not at the cap. A finding on what a sentence says, where a fix already reworded that sentence for an earlier finding, is a design question, not a TAKE, unless a check settles it (a wrong flag, path or quotation stays a TAKE). The stop puts the question to the user at that round, not at the cap; a new wording the user picks goes to the vet as a TAKE. A change pulled out of the release whose command was versioned only for it is removed by rebuilding the range without it while the range is unpushed, not by a forward revert, which leaves a second version change in the same release. Once pushed, revert the body only and drop its words from `version_notes`; the version stays.
 
-Stop when a vet takes nothing. At most two re-review rounds: if a third is needed, forge stops and proposes a guard or test for that defect class, and the user decides, as `/pb-review`'s loop detection escalates.
+Stop when a vet takes nothing. At most two re-review rounds: if a third is needed, forge stops and proposes a guard or test for that defect class, and the user decides, as `/pb-review`'s loop detection escalates. A re-review round's vet lands its rulings under the user's confirmation at the first vet stop, which covers the re-review rounds unless the user held them back. In the re-review rounds, forge stops again only at the cap, on a design question or an instrument change (above), or on a vet ruling that reverses or narrows a ruling the user made; that last stop carries a lean, and findings that do not depend on it go on.
 
 **Judge.** Preflight first runs again, report-only, on the final tree; a new gap goes to the vet and reopens signoff.
 
