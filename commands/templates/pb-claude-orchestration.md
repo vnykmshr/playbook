@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
 last_reviewed: "2026-12-10"
 version: "1.6.0"
-version_notes: "v1.6.0: A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch."
+version_notes: "v1.6.0: A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch. The second-model rule for deep audits names no model."
 breaking_changes: []
 ---
 # Claude Code Orchestration
@@ -43,7 +43,7 @@ Opus reasons. Sonnet builds. Haiku runs.
 
 ### Harness Reality
 
-The table above is cost guidance, not a description of what the harness runs: which model a session starts on depends on plan and configuration, and `/model` shows it. Fable is a second lens in deliberate deep audits, not a default: the playbook's own head-to-head found the union of two models caught the most real bugs and neither alone did.
+The table above is cost guidance, not a description of what the harness runs: which model a session starts on depends on plan and configuration, and `/model` shows it. A second model is a lens in deliberate deep audits, not a default: two models together can catch real bugs that either alone misses.
 
 When cost discipline matters (routine dev loop, CI, automation), switch to Sonnet explicitly rather than relying on the harness default. Haiku remains subagent-only.
 
