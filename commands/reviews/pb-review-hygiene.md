@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review', 'pb-review-code', 'pb-review-tests', 'pb-security', 'pb-repo-organize']
 last_reviewed: "2026-12-10"
 version: "2.2.1"
-version_notes: "v2.2.1: Spaced double hyphens replaced."
+version_notes: "v2.2.1: Spaced double hyphens replaced. The review owes a twice-kept guard its recorded reason."
 breaking_changes: []
 ---
 # Codebase Hygiene Review (Periodic Health Check)
@@ -93,7 +93,7 @@ Relative guards, freshness windows and anything comparing a member to its own co
 
 Two rules follow:
 
-- **A guard proposed for deletion twice and kept twice is evidence, not indecision.** If a candidate keeps returning, the register owes it a recorded reason (the assumption it covers, written down) so the next review reads a finding instead of re-litigating a hunch.
+- **A guard proposed for deletion twice and kept twice is evidence, not indecision.** If a candidate keeps returning, the review owes it a recorded reason (the assumption it covers, written down) so the next review reads a finding instead of re-litigating a hunch.
 - **Delete the assumption, not the backstop.** When the primary guard's assumption genuinely cannot break, say why in the deletion note. If you cannot, you are removing the only thing standing under the case nobody tested.
 
 ### 1.3 AI/Boilerplate Bloat Detection
