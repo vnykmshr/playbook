@@ -1288,6 +1288,7 @@ def test_drill_passes_on_a_sibling_desk_and_writes_nothing(kit: Kit):
                  "a never-list name", "a symlink", "a gitlink", "a secret through sync.sh", "pre-push is wired"):
         assert f"ok    {item}" in r.stdout
     assert "By hand:" in r.stdout
+    assert 'remove "$h"' in r.stdout
     assert snapshot(kit.desk) == before
 
 

@@ -77,9 +77,10 @@ fi
 cat <<'EOF'
 
 By hand:
-  1. Restore: clone the remote under a scratch HOME (HOME="$(mktemp -d)" git clone <remote> d),
-     run d/bin/check.sh (rc 0), and compare the listed paths with the live ones. A nested desk is
-     cloned to todos/<name> of a scratch git project whose tracked .gitignore ignores todos/.
+  1. Restore: clone the remote under a scratch HOME (h="$(mktemp -d)"; HOME="$h" git clone <remote>
+     "$h/d"), run "$h/d/bin/check.sh" (rc 0), compare the listed paths with the live ones, then
+     remove "$h". A nested desk is cloned to todos/<name> of a scratch git project whose tracked
+     .gitignore ignores todos/; remove that project after.
   2. Who can read the remote: pre-push checks visibility, forks, deploy keys and collaborators.
      Org members and installed GitHub Apps with access to the repo are not checked: review them on
      GitHub.
