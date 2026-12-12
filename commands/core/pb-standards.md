@@ -8,7 +8,7 @@ execution_pattern: "reference"
 related_commands: ['pb-preamble', 'pb-design-rules', 'pb-guide', 'pb-commit', 'pb-testing']
 last_reviewed: "2026-12-12"
 version: "1.4.1"
-version_notes: "v1.4.1: The command-quality rule is left to /pb-documentation, and the non-negotiables are stated in place. The goal names no project's stack. A project's own register wins where it conflicts with this one, which holds where it is silent."
+version_notes: "v1.4.1: The command-quality rule is left to /pb-documentation, and the non-negotiables are stated in place. The goal names no project's stack. A project's own register wins where it conflicts with this one; where it is silent, this one holds."
 breaking_changes: []
 ---
 # Project Guidelines & Working Principles
