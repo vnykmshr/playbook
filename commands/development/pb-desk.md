@@ -111,7 +111,7 @@ At each pause, for every desk: run `bin/sync.sh` (a nested desk has nothing to s
 
 `bin/drill.sh` copies the desk to a temp dir and plants one fault per guard: an untracked file, a malformed line, a never-list name, a symlink, a gitlink, and a secret through `sync.sh` (for a nested desk, sync's refusal instead). Each must be refused with its exit code and message. It also checks that `pre-push` is wired, never writes the desk, and exits 1 naming each item that got through. Run it after Create and after any script change. By hand:
 
-1. Restore: clone the remote under a scratch `HOME` as Restore says, run `bin/check.sh` (exit 0), compare the listed paths with the live ones, then remove the clone and the scratch `HOME`.
+1. Restore: clone the remote into a scratch `HOME` (a nested desk into `todos/<name>` of a scratch project inside it, as Restore says) and read it, scripts and hooks included, before running `bin/check.sh` (exit 0); compare the listed paths with the live ones, then remove the scratch `HOME`.
 2. Who can read the remote: review org members and installed GitHub Apps with access to it.
 3. The list: does each line's reason still hold?
 

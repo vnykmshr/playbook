@@ -1289,6 +1289,7 @@ def test_drill_passes_on_a_sibling_desk_and_writes_nothing(kit: Kit):
         assert f"ok    {item}" in r.stdout
     assert "By hand:" in r.stdout
     assert 'remove "$h"' in r.stdout
+    assert "read it, scripts and hooks included" in r.stdout
     assert snapshot(kit.desk) == before
 
 
