@@ -67,7 +67,7 @@ Filters are defined in `lib.sh`, so the list stays data and runs no code. One sh
 
 Create proposes, for a project desk: the recap archive (`todos/done/lessons.md` by default), a local instruction file (`.claude/CLAUDE.md` *(Claude Code)*) and a notes or `memory/` dir. For a `~/.claude` desk *(Claude Code)*: `CLAUDE.md`, `memory/`, `settings.fragment.json` with `# filter:<TAB>settings.json<TAB>claude-settings`, and `# watch:<TAB>projects/*/memory`.
 
-**Dropping a path.** Delete its line, then remove the path from the desk before the next sync, or `check.sh` refuses it as tracked but unlisted. Sibling: `git rm -r <sub>/<path>`, then `bin/sync.sh`. Nested: the desk's copy is the live file, so move it out of the desk first, then `git rm -r --cached <path>` and `bin/check.sh`.
+**Dropping a path.** Move its line to `# excluded:` with why it was dropped, rather than delete it: a deleted line makes `pre-push` refuse an unpushed commit that added or changed the path. Delete the `# filter:` line that stores it, if any. Then remove the path from the desk before the next sync, or `check.sh` refuses it as tracked but unlisted. Sibling: `git rm -r <sub>/<path>`, then `bin/sync.sh`. Nested: the desk's copy is the live file, so move it out of the desk first, then `git rm -r --cached <path>` and `bin/check.sh`.
 
 **Never-list.** `lib.sh` fails these names whatever the list says (content is gitleaks' job): `.env` files and `.envrc`; key and certificate files (`id_*`, `.pem`, `.key`, `.p12`, `.pfx`); `credentials`; `.netrc`, `.pgpass`, `.npmrc`; shell and REPL history; `.jsonl` transcripts; logs; gitleaks configs; MCP configs (`.mcp.json`, `.claude.json`); `settings.local.json`; and private-notes paths under `todos/` (`todos/scratchpad`, `todos/*.local`).
 
