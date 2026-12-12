@@ -95,7 +95,7 @@ Create proposes, for a project desk: the recap archive (`todos/done/lessons.md` 
 ## Create
 
 1. `gh repo create <owner>/<repo>-desk --private` (an external action: confirm first), then `gh repo view <owner>/<repo>-desk --json visibility` reads `PRIVATE`.
-2. Clone it beside the project, or for a nested desk at `<project>/todos/<name>` once a `.gitignore` the project tracks ignores that path. From a playbook checkout's `scripts/desk/`, copy `lib.sh`, `sync.sh`, `check.sh` and `drill.sh` into `bin/`, and `pre-push` into `.githooks/`.
+2. Clone it beside the project, or for a nested desk at `<project>/todos/<name>` once a `.gitignore` the project tracks ignores that path. From a playbook checkout's `scripts/desk/`, copy `lib.sh`, `sync.sh`, `check.sh` and `drill.sh` into `bin/`, and `pre-push` into `.githooks/`. For a nested desk, check that no tool or workflow writes unlisted files into the desk (a render step, a cache): `check.sh` refuses them.
 3. Write `ALLOWLIST` from the lines you accepted, a `README.md` (what is tracked, what is not, how to refresh, how to restore each listed path) and a `.gitignore` (`.DS_Store`). A global excludes file can hide a listed path: `check.sh` reports it as gitignored, and a negation in the desk's `.gitignore` brings it back.
 4. `git config core.hooksPath .githooks`; `bin/sync.sh` (sibling); read every line of `git status --short`; commit; `bin/drill.sh`; push (confirm first).
 
