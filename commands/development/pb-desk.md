@@ -119,7 +119,7 @@ At each pause, for every desk: run `bin/sync.sh` (a nested desk has nothing to s
 
 ## Restore
 
-Clone the desk into a scratch dir (a nested desk into `todos/<name>` of a scratch git project whose tracked `.gitignore` ignores `todos/`) and read it, scripts and hooks included, before running anything. Run `bin/check.sh`. For each listed path, diff the desk's copy against the live one and copy back only what you mean to, never over a live file you have not read. A `.fragment.` file is merged into its live file by hand; for `settings.fragment.json`, that is `~/.claude/settings.json` *(Claude Code)*. Then remove the scratch clone: it holds every listed file.
+Clone the desk into a scratch dir (a nested desk into `todos/<name>` of a scratch git project whose tracked `.gitignore` ignores `todos/`) and read it, scripts and hooks included, before running anything. Run `bin/check.sh`. For each listed path, diff the desk's copy against the live one and copy back only what you mean to, never over a live file you have not read. A `.fragment.` file is merged into its live file by hand; for `settings.fragment.json`, that is `~/.claude/settings.json` *(Claude Code)*. Then remove the scratch dir (for a nested desk, the scratch project): it holds every listed file.
 
 ---
 
