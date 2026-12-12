@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
-last_reviewed: "2026-12-10"
+last_reviewed: "2026-12-12"
 version: "1.6.0"
-version_notes: "v1.6.0: A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch. The second-model rule for deep audits names no model."
+version_notes: "v1.6.0: A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch. The second-model rule for deep audits names no model. A subagent's brief names what the subagent may create besides its result, and the subagent removes each before it returns or lists what it leaves."
 breaking_changes: []
 ---
 # Claude Code Orchestration
@@ -110,6 +110,8 @@ The subagent that has to read a whole repo before it can answer is the one that 
 Reserve broad exploratory delegation for when you genuinely do not know where to look. Once you know, stop delegating the search and delegate the judgment.
 
 For long or failure-prone runs, each pass writes each item's result to disk as the item lands and returns the path, so a crash, refusal, API error or the user's stop costs one item, not the run. When a delegated run will take more than about 20 minutes, give the user its estimate at launch.
+
+A subagent's brief names what the subagent may create besides its result (a worktree, a scratch dir, a branch); the subagent removes each before it returns, or lists in its report what it leaves and why.
 
 ### Parallel vs Sequential
 
