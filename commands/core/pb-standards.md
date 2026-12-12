@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "reference"
 related_commands: ['pb-preamble', 'pb-design-rules', 'pb-guide', 'pb-commit', 'pb-testing']
-last_reviewed: "2026-12-10"
+last_reviewed: "2026-12-12"
 version: "1.4.1"
-version_notes: "v1.4.1: The command-quality rule is left to /pb-documentation, and the non-negotiables are stated in place. The goal names no project's stack."
+version_notes: "v1.4.1: The command-quality rule is left to /pb-documentation, and the non-negotiables are stated in place. The goal names no project's stack. A project's own register wins where it conflicts with this one, which holds where it is silent."
 breaking_changes: []
 ---
 # Project Guidelines & Working Principles
@@ -73,7 +73,7 @@ breaking_changes: []
 
 Standards above govern *what* you produce. This governs *how it reads*, and it applies to everything you author: code, comments, commit messages, PRs, issues, docs, and user-facing prose.
 
-**If the project maintains its own register, that register wins.** This is the default for projects that do not.
+**A project's own register wins where it conflicts with this one; where it is silent, this one holds.**
 
 Three properties, in priority order:
 
