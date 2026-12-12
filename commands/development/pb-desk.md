@@ -111,7 +111,7 @@ At each pause, for every desk: run `bin/sync.sh` (a nested desk has nothing to s
 
 `bin/drill.sh` copies the desk to a temp dir and plants one fault per guard: an untracked file, a malformed line, a never-list name, a symlink, a gitlink, and a secret through `sync.sh` (for a nested desk, sync's refusal instead). Each must be refused with its exit code and message. It also checks that `pre-push` is wired, never writes the desk, and exits 1 naming each item that got through. Run it after Create and after any script change. By hand:
 
-1. Restore: clone the remote under a scratch `HOME` as Restore says, run `bin/check.sh` (exit 0), and compare the listed paths with the live ones.
+1. Restore: clone the remote under a scratch `HOME` as Restore says, run `bin/check.sh` (exit 0), compare the listed paths with the live ones, then remove the clone and the scratch `HOME`.
 2. Who can read the remote: review org members and installed GitHub Apps with access to it.
 3. The list: does each line's reason still hold?
 
@@ -119,7 +119,7 @@ At each pause, for every desk: run `bin/sync.sh` (a nested desk has nothing to s
 
 ## Restore
 
-Clone the desk into a scratch dir (a nested desk into `todos/<name>` of a scratch git project whose tracked `.gitignore` ignores `todos/`) and read it, scripts and hooks included, before running anything. Run `bin/check.sh`. For each listed path, diff the desk's copy against the live one and copy back only what you mean to, never over a live file you have not read. A `.fragment.` file is merged into its live file by hand; for `settings.fragment.json`, that is `~/.claude/settings.json` *(Claude Code)*.
+Clone the desk into a scratch dir (a nested desk into `todos/<name>` of a scratch git project whose tracked `.gitignore` ignores `todos/`) and read it, scripts and hooks included, before running anything. Run `bin/check.sh`. For each listed path, diff the desk's copy against the live one and copy back only what you mean to, never over a live file you have not read. A `.fragment.` file is merged into its live file by hand; for `settings.fragment.json`, that is `~/.claude/settings.json` *(Claude Code)*. Then remove the scratch clone: it holds every listed file.
 
 ---
 
