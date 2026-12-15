@@ -103,7 +103,7 @@ Create proposes, for a project desk: the recap archive (`todos/done/lessons.md` 
 
 ## Pause and Resume
 
-At each pause, for every desk: run `bin/sync.sh` (a nested desk has nothing to sync); read `git status --short`, where a `D` line is a loss to check; commit; after `git fetch`, `git rev-list HEAD..@{u}` prints nothing (a commit you did not make is an incident, not a merge); push, confirmed. On resume, after a fetch, `git rev-list --count @{u}..HEAD` is 0, or push.
+At each pause, for every desk: run `bin/sync.sh`, or `bin/check.sh` for a nested desk (it has nothing to sync); a `drift:` line names a desk script that differs from the playbook's copy, so copy the playbook's file over it and run that step again until no drift line is left, and after any copy `bin/drill.sh` exits 0; read `git status --short`, where a `D` line is a loss to check; commit; after `git fetch`, `git rev-list HEAD..@{u}` prints nothing (a commit you did not make is an incident, not a merge); push, confirmed. On resume, after a fetch, `git rev-list --count @{u}..HEAD` is 0, or push.
 
 ---
 
