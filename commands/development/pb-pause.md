@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-resume', 'pb-start', 'pb-standup', 'pb-handoff', 'pb-desk']
-last_reviewed: "2026-12-10"
+last_reviewed: "2026-12-16"
 version: "1.12.0"
-version_notes: "v1.12.0: Step 3a carries an old entry's unsurfaced Session Recap into the new entry before archiving, so a second pause without a resume between does not bury it. Step 0 offers /pb-desk once when hand-written private files have no backup, saying what a desk needs; a no is recorded in todos/.desk-declined and not asked again. A project with a desk runs the desk's pause steps."
+version_notes: "v1.12.0: Step 3a carries an old entry's unsurfaced Session Recap into the new entry before archiving, so a second pause without a resume between does not bury it. Step 0 offers /pb-desk once when hand-written private files have no backup, saying what a desk needs; a no is recorded in todos/.desk-declined and not asked again. A project with a desk runs the desk's pause steps. The health check sends an over-budget layer to /pb-context-review Step 4 (Consolidate Auto-loaded Layers)."
 breaking_changes: []
 ---
 # Pause Development Work
@@ -170,7 +170,7 @@ wc -l todos/pause-notes.md           # Pause notes (target: ~30)
 Flag if:
 - Working context version doesn't match `git describe --tags` → stale, consider `/pb-pause deep`
 - Pause notes has multiple entries → archive old ones
-- Any layer significantly over its soft budget
+- Any layer significantly over its soft budget → consolidate it per `/pb-context-review` Step 4 (Consolidate Auto-loaded Layers)
 
 ---
 
