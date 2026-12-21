@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "interactive"
 related_commands: ['pb-pause', 'pb-resume', 'pb-secrets', 'pb-security']
-last_reviewed: "2026-12-10"
+last_reviewed: "2026-12-21"
 version: "1.0.0"
-version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/."
+version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/. A watch glob must not match a dir that holds a listed path."
 breaking_changes: []
 ---
 # Desk: Private Durable State Beside a Repo
@@ -58,7 +58,7 @@ One line per path, `path<TAB>reason`, relative to the source (sibling) or the de
 | `# src:<TAB>path` | Sibling: the source (`~/`, absolute, or relative to the desk), once |
 | `# excluded:<TAB>path<TAB>reason` | A path left out on purpose |
 | `# filter:<TAB>path<TAB>name` | Store a named filter's output of `path` as the listed `<stem>.fragment.<ext>` |
-| `# watch:<TAB>glob` | Sibling: after a sync, report each non-empty dir the glob matches that is neither listed nor excluded; `*` only as a whole path part |
+| `# watch:<TAB>glob` | Sibling: after a sync, report each non-empty dir the glob matches that is neither listed nor excluded; `*` only as a whole path part. A dir that holds a listed path can be neither listed nor excluded (the lines would nest), so a glob that matches it reports it at every sync: watch below it or name its siblings |
 | `# layout:<TAB>nested` | A nested desk: no `sub`, `src`, `filter` or `watch`, and each path is a top-level entry |
 
 Filters are defined in `lib.sh`, so the list stays data and runs no code. One ships, `claude-settings` *(Claude Code)*: it keeps `permissions.deny` and `hooks` (both required) and `statusLine` and `attribution` when present, so a restore brings back no allow rule, plugin or environment variable.
