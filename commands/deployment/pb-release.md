@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
-last_reviewed: "2026-12-02"
+last_reviewed: "2026-12-21"
 version: "1.6.0"
-version_notes: "v1.6.0: Step 3.3 watches for as long as /pb-preflight 6.2 says, no longer a fixed 15 minutes. Step 1.3 checks that a Go module path's `/vN` matches the tag's major. Step 2.1 checks each CHANGELOG entry, and Step 2.4 each claim in the notes, against the diff from the last tag; Step 2.4 publishes an existing draft with the release's own title and notes and links the CHANGELOG at the tag."
+version_notes: "v1.6.0: Step 3.3 watches for as long as /pb-preflight 6.2 says, no longer a fixed 15 minutes. Step 1.3 checks that a Go module path's `/vN` matches the tag's major. Step 2.1 checks each CHANGELOG entry, and Step 2.4 each claim in the notes, against the diff from the last tag; Step 2.4 publishes an existing draft with the release's own title and notes and links the CHANGELOG at the tag. Step 3.1: a tag-triggered deploy is done when its run is completed and the deploy job succeeded, not skipped."
 breaking_changes: []
 ---
 # Release to Production
@@ -255,6 +255,8 @@ make deploy ENV=production
 # Or trigger CI/CD deployment
 # (push tag may auto-trigger in some setups)
 ```
+
+A deploy the tag triggers is done only when its run shows `completed` and the job that deploys shows `success`: a run can conclude `success` with that job `skipped`, and a watcher's exit is not the result. `gh run list --branch vX.Y.Z` lists the tag's runs; `gh run view <id> --json status,jobs -q '.status, (.jobs[] | .name + ": " + .conclusion)'` reads one.
 
 **Follow `/pb-deployment` phases:**
 1. Discovery (identify deployment method)

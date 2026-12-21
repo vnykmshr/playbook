@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
-last_reviewed: "2026-11-06"
-version: "1.3.0"
-version_notes: "v1.3.0: Phase 3 lists /pb-preflight in the diagram, table and checklist; peer review is /pb-review-code, with /code-review as an independent pass; /pb-deployment is no longer listed beside /pb-release, which runs it; /pb-review-hygiene is the periodic check run before a release, and the escape hatch reviews touched code with /pb-review-code; the PR body and commit subjects are checked against the register; the Integration section and its change markers are gone; the summary has no 24h watch, and Phase 1 runs only the gates Phase 2 did not."
+last_reviewed: "2026-12-21"
+version: "1.3.1"
+version_notes: "v1.3.1: Step 1.2 waits for a run, then reads its status and conclusion; a watcher's exit code is not the result."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -95,11 +95,11 @@ If the project has CI configured, verify it passes before proceeding:
 # Check latest CI run status
 gh run list --limit 3
 
-# View details of a specific run
-gh run view [RUN_ID]
+# Wait for a run still going (its exit code is not the result)
+gh run watch [RUN_ID]
 
-# Wait for CI to complete if running
-gh run watch
+# Then read the result: passing is status completed and conclusion success
+gh run view [RUN_ID] --json status,conclusion
 
 # Check PR-specific CI status (if PR already exists)
 gh pr checks [PR-NUMBER]
