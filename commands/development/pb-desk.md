@@ -101,7 +101,7 @@ for o in $(git rev-list --objects --no-object-names <range>); do
     git cat-file -p "$o" | leaks_all true 2>/dev/null || echo "$(git cat-file -t "$o") $o"
 done
 # "leaks found" alone from pre-push, or from sync.sh for a listed path: the rule, file and line
-leaks git . --log-opts="--root --text <range>" --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine, Commit}'
+leaks git . --log-opts="--root --text --no-renames <range>" --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine, Commit}'
 leaks dir <live path> --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine}'
 ```
 

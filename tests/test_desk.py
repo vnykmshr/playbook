@@ -1055,6 +1055,18 @@ def test_push_keeps_the_rules_that_need_a_file_name(kit: Kit):
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_push_reads_a_file_renamed_to_a_name_a_rule_needs(kit: Kit):
+    base = kit.synced()
+    p = kit.put("mirror/notes/m.txt", tf_password(), kit.desk)
+    _ = kit.commit()
+    _ = p.rename(p.with_suffix(".tf"))
+    _ = kit.commit()
+    r = hook(kit, base, env=real_gitleaks(kit))
+    assert r.returncode == 1
+    assert "leaks found: " in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
 @pytest.mark.parametrize("secret", [True, False])
 def test_push_reads_a_name_that_is_not_utf8(kit: Kit, secret: bool):
     base = kit.synced()

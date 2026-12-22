@@ -68,6 +68,7 @@ while read -r _lref lsha rref rsha; do
         git cat-file --batch=$'\n\n%(objecttype)'; } | leaks_all names ||
         { echo "pre-push: a secret in a name, message or file of ${range[*]}, or a failed scan; push refused" >&2; exit 1; }
     range_hits "$lsha" "${range[@]}"
-    # Attributes (-diff, binary, textconv), color.ui=always and log.showRoot=false hide a diff from gitleaks.
-    leaks git "$root" --log-opts="--root --text --no-textconv --no-color ${range[*]}"
+    # Attributes (-diff, binary, textconv), color.ui=always and log.showRoot=false hide a diff from gitleaks,
+    # and a rename hides the content from the rules tied to the new name.
+    leaks git "$root" --log-opts="--root --text --no-textconv --no-renames --no-color ${range[*]}"
 done
