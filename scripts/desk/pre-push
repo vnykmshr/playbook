@@ -59,7 +59,8 @@ while read -r _lref lsha rref rsha; do
     elif [[ "$rsha" == "$zero" && -n "$remote" ]]; then range+=("--remotes=$remote"); fi
     git rev-list "${range[@]}" >/dev/null         # gitleaks exits 0 on a bad range; fail here instead
     # gitleaks and range_hits miss what a merge itself adds: git log -p and diff-tree print no diff for one.
-    [[ -z "$(git rev-list --merges "${range[@]}")" ]] ||
+    merges="$(git rev-list --merges "${range[@]}")"
+    [[ -z "$merges" ]] ||
         { echo "pre-push: a merge commit in ${range[*]}; push refused" >&2; exit 1; }
     # The ref whole, for a token that holds a slash, then every object the push sends. The type between two
     # objects keeps a "token:" that ends one from reading the next as its value. Only && and pipefail make a

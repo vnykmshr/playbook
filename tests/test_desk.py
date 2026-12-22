@@ -997,6 +997,21 @@ exec {_need("git")} "$@"
     assert "leaks found: " not in r.stderr
 
 
+@pytest.mark.parametrize("fails", ["--merges", "diff-tree"])
+def test_push_refuses_when_what_it_checks_cannot_be_read(kit: Kit, fails: str):
+    base = kit.synced()
+    _ = kit.commit()
+    fake = kit.fakes / "git"
+    _ = fake.write_text(f"""#!/bin/sh
+case " $*" in *" {fails}"*) echo "fake git: $1 failed" >&2; exit 1 ;; esac
+exec {_need("git")} "$@"
+""")
+    fake.chmod(0o755)
+    r = hook(kit, base)
+    assert r.returncode == 1
+    assert "fake git: " in r.stderr
+
+
 def test_push_refuses_a_never_list_name_under_a_dir_that_is_not_utf8(kit: Kit):
     base = kit.synced()
     blob = kit.git("rev-parse", "HEAD:mirror/notes/a.md")

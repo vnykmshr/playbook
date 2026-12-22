@@ -298,7 +298,10 @@ range_hits() {
         else
             parse_allowlist /dev/stdin . <<<"$list"
         fi
-        while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
+        # A pipe under the caller's pipefail, since < <(...) hides a failed diff-tree. The loop is then a
+        # subshell: rc leaves it as its exit status.
+        git diff-tree -r --raw -z --no-renames --no-commit-id --root "$c" |
+        { while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
             [[ "${meta##* }" == D ]] && continue
             mode="${meta#:* }"; mode="${mode%% *}"
             if never_hit "$path"; then echo "never-list (pushed): $path" >&2; rc=1; fi
@@ -311,7 +314,7 @@ range_hits() {
                     { echo "not listed or excluded in the pushed ALLOWLIST (pushed): $path, at ${c:0:12}" >&2; rc=1; }
             fi
             case "$mode" in 120000|160000) echo "link or gitlink (pushed): $path" >&2; rc=1 ;; esac
-        done < <(git diff-tree -r --raw -z --no-renames --no-commit-id --root "$c")
+        done; exit $rc; } || rc=1
     done
     return $rc
 }
