@@ -426,6 +426,16 @@ def test_push_passes_a_clean_desk(kit: Kit):
     assert r.returncode == 0, r.stderr
 
 
+def test_push_calls_no_mktemp(kit: Kit):
+    _ = kit.synced()
+    mktemp = kit.fakes / "mktemp"
+    _ = mktemp.write_text("#!/bin/sh\necho 'mktemp called' >&2\nexit 1\n")
+    mktemp.chmod(0o755)
+    r = kit.push()
+    assert r.returncode == 0, r.stderr
+    assert "mktemp called" not in r.stderr
+
+
 def test_push_with_no_excluded_lines(kit: Kit):
     """Bash 3.2 with set -u aborts on an empty array expanded bare; the desk has no '# excluded:' line."""
     assert "# excluded:" not in (kit.desk / "ALLOWLIST").read_text()

@@ -13,15 +13,12 @@
 # rule matches paths under todos/ only, never the bare word, so a file that merely names it still syncs.
 NEVER_RE='(\.jsonl$|\.env(rc)?($|[._/-])|credentials|(^|/)[.a-z_]*history(\.[a-z]+)?$|\.mcp\.json$|\.claude\.json$|id_(rsa|dsa|ecdsa|ed25519)|\.pem$|\.key$|\.p12$|\.pfx$|(^|/)\.netrc$|(^|/)\.pgpass$|(^|/)\.npmrc$|(^|/)\.gitleaks|(^|/)todos/\.?scratch-?pad|(^|/)todos/[^/]*\.local(/|$)|(^|/)settings\.local\.json$|\.log$)'
 
-# gitleaks on its built-in rules: --config overrides $GITLEAKS_CONFIG and a .gitleaks.toml in the scanned
-# dir. A .gitleaksignore at the root it scans is read whatever the flags, so check.sh refuses one.
+# gitleaks on its built-in rules: $GITLEAKS_CONFIG would win over $GITLEAKS_CONFIG_TOML, which wins over a
+# .gitleaks.toml in the scanned dir. A .gitleaksignore at the root it scans is read whatever the flags, so
+# check.sh refuses one.
 leaks() { # leaks <gitleaks args...>
-    local d rc=0
-    d="$(mktemp -d)"
-    printf '[extend]\nuseDefault = true\n' > "$d/gitleaks.toml"
-    gitleaks "$@" --config "$d/gitleaks.toml" --ignore-gitleaks-allow || rc=$?
-    rm -rf "$d"
-    return $rc
+    env -u GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML=$'[extend]\nuseDefault = true' \
+        gitleaks "$@" --no-banner --redact --ignore-gitleaks-allow
 }
 
 own_top() { # own_top <name>: rc 0 when it names a top-level entry of the desk's own, in any case (macOS folds case)
@@ -271,23 +268,22 @@ covered() { # covered <repo path>: rc 0 when it is an own file or under $AT<list
 # record, listed or excluded, in the tip's: a path listed then and moved to '# excluded:' since still
 # pushes; one listed and dropped again inside the range does not. Run from the desk root.
 range_hits() {
-    local tip="$1" c commits meta path mode rc=0 list x rec tipped=()
+    local tip="$1" c commits meta path mode rc=0 list body x rec tipped=()
     shift
-    list="$(mktemp)"
-    if ! git show "$tip:ALLOWLIST" >"$list" 2>/dev/null || ! parse_allowlist "$list" .; then
-        echo "ALLOWLIST missing or malformed at the pushed tip $tip" >&2; rm -f "$list"; return 1
+    if ! list="$(git show "$tip:ALLOWLIST" 2>/dev/null)" || ! parse_allowlist /dev/stdin . <<<"$list"; then
+        echo "ALLOWLIST missing or malformed at the pushed tip $tip" >&2; return 1
     fi
     for x in "${ALLOW_PATHS[@]}" ${EXCLUDED_PATHS[@]+"${EXCLUDED_PATHS[@]}"}; do tipped+=("$AT$x"); done
     # A failed command substitution in a for list does not trip set -e: the loop would run zero times.
     commits="$(git rev-list --reverse "$@")" ||
-        { echo "range_hits: git rev-list $* failed" >&2; rm -f "$list"; return 1; }
+        { echo "range_hits: git rev-list $* failed" >&2; return 1; }
     for c in $commits; do
         if git cat-file -e "$c:ALLOWLIST" 2>/dev/null; then
-            if ! git show "$c:ALLOWLIST" >"$list" || ! parse_allowlist "$list" .; then
+            if ! body="$(git show "$c:ALLOWLIST")" || ! parse_allowlist /dev/stdin . <<<"$body"; then
                 echo "ALLOWLIST malformed at $c (pushed)" >&2; rc=1; continue
             fi
         else
-            git show "$tip:ALLOWLIST" >"$list"; parse_allowlist "$list" .
+            parse_allowlist /dev/stdin . <<<"$list"
         fi
         while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
             [[ "${meta##* }" == D ]] && continue
@@ -304,6 +300,5 @@ range_hits() {
             case "$mode" in 120000|160000) echo "link or gitlink (pushed): $path" >&2; rc=1 ;; esac
         done < <(git diff-tree -r --raw -z --no-renames --no-commit-id --root "$c")
     done
-    rm -f "$list"
     return $rc
 }
