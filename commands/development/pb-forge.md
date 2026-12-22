@@ -148,7 +148,7 @@ Forge keeps one file per deliverable at `todos/forge/{slug}.md`, under the dev-o
 - the falsifier stated for any acceptance gate the front arc runs
 - decisions resolved at each seam, written as they are made
 - the next action, and the path of everything the next leg needs (briefs, panel records, measurements; a reviewer's record is its findings, not its transcript), under `todos/`, never only in the conversation or a session scratchpad; evidence a record cites from a worktree or scratch directory is copied under `todos/` too
-- the after-Land list: every step the plan defers to Land or the cursor's close (tracking-file rows, link and status updates, archive moves, notes left in other projects' inboxes, updated to what shipped), so none rests on memory
+- the after-Land list: every step the plan defers to Land or the cursor's close (tracking-file rows, link and status updates, archive moves, notes left in other projects' inboxes, each note updated to what shipped), so none rests on memory
 - one log line per stage transition
 
 This file is the `/pb-resume` hook for the arc. Where `/pb-resume` tells you the session state (branch, uncommitted work), the cursor tells you the arc state (which stage, what's next): one command to resume a deliverable you left days ago, no reconstruction.
