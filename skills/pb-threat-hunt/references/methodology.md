@@ -19,10 +19,33 @@ Known CVEs in dependencies. Deterministic, zero false positives. If a dependency
 ### Config Drift `[Workflow: Phase 1]`
 
 ```bash
-diff <(grep -E '^[A-Z_]+\s*=' .env.example | sort) <(grep -E '^[A-Z_]+\s*=' .env 2>/dev/null | sort) 2>/dev/null || echo "Check config drift manually"
+LC_ALL=C awk '
+function parse(l) {
+  sub(/\r$/, "", l); sub(/^[ \t]*(export[ \t]+)?/, "", l); k = v = ""
+  if (l !~ /^[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) return l != "" && l !~ /^#/
+  k = v = l; sub(/[ \t]*=.*/, "", k); sub(/^[^=]*=[ \t]*/, "", v)
+  if (match(v, /^("[^"]*"|\047[^\047]*\047)/)) v = substr(v, 2, RLENGTH - 2)
+  else sub(/[ \t]+#.*$|[ \t]+$/, "", v)
+  return 1
+}
+function flag(word) { print (k in t || k == "DEBUG" || k == "ENVIRONMENT" ? k : "key not in .env.example") ": " word }
+BEGIN {
+  while ((r = (getline line < ".env.example")) > 0) if (parse(line) && k != "") t[k] = v
+  if (r < 0) print "CANNOT READ .env.example"
+  while ((r = (getline line < ".env")) > 0) if (parse(line)) {
+    seen[k]; if (!(k in t)) other++
+    if (toupper(k) ~ /DEBUG/ && tolower(v) ~ /^(1|on|true|yes)$/) flag("debug on")
+    if (tolower(v) ~ /^dev(elopment)?$/) flag("development")
+    if (tolower(v) ~ /^(admin|changeme|password|postgres|root|secret)$/) flag("default value")
+    if (k in t && v != "" && v == t[k]) flag("template value")
+  }
+  if (r < 0) { print "CANNOT READ .env"; exit }
+  for (k in t) if (!(k in seen)) flag("missing")
+  print "lines in .env without a template key: " other + 0
+}' 2>/dev/null || echo "CONFIG DRIFT CHECK FAILED"
 ```
 
-Flag: `DEBUG=true`, `ENVIRONMENT=development`, default credentials in config. Single grep, 10 seconds.
+Flag: `DEBUG=true`, `ENVIRONMENT=development`, default credentials in config (`template value` is a key left as the template has it), missing keys. Run it as written; never print or diff `.env` itself.
 
 ### Supply-Chain Integrity `[Workflow: Phase 1]`
 
