@@ -98,7 +98,7 @@ Nine you own, twelve delegated, nine out of surface. Referenced by number agains
 
 ### [3] Infrastructure & Deployment
 
-- [ ] **3.1 Prod env vars match the expected schema.** Not "present": matching. Diff against a checked-in template or schema. Missing optional vars flagged; typo'd keys caught. Diff the files as written: a command that resolves them (`docker compose config`) or prints the environment (`env`, `printenv`) prints the secrets it reads, whatever their source; run one only where no real secret is set, and rotate any it printed.
+- [ ] **3.1 Prod env vars match the expected schema.** Not "present": matching. Diff against a checked-in template or schema. Missing optional vars flagged; typo'd keys caught. Diff the config files as written: a command that resolves them (`docker compose config`) or prints the environment (`env`, `printenv`) prints the secrets it reads, whatever their source; run one only where no real secret is set, and rotate any it printed.
 - [ ] **3.2 SSL cert valid and auto-renewal proven.** Scheduled is not proven. The last renewal actually happened and the new cert is live.
 - [ ] **3.3 Firewall exposes only required ports.** Internal services (DB, cache, queue) unreachable from the public internet, verified from an external host, not assumed.
 - [ ] **3.4 Process/container auto-restart verified.** Kill the main process; service returns in under 10 seconds. If this has never been tested, it does not work.
