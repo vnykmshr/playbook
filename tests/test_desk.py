@@ -433,8 +433,9 @@ def test_sync_reads_what_leaks_dir_skips_with_the_real_gitleaks(kit: Kit, case: 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
 def test_sync_does_not_read_one_file_as_the_value_of_another(kit: Kit):
-    _ = kit.put("notes/a.md", "set the token:")
-    _ = kit.put("notes/b0a1c2d3e4f5061728394a5b6c7d8e9f", "x\n")
+    # Every file, so the order find lists them in does not matter.
+    for path in [p for p in kit.src.rglob("*") if p.is_file()]:
+        _ = path.write_text(f"{secrets.token_hex(20)}\nset the token:")
     r = kit.sync(env=real_gitleaks(kit))
     assert r.returncode == 0, r.stderr
 
