@@ -95,7 +95,7 @@ If the project has CI configured, verify it passes before proceeding:
 # Check latest CI run status
 gh run list --limit 3
 
-# Wait for a run still going (its exit code is not the result)
+# Wait for a run still going; the watch's exit code is not the result
 gh run watch [RUN_ID]
 
 # Then read the result: passing is status completed and conclusion success
