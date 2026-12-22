@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
 last_reviewed: "2026-12-22"
 version: "1.1.1"
-version_notes: "v1.1.1: The secret-scan samples print where a finding is, not the finding."
+version_notes: "v1.1.1: The secret-scan samples do not print what they find."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -133,7 +133,7 @@ git ls-files | xargs grep -l -E \
   'api[_-]?key|apikey|secret[_-]?key|password\s*=' 2>/dev/null
 ```
 
-**History scan (use dedicated tools).** Each prints where a finding is, not the finding; a secret in a path still shows. Rotate any secret a scan has printed.
+**History scan (use dedicated tools).** None prints the finding; a secret in a path still shows. Rotate any secret a scan has printed.
 ```bash
 # gitleaks (recommended): history, then the working tree
 gitleaks git . --redact --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine, Commit}'
@@ -142,8 +142,8 @@ gitleaks dir . --redact --report-format json --report-path - | jq -c '.[] | {Rul
 # trufflehog (verified and unverified; --only-verified hides keys it cannot check)
 trufflehog git file://. --json | jq -c '{DetectorName, Verified} + (.SourceMetadata.Data.Git | {commit, file, line})'
 
-# git-secrets (AWS-focused)
-git secrets --scan-history 2>&1 | LC_ALL=C cut -d: -f1-3
+# git-secrets (AWS-focused); its output holds the matched lines, so this says only whether it matched
+git secrets --scan-history >/dev/null 2>&1 || echo "git-secrets: a match or an error; locate it with gitleaks"
 ```
 
 ### 1.7 Repository Size and Health

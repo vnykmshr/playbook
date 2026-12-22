@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SAFE = {
     r"gitleaks (git|dir|detect|protect)\b": r"--report-format json --report-path - \| jq -c '\.\[\] \| \{RuleID, File, StartLine, Commit\}'$",
     r"trufflehog \w+ ": r"--json \| jq -c '\{DetectorName, Verified\} \+ \(\.SourceMetadata\.Data\.Git \| \{commit, file, line\}\)'$",
-    r"git secrets --scan": r"2>&1 \| LC_ALL=C cut -d: -f1-3$",
+    r"git secrets --scan": r'>/dev/null 2>&1 \|\| echo "[^"$`]*"$',
 }
 
 
