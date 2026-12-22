@@ -133,17 +133,17 @@ git ls-files | xargs grep -l -E \
   'api[_-]?key|apikey|secret[_-]?key|password\s*=' 2>/dev/null
 ```
 
-**History scan (use dedicated tools).** Each prints where a finding is, not the finding; rotate any secret a scan has printed.
+**History scan (use dedicated tools).** Each prints where a finding is, not the finding; a secret in a path still shows. Rotate any secret a scan has printed.
 ```bash
 # gitleaks (recommended): history, then the working tree
-gitleaks git . --redact --verbose
-gitleaks dir . --redact --verbose
+gitleaks git . --redact --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine, Commit}'
+gitleaks dir . --redact --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine, Commit}'
 
 # trufflehog (verified and unverified; --only-verified hides keys it cannot check)
-trufflehog git file://. --json | jq -c '{DetectorName, Verified, SourceMetadata}'
+trufflehog git file://. --json | jq -c '{DetectorName, Verified} + (.SourceMetadata.Data.Git | {commit, file, line})'
 
 # git-secrets (AWS-focused)
-git secrets --scan-history 2>&1 | cut -d: -f1-3
+git secrets --scan-history 2>&1 | LC_ALL=C cut -d: -f1-3
 ```
 
 ### 1.7 Repository Size and Health
@@ -479,7 +479,7 @@ Focus areas: [Areas to watch]
 | List merged branches | `git branch --merged main` |
 | Delete merged branches | `git branch --merged main \| grep -v main \| xargs git branch -d` |
 | Remove file from history | `git filter-repo --path FILE --invert-paths` |
-| Scan for secrets | `gitleaks git . --redact --verbose` |
+| Scan for secrets | `gitleaks git .` |
 | Check repo size | `du -sh .git` |
 | Prune dangling objects | `git gc --prune=now` |
 
