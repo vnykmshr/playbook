@@ -31,7 +31,9 @@ export LC_ALL=C
 case "$1" in
   stdin) grep -aqE "$leak" && { echo "leaks found: 1" >&2; exit 1; }; exit 0 ;;
   dir) grep -rqE --exclude='*.svg' --exclude='*.pdf' --exclude=package-lock.json "$leak" "$2" &&
-         { echo "leaks found: 1" >&2; exit 1; }; exit 0 ;;
+         { echo "leaks found: 1" >&2; exit 1; }
+       grep -rqE --include='*.tf' 'password = .[A-Za-z0-9]{8,20}' "$2" && { echo "leaks found: 1" >&2; exit 1; }
+       exit 0 ;;
   git) range=""
        for a in "$@"; do case "$a" in --log-opts=*) range="${a#--log-opts=}" ;; esac; done
        git -C "$2" log -p --format= $range -- . ':!*.svg' ':!*.pdf' ':!*package-lock.json' | sed -n '/^+++ /d; s/^+//p' |
@@ -368,6 +370,73 @@ def test_sync_ignores_gitleaks_config_from_the_environment(kit: Kit):
     r = kit.sync(env={**real_gitleaks(kit), "GITLEAKS_CONFIG": str(allow_all)})
     assert r.returncode == 1, r.stderr
     assert not (kit.desk / "mirror").exists()
+
+
+@pytest.mark.parametrize("rel", ["x.svg", "x.pdf", "package-lock.json", f"{CANARY}.md", f"{CANARY}/n.md"])
+def test_sync_refuses_a_secret_in_a_name_or_a_file_type_gitleaks_skips(kit: Kit, rel: str):
+    _ = kit.put(f"notes/{rel}", "x\n" if CANARY in rel else f"{CANARY}\n")
+    r = kit.sync()
+    assert r.returncode == 1
+    assert "leaks found: " in r.stderr
+    assert "sync.sh: a secret in a name or a file, or a failed scan; nothing copied" in r.stderr
+    assert CANARY not in r.stdout + r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+@pytest.mark.parametrize(("tool", "args"), [("tail", "-c"), ("find", ". -print0")])
+def test_sync_refuses_when_what_it_scans_cannot_be_read(kit: Kit, tool: str, args: str):
+    fake = kit.fakes / tool
+    _ = fake.write_text(f"""#!/bin/sh
+case "$*" in "{args}"*) echo "fake {tool} failed" >&2; exit 1 ;; esac
+exec {_need(tool)} "$@"
+""")
+    fake.chmod(0o755)
+    r = kit.sync()
+    assert r.returncode == 1
+    assert f"fake {tool} failed" in r.stderr
+    assert "or a failed scan; nothing copied" in r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+def word(n: int) -> str:
+    return "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(n))
+
+
+def anthropic_shape() -> str:
+    # Its rule needs a space, a quote or a line end after the token, as most do.
+    return "sk-ant-" + "api03-" + word(93) + "AA"
+
+
+def tf_password() -> str:
+    # Its rule needs a .tf or .hcl name. Nine characters: too short for the generic rule, which needs none.
+    return "{} = {}\n".format("password", json.dumps(word(9)))
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+@pytest.mark.parametrize("case", ["file name", "dir name", "no final newline", "starts as a program", ".tf"])
+def test_sync_reads_what_leaks_dir_skips_with_the_real_gitleaks(kit: Kit, case: str):
+    secret = anthropic_shape()
+    rel, text = {
+        "file name": (f"{secret}.md", "x\n"),
+        "dir name": (f"{secret}/n.md", "x\n"),
+        "no final newline": ("x.svg", "w " * ((512 - len(secret)) // 2) + secret),
+        "starts as a program": ("x.svg", f"MZ\n{secret}\n"),
+        ".tf": ("m.tf", tf_password()),
+    }[case]
+    _ = kit.put(f"notes/{rel}", text)
+    r = kit.sync(env=real_gitleaks(kit))
+    assert r.returncode == 1
+    assert "leaks found: " in r.stderr
+    assert secret not in r.stdout + r.stderr
+    assert not (kit.desk / "mirror").exists()
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_sync_does_not_read_one_file_as_the_value_of_another(kit: Kit):
+    _ = kit.put("notes/a.md", "set the token:")
+    _ = kit.put("notes/b0a1c2d3e4f5061728394a5b6c7d8e9f", "x\n")
+    r = kit.sync(env=real_gitleaks(kit))
+    assert r.returncode == 0, r.stderr
 
 
 @pytest.mark.parametrize("plant", [".gitleaksignore", ".gitleaks.toml"])
@@ -901,20 +970,6 @@ def test_push_refuses_a_missing_blob(kit: Kit):
     r = hook(kit, base)
     assert r.returncode == 1
     assert "or a failed scan; push refused" in r.stderr
-
-
-def word(n: int) -> str:
-    return "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(n))
-
-
-def anthropic_shape() -> str:
-    # Its rule needs a space, a quote or a line end after the token, as most do.
-    return "sk-ant-" + "api03-" + word(93) + "AA"
-
-
-def tf_password() -> str:
-    # Its rule needs a .tf or .hcl name. Nine characters: too short for the generic rule, which needs none.
-    return "{} = {}\n".format("password", json.dumps(word(9)))
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
@@ -1477,7 +1532,8 @@ def test_drill_passes_on_a_sibling_desk_and_writes_nothing(kit: Kit):
     assert r.returncode == 0, r.stdout
     assert "FAIL" not in r.stdout
     for item in ("a clean copy passes check.sh", "an untracked file", "a malformed ALLOWLIST line",
-                 "a never-list name", "a symlink", "a gitlink", "a secret through sync.sh", "pre-push is wired"):
+                 "a never-list name", "a symlink", "a gitlink", "a secret in drill.tf through sync.sh",
+                 "a secret in drill.svg through sync.sh", "pre-push is wired"):
         assert f"ok    {item}" in r.stdout
     assert "By hand:" in r.stdout
     assert 'remove "$h"' in r.stdout
@@ -1491,7 +1547,7 @@ def test_drill_passes_on_a_nested_desk(tmp_path: Path):
     r = drill(kit)
     assert r.returncode == 0, r.stdout
     assert "ok    sync.sh refuses a nested desk" in r.stdout
-    assert "a secret through sync.sh" not in r.stdout
+    assert "through sync.sh" not in r.stdout
 
 
 def test_drill_names_each_item_a_disabled_check_lets_through(kit: Kit):
@@ -1503,15 +1559,22 @@ def test_drill_names_each_item_a_disabled_check_lets_through(kit: Kit):
         assert f"FAIL  {item}: want rc" in r.stdout
 
 
-def test_drill_names_a_secret_that_sync_lets_through(kit: Kit):
+@pytest.mark.parametrize("real", [False, pytest.param(True, marks=pytest.mark.skipif(
+    shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here"))])
+@pytest.mark.parametrize(("scan", "off", "caught", "missed"), [
+    ('leaks dir "$stage"', 'true "$stage"', "drill.svg", "drill.tf"),
+    ("| leaks_all find . -print0", "| cat >/dev/null", "drill.tf", "drill.svg"),
+])
+def test_drill_names_the_scan_that_sync_skips(kit: Kit, scan: str, off: str, caught: str, missed: str, real: bool):
     _ = kit.synced()
     sync = kit.desk / "bin" / "sync.sh"
     text = sync.read_text()
-    assert text.count('leaks dir "$stage"') == 1
-    _ = sync.write_text(text.replace('leaks dir "$stage"', 'true "$stage"'))
-    r = drill(kit)
+    assert text.count(scan) == 1
+    _ = sync.write_text(text.replace(scan, off))
+    r = drill(kit, env=real_gitleaks(kit) if real else None)
     assert r.returncode == 1
-    assert "FAIL  a secret through sync.sh" in r.stdout
+    assert f"FAIL  a secret in {missed} through sync.sh: it landed in mirror/" in r.stdout
+    assert f"ok    a secret in {caught} through sync.sh" in r.stdout
 
 
 def test_drill_names_an_unwired_hook(kit: Kit):
@@ -1538,7 +1601,8 @@ def test_drill_canary_with_the_real_gitleaks(kit: Kit):
     real.mkdir()
     (real / "gitleaks").symlink_to(_need("gitleaks"))
     r = drill(kit, env={"PATH": kit.env["PATH"].replace(str(kit.fakes), str(real))})
-    assert "ok    a secret through sync.sh" in r.stdout, r.stdout
+    for name in ("drill.tf", "drill.svg"):
+        assert f"ok    a secret in {name} through sync.sh" in r.stdout, r.stdout
 
 
 def test_drill_wants_the_message_as_well_as_the_rc(kit: Kit):

@@ -50,6 +50,10 @@ while IFS= read -r -d '' f; do
 done < <(find "$stage" -type f -print0)
 [[ $hit -eq 0 ]] || exit 1
 leaks dir "$stage"
+# Then the names, and every file whatever its type. tail heads each file with its name, so one that ends in
+# "token:" does not read the next as its value; /dev/null makes it do so for a single file.
+(cd "$stage" && find . -type f -exec tail -c +1 /dev/null {} + | leaks_all find . -print0) ||
+    { echo "sync.sh: a secret in a name or a file, or a failed scan; nothing copied" >&2; exit 1; }
 
 [[ ! -L "$root/$SUB" ]] || { echo "$root/$SUB is a symlink; refusing to rsync --delete through it" >&2; exit 2; }
 mkdir -p "$root/$SUB"

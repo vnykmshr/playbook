@@ -57,13 +57,19 @@ expect "a gitlink" 1 "link or gitlink in the index: drill-gitlink" bin/check.sh
 if [[ "$LAYOUT" == nested ]]; then
     fresh; expect "sync.sh refuses a nested desk" 2 "nested desk: edited in place" bin/sync.sh
 else
-    fresh
     mkdir -p "$scratch/src"
-    # A token shape gitleaks knows, made here so no file holds one.
-    printf 'GITHUB_TOKEN=ghp_%s\n' "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 36)" > "$scratch/src/drill.txt"
-    printf '# sub:\t%s\n# src:\t%s\ndrill.txt\tdrill canary\n' "$SUB" "$scratch/src" > "$copy/ALLOWLIST"
-    expect "a secret through sync.sh" 1 "leaks found" bin/sync.sh
-    [[ ! -e "$copy/$SUB/drill.txt" ]] || { echo "FAIL  a secret through sync.sh: it landed in $SUB/"; failed=1; }
+    # One canary for each scan in sync.sh, made here so no file holds one: a rule that needs the .tf name,
+    # which only leaks dir reads (nine characters: too short for the generic rule, which needs no name), and
+    # a token in a type leaks dir skips.
+    word() { LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c "$1"; }
+    printf 'password = "%s"\n' "$(word 9)" > "$scratch/src/drill.tf"
+    printf 'GITHUB_TOKEN=ghp_%s\n' "$(word 36)" > "$scratch/src/drill.svg"
+    for f in drill.tf drill.svg; do
+        fresh
+        printf '# sub:\t%s\n# src:\t%s\n%s\tdrill canary\n' "$SUB" "$scratch/src" "$f" > "$copy/ALLOWLIST"
+        expect "a secret in $f through sync.sh" 1 "leaks found: " bin/sync.sh
+        [[ ! -e "$copy/$SUB/$f" ]] || { echo "FAIL  a secret in $f through sync.sh: it landed in $SUB/"; failed=1; }
+    done
 fi
 
 hooks="$(git -C "$root" config core.hooksPath || true)"
