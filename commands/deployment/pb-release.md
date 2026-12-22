@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
 last_reviewed: "2026-12-21"
 version: "1.6.0"
-version_notes: "v1.6.0: Step 3.3 watches for as long as /pb-preflight 6.2 says, no longer a fixed 15 minutes. Step 1.3 checks that a Go module path's `/vN` matches the tag's major. Step 2.1 checks each CHANGELOG entry, and Step 2.4 each claim in the notes, against the diff from the last tag; Step 2.4 publishes an existing draft with the release's own title and notes and links the CHANGELOG at the tag. Step 3.1: a tag-triggered deploy is done when its run is completed and the deploy job succeeded, not skipped."
+version_notes: "v1.6.0: Step 3.3 watches for as long as /pb-preflight 6.2 says, no longer a fixed 15 minutes. Step 1.3 checks that a Go module path's `/vN` matches the tag's major. Step 2.1 checks each CHANGELOG entry, and Step 2.4 each claim in the notes, against the diff from the last tag; Step 2.4 publishes an existing draft with the release's own title and notes and links the CHANGELOG at the tag. Step 3.1 counts a tag-triggered deploy done only when its run is completed and the deploy job succeeded, not skipped."
 breaking_changes: []
 ---
 # Release to Production
