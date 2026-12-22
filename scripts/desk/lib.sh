@@ -43,7 +43,7 @@ own_top() { # own_top <name>: rc 0 when it names a top-level entry of the desk's
 }
 
 never_hit() { # never_hit <path>: rc 0 when the name is on the never-list
-    local rc=1
+    local rc=1 LC_ALL=C   # in a UTF-8 locale =~ matches no path that holds an invalid byte
     shopt -s nocasematch
     [[ "$1" =~ $NEVER_RE ]] && rc=0
     shopt -u nocasematch

@@ -155,7 +155,7 @@ class Kit:
             env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [BASH, str(self.desk / script), *args], input=stdin, capture_output=True,
-            text=True, env={**self.env, **(env or {})}, cwd=self.desk,
+            text=True, errors="surrogateescape", env={**self.env, **(env or {})}, cwd=self.desk,
         )
 
     def sync(self, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -995,6 +995,19 @@ exec {_need("git")} "$@"
     assert r.returncode == 1
     assert "or a failed scan; push refused" in r.stderr
     assert "leaks found: " not in r.stderr
+
+
+def test_push_refuses_a_never_list_name_under_a_dir_that_is_not_utf8(kit: Kit):
+    base = kit.synced()
+    blob = kit.git("rev-parse", "HEAD:mirror/notes/a.md")
+    rel = "mirror/notes/f\udce9/.env"
+    _ = kit.git("update-index", "--add", "--cacheinfo", f"100644,{blob},{rel}")
+    _ = kit.git("commit", "-q", "-m", "add")
+    _ = kit.git("update-index", "--force-remove", rel)
+    _ = kit.git("commit", "-q", "-m", "remove")
+    r = hook(kit, base, env={"LC_ALL": "en_US.UTF-8"})
+    assert r.returncode == 1
+    assert "never-list (pushed): mirror/notes/f" in r.stderr
 
 
 def test_push_refuses_a_missing_blob(kit: Kit):
