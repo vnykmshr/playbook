@@ -6,7 +6,7 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "interactive"
 related_commands: ['pb-pause', 'pb-resume', 'pb-secrets', 'pb-security']
-last_reviewed: "2026-12-22"
+last_reviewed: "2026-12-23"
 version: "1.0.0"
 version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/. A watch glob that matches a dir holding a listed path reports it at every sync. The sync and push guards give gitleaks names and every file type; the push guard also commit messages, identities and the remote ref name."
 breaking_changes: []
@@ -98,14 +98,14 @@ Create proposes, for a project desk: the recap archive (`todos/done/lessons.md` 
 . bin/lib.sh
 # "a secret in a name, message or file of <range>": the type and id of each object that holds one
 for o in $(git rev-list --objects --no-object-names <range>); do
-    git cat-file -p "$o" | leaks stdin 2>/dev/null || echo "$(git cat-file -t "$o") $o"
+    git cat-file -p "$o" | leaks_all true 2>/dev/null || echo "$(git cat-file -t "$o") $o"
 done
 # "leaks found" alone from pre-push, or from sync.sh for a listed path: the rule, file and line
 leaks git . --log-opts="--root --text <range>" --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine, Commit}'
 leaks dir <live path> --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine}'
 ```
 
-If the loop prints nothing, read the remote branch name, then each file name and email in the range. When `sync.sh` says "a secret in a name or a file" and `leaks dir` finds nothing, run `leaks stdin < <file>` on each file of a type it skips, then read the file names. Rewrite the commit that holds the secret before pushing again; a secret already pushed is rotated.
+If the loop prints nothing, read the remote branch name, then each file name and email in the range. When `sync.sh` says "a secret in a name or a file" and `leaks dir` finds nothing, run `leaks_all true < <file>` on each file of a type it skips, then read the file names. Rewrite the commit that holds the secret before pushing again; a secret already pushed is rotated.
 
 ---
 

@@ -449,6 +449,16 @@ def scan(kit: Kit, text: str, *names: str) -> subprocess.CompletedProcess[str]:
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+@pytest.mark.parametrize("start", ["%PDF-1.4\n", *("x" * n + "CD001" * 8000 for n in range(5))],
+                         ids=["pdf", *(f"disk image {n}" for n in range(5))])
+def test_scan_reads_past_the_mark_of_a_skipped_type(kit: Kit, start: str):
+    # A disk image's mark sits 32769 bytes in: one of the five puts it there.
+    r = scan(kit, f"{start}\n{token()}\n")
+    assert r.returncode == 1
+    assert "leaks found: 1" in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
 def test_scan_cuts_a_long_list_of_names_between_names(kit: Kit):
     # Each token is found twice: before its extension, and as a piece of its own.
     r = scan(kit, "", *(f"{anthropic_shape()}.md" for _ in range(1000)))
