@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-pause', 'pb-resume', 'pb-secrets', 'pb-security']
 last_reviewed: "2026-12-22"
 version: "1.0.0"
-version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/. A watch glob that matches a dir holding a listed path reports it at every sync."
+version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/. A watch glob that matches a dir holding a listed path reports it at every sync. The sync and push guards give gitleaks names and every file type; the push guard also commit messages, identities and the remote ref name."
 breaking_changes: []
 ---
 # Desk: Private Durable State Beside a Repo
@@ -19,7 +19,7 @@ A desk is a private GitHub repo that keeps a copy of the hand-written state a pr
 
 **Resource Hint:** sonnet - a fixed procedure; the judgment is yours, one line of the list at a time.
 
-**Tool-agnostic:** a desk is plain git and bash: bash 3.2 or later, git, jq, rsync, gitleaks and the GitHub CLI (`gh`). Claude Code users invoke as `/pb-desk`. Parts marked *(Claude Code)* apply only to its `~/.claude` directory.
+**Tool-agnostic:** a desk is plain git and bash: bash 3.2 or later, git 2.23 or later, jq, rsync, gitleaks 8.19 or later and the GitHub CLI (`gh`). Claude Code users invoke as `/pb-desk`. Parts marked *(Claude Code)* apply only to its `~/.claude` directory.
 
 ---
 
@@ -84,11 +84,28 @@ Create proposes, for a project desk: the recap archive (`todos/done/lessons.md` 
 
 ## Guards
 
-- **`bin/sync.sh`**, the primary guard. On a staging copy, before anything lands, it refuses a malformed list, a missing source path, a symlink, a nested `.git`, a never-list name, a filtered file that lacks a key it needs, and any gitleaks finding; exit 3 means gitleaks is not installed. Then it runs `check.sh`.
+- **`bin/sync.sh`**, the primary guard. On a staging copy, before anything lands, it refuses a malformed list, a missing source path, a symlink, a nested `.git`, a never-list name, a filtered file that lacks a key it needs, and any gitleaks finding in a file or a name, the file types gitleaks skips (`.svg`, `.pdf`, lock files) included; exit 3 means gitleaks is not installed. Then it runs `check.sh`.
 - **`bin/check.sh`** needs no source, so it runs on a fresh clone. Only the desk's own files and listed paths may be present, tracked or not; no links or gitlinks; no ignored file in the mirror (anywhere, in a nested desk), and no gitleaks config at the desk root, ignored or not; every listed path present; for a nested desk, the placement above. It warns when `core.hooksPath` is not `.githooks`, and when a script differs from the playbook's copy (`PB_DESK_SRC`, else the checkout `~/.claude/commands/pb-desk.md` links to).
-- **`.githooks/pre-push`**, the second net, for commits made by hand. It allows a push only to a GitHub repo, and asks GitHub on every push: visibility `private`, not a fork, forking off (a personal account's repo cannot turn it off, and only its collaborators can fork it), no forks, no deploy keys, and you the only collaborator; an answer it cannot read refuses the push. Then it runs `check.sh`, refuses a merge commit or a ref that is not a commit (an annotated tag included), neither of which the scans can read, and checks each commit the remote lacks: names, modes, gitleaks, and each path against that commit's `ALLOWLIST` and listed or excluded in the pushed one.
+- **`.githooks/pre-push`**, the second net, for commits made by hand. It allows a push only to a GitHub repo, and asks GitHub on every push: visibility `private`, not a fork, forking off (a personal account's repo cannot turn it off, and only its collaborators can fork it), no forks, no deploy keys, and you the only collaborator; an answer it cannot read refuses the push. Then it runs `check.sh`, refuses a merge commit or a ref that is not a commit (an annotated tag included), which it cannot check in full, and checks each commit the remote lacks: modes, never-list names, and each path against that commit's `ALLOWLIST` and listed or excluded in the pushed one. gitleaks is given all the push sends: files of every type, file and dir names, commit messages and headers, author and committer, and the remote ref name.
 
 **Limits.** gitleaks finds secrets, not who a note is about: visibility is the only control on who reads the desk. The hook checks at push time and cannot undo a later change of visibility or access. For a new branch or tag it counts a commit under the remote's tracking refs as already there, and those refs come from the fetch URL: keep one URL for fetch and push, and run `git fetch --prune` before the first push to a new repo and after another clone force-pushes. An update is checked past the remote's tip for that branch alone, or in full when that tip is not fetched, so a branch rebuilt over a merge the remote already holds is refused. A push whose commits sit on both sides of a `# sub:` change is refused, so push before renaming the mirror dir. It does not check org members or installed GitHub Apps; the drill does, by hand.
+
+**What gitleaks cannot see.** A secret in compressed or re-encoded content (an archive, UTF-16, the data inside an image or a PDF) passes both guards. In a file type gitleaks skips, so does one that only a rule tied to a file name would catch, and one that falls where gitleaks cuts a long input. Push options (`git push -o`) are not given to a hook, and a push that skips the hook (`--no-verify`, another client) is not checked.
+
+**Finding what was refused.** A gitleaks refusal never prints the match, which can be a file or branch name. In bash, at the desk root:
+
+```bash
+. bin/lib.sh
+# "a secret in a name, message or file of <range>": the type and id of each object that holds one
+for o in $(git rev-list --objects --no-object-names <range>); do
+    git cat-file -p "$o" | leaks stdin 2>/dev/null || echo "$(git cat-file -t "$o") $o"
+done
+# "leaks found" alone from pre-push, or from sync.sh for a listed path: the rule, file and line
+leaks git . --log-opts="--root --text <range>" --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine, Commit}'
+leaks dir <live path> --report-format json --report-path - | jq -c '.[] | {RuleID, File, StartLine}'
+```
+
+If the loop prints nothing, read the remote branch name, then each file name and email in the range. When `sync.sh` says "a secret in a name or a file" and `leaks dir` finds nothing, run `leaks stdin < <file>` on each file of a type it skips, then read the file names. Rewrite the commit that holds the secret before pushing again; a secret already pushed is rotated.
 
 ---
 
@@ -109,7 +126,7 @@ At each pause, for every desk: run `bin/sync.sh`, or `bin/check.sh` for a nested
 
 ## Drill
 
-`bin/drill.sh` copies the desk to a temp dir and plants one fault per guard: an untracked file, a malformed line, a never-list name, a symlink, a gitlink, and a secret through `sync.sh` (for a nested desk, sync's refusal instead). Each must be refused with its exit code and message. It also checks that `pre-push` is wired, never writes the desk, and exits 1 naming each item that got through. Run it after Create and after any script change. By hand:
+`bin/drill.sh` copies the desk to a temp dir and plants one fault per guard: an untracked file, a malformed line, a never-list name, a symlink, a gitlink, and a secret for each scan in `sync.sh` (for a nested desk, sync's refusal instead). Each must be refused with its exit code and message. It also checks that `pre-push` is wired, never writes the desk, and exits 1 naming each item that got through. Run it after Create and after any script change. By hand:
 
 1. Restore: clone the remote into a scratch `HOME` (a nested desk into `todos/<name>` of a scratch project inside it, as Restore says) and read it, scripts and hooks included, before running `bin/check.sh` (exit 0); compare the listed paths with the live ones, then remove the scratch `HOME`.
 2. Who can read the remote: review org members and installed GitHub Apps with access to it.
