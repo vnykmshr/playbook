@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`/pb-desk` v1.0.0.** A private GitHub repo for hand-written state a project's repo does not keep, beside the project or nested under its ignored `todos/`, with guard and drill scripts in `scripts/desk/`. A `# watch:` glob that matches a dir holding a listed path reports it at every sync. The sync and push guards give gitleaks names and every file type; the push guard also commit messages, identities and the remote ref name.
+- **`/pb-desk` v1.0.0.** A private GitHub repo for hand-written state a project's repo does not keep, beside the project or nested under its ignored `todos/`, with guard and drill scripts in `scripts/desk/`. A `# watch:` glob that matches a dir holding a listed path reports it at every sync. The sync and push guards give gitleaks names and every file type; the push guard also gives it commit messages, identities and the remote ref name.
 
 ### Changed
 

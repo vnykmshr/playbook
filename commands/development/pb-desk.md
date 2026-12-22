@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-pause', 'pb-resume', 'pb-secrets', 'pb-security']
 last_reviewed: "2026-12-23"
 version: "1.0.0"
-version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/. A watch glob that matches a dir holding a listed path reports it at every sync. The sync and push guards give gitleaks names and every file type; the push guard also commit messages, identities and the remote ref name."
+version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/. A watch glob that matches a dir holding a listed path reports it at every sync. The sync and push guards give gitleaks names and every file type; the push guard also gives it commit messages, identities and the remote ref name."
 breaking_changes: []
 ---
 # Desk: Private Durable State Beside a Repo
@@ -90,7 +90,7 @@ Create proposes, for a project desk: the recap archive (`todos/done/lessons.md` 
 
 **Limits.** gitleaks finds secrets, not who a note is about: visibility is the only control on who reads the desk. The hook checks at push time and cannot undo a later change of visibility or access. For a new branch or tag it counts a commit under the remote's tracking refs as already there, and those refs come from the fetch URL: keep one URL for fetch and push, and run `git fetch --prune` before the first push to a new repo and after another clone force-pushes. An update is checked past the remote's tip for that branch alone, or in full when that tip is not fetched, so a branch rebuilt over a merge the remote already holds is refused. A push whose commits sit on both sides of a `# sub:` change is refused, so push before renaming the mirror dir. It does not check org members or installed GitHub Apps; the drill does, by hand.
 
-**What gitleaks cannot see.** A secret in compressed or re-encoded content (an archive, UTF-16, the data inside an image or a PDF) passes both guards. In a file type gitleaks skips, so does one that only a rule tied to a file name would catch, and one that falls where gitleaks cuts a long input. Push options (`git push -o`) are not given to a hook, and a push that skips the hook (`--no-verify`, another client) is not checked.
+**What gitleaks cannot see.** A secret in compressed or re-encoded content (an archive, UTF-16, the data inside an image or a PDF) passes both guards. In a file type gitleaks skips, a secret also passes when only a rule tied to a file name would catch it, or when it falls where gitleaks cuts a long input. Push options (`git push -o`) are not given to a hook. A push that skips the hook is not checked: `--no-verify`, another client, or one run inside `.git` or from a worktree whose commit has no `.githooks`.
 
 **Finding what was refused.** A gitleaks refusal never prints the match, which can be a file or branch name. In bash, at the desk root:
 
