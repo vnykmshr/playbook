@@ -582,6 +582,17 @@ def test_push_refuses_a_remote_that_is_not_github(kit: Kit, url: str):
     assert "is not a GitHub repo; push refused" in r.stderr
 
 
+@pytest.mark.parametrize("by_url", [False, True])
+def test_push_does_not_print_a_refused_url(kit: Kit, by_url: bool):
+    _ = kit.synced()
+    secret = token()
+    url = f"https://x:{secret}@github.com/o/desk.git"
+    r = kit.run(".githooks/pre-push", url if by_url else "origin", url)
+    assert r.returncode == 1
+    assert "is not a GitHub repo; push refused" in r.stderr
+    assert secret not in r.stdout + r.stderr
+
+
 @pytest.mark.parametrize(("field", "value", "shown"), [
     ("visibility", "public", "public false false 0"),
     ("visibility", "internal", "internal false false 0"),

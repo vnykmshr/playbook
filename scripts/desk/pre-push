@@ -11,11 +11,12 @@ root="$(git rev-parse --show-toplevel)"
 # cannot; see below), no forks and no deploy keys, and whose only collaborator is you. Asked of
 # GitHub on every push; anything unreadable counts as a refusal. It cannot pull back what a public
 # flip exposed.
+# The URL refusal prints neither: a URL can hold a token, and a push by URL passes it as both.
 remote="${1:-}"   # a push by URL passes the URL, which names no tracking refs: everything is checked
 url="${2:-}"
 slug="$(sed -E 's#^(git@github\.com:|ssh://git@github\.com/|https://github\.com/)##; s#\.git$##' <<<"$url")"
 [[ "$slug" != "$url" && "$slug" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] ||
-    { echo "pre-push: '$url' is not a GitHub repo; push refused" >&2; exit 1; }
+    { echo "pre-push: the push URL (git remote -v) is not a GitHub repo; push refused" >&2; exit 1; }
 ask() { "$@" </dev/null 2>/dev/null || true; }
 repo="$(ask gh api "repos/$slug" --hostname github.com --jq '"\(.visibility) \(.fork) \(.allow_forking) \(.forks_count) \(.owner.type)"')"
 vis="${repo% *}"; owner="${repo##* }"
