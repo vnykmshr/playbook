@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
 last_reviewed: "2026-12-22"
 version: "1.1.1"
-version_notes: "v1.1.1: The secret-scan samples do not print what they find."
+version_notes: "v1.1.1: The secret-scan samples do not print what they find; the git-secrets sample is removed."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -141,9 +141,6 @@ gitleaks dir . --redact --report-format json --report-path - | jq -c '.[] | {Rul
 
 # trufflehog (verified and unverified; --only-verified hides keys it cannot check)
 trufflehog git file://. --json | jq -c '{DetectorName, Verified} + (.SourceMetadata.Data.Git | {commit, file, line})'
-
-# git-secrets (AWS-focused); its output holds the matched lines, so this says only whether it matched
-git secrets --scan-history >/dev/null 2>&1 || echo "git-secrets: a match or an error; locate it with gitleaks"
 ```
 
 ### 1.7 Repository Size and Health
