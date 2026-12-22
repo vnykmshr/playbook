@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
-last_reviewed: "2026-11-06"
-version: "1.1.0"
-version_notes: "v1.1.0: Samples fixed to run: ignored-file check uses `-ci`/`-oi`, the CI size check passes a clean tree, gitleaks uses `git`/`dir`, filter-repo starts from a fresh clone and re-adds origin, the fresh start archives history outside the tree. CI and pre-commit samples state the pin rule and a read-only token; the git add exception cites /pb-standards. CI sample has `on:` and `pull-requests: read`; pre-commit installs through pipx; staged names are read before the first commit."
+last_reviewed: "2026-12-22"
+version: "1.1.1"
+version_notes: "v1.1.1: The secret-scan samples print where a finding is, not the finding."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -133,17 +133,17 @@ git ls-files | xargs grep -l -E \
   'api[_-]?key|apikey|secret[_-]?key|password\s*=' 2>/dev/null
 ```
 
-**History scan (use dedicated tools):**
+**History scan (use dedicated tools).** Each prints where a finding is, not the finding; rotate any secret a scan has printed.
 ```bash
 # gitleaks (recommended): history, then the working tree
-gitleaks git . --verbose
-gitleaks dir .
+gitleaks git . --redact --verbose
+gitleaks dir . --redact --verbose
 
 # trufflehog (verified and unverified; --only-verified hides keys it cannot check)
-trufflehog git file://.
+trufflehog git file://. --json | jq -c '{DetectorName, Verified, SourceMetadata}'
 
 # git-secrets (AWS-focused)
-git secrets --scan-history
+git secrets --scan-history 2>&1 | cut -d: -f1-3
 ```
 
 ### 1.7 Repository Size and Health
@@ -479,7 +479,7 @@ Focus areas: [Areas to watch]
 | List merged branches | `git branch --merged main` |
 | Delete merged branches | `git branch --merged main \| grep -v main \| xargs git branch -d` |
 | Remove file from history | `git filter-repo --path FILE --invert-paths` |
-| Scan for secrets | `gitleaks git .` |
+| Scan for secrets | `gitleaks git . --redact --verbose` |
 | Check repo size | `du -sh .git` |
 | Prune dangling objects | `git gc --prune=now` |
 
