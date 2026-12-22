@@ -23,14 +23,19 @@ URL = "git@github.com:o/desk.git"
 ZERO = "0" * 40
 
 FAKE_GITLEAKS = """#!/bin/sh
-# dir <path> | git <repo> --log-opts=<range>: rc 1 when the canary or a GitHub token shape is in what
+# dir <path> | git <repo> --log-opts=<range> | stdin: rc 1 when the canary or a GitHub token shape is in what
 # would be scanned. The git-mode canary stands for a rule that needs a file name: only git mode sees it.
+# As the real one does, dir and git skip files by type and read content only: no names, no messages.
 leak='CANARY-DESK-SECRET|ghp_[A-Za-z0-9]{36}'
+export LC_ALL=C
 case "$1" in
-  dir) grep -rqE "$leak" "$2" && { echo "leaks found: 1" >&2; exit 1; }; exit 0 ;;
+  stdin) grep -aqE "$leak" && { echo "leaks found: 1" >&2; exit 1; }; exit 0 ;;
+  dir) grep -rqE --exclude='*.svg' --exclude='*.pdf' --exclude=package-lock.json "$leak" "$2" &&
+         { echo "leaks found: 1" >&2; exit 1; }; exit 0 ;;
   git) range=""
        for a in "$@"; do case "$a" in --log-opts=*) range="${a#--log-opts=}" ;; esac; done
-       git -C "$2" log -p $range | grep -qE "$leak|CANARY-GIT-MODE-ONLY" && { echo "leaks found: 1" >&2; exit 1; }
+       git -C "$2" log -p --format= $range -- . ':!*.svg' ':!*.pdf' ':!*package-lock.json' | sed -n '/^+++ /d; s/^+//p' |
+         grep -aqE "$leak|CANARY-GIT-MODE-ONLY" && { echo "leaks found: 1" >&2; exit 1; }
        exit 0 ;;
 esac
 echo "fake gitleaks: unexpected $*" >&2; exit 9
@@ -600,15 +605,19 @@ def test_push_reads_the_root_commit(kit: Kit):
     assert "not on ALLOWLIST (pushed): stray.txt" in r.stderr
 
 
+def hide_root(kit: Kit) -> None:
+    with (kit.desk / ".git" / "config").open("a") as f:
+        _ = f.write("[log]\n\tshowRoot = false\n")
+
+
 def test_push_scans_the_root_commit_when_git_log_hides_it(kit: Kit):
     _ = kit.put("notes/a.md", f"{GIT_ONLY}\n")
     _ = kit.synced()
-    with (kit.desk / ".git" / "config").open("a") as f:
-        _ = f.write("[log]\n\tshowRoot = false\n")
+    hide_root(kit)
     assert GIT_ONLY not in kit.git("log", "-p")
     r = kit.push()
     assert r.returncode == 1
-    assert "leaks found" in r.stderr
+    assert "leaks found: " in r.stderr
 
 
 def test_push_reads_a_commit_made_before_the_allowlist_against_the_tip(kit: Kit):
@@ -700,7 +709,8 @@ def test_push_refuses_an_annotated_tag(kit: Kit):
     tag = kit.git("rev-parse", "v1")
     r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/tags/v1 {tag} refs/tags/v1 {ZERO}\n")
     assert r.returncode == 1
-    assert "refs/tags/v1 is not a commit" in r.stderr
+    assert f"{tag} is not a commit" in r.stderr
+    assert "refs/tags/v1" not in r.stderr
 
 
 def test_push_updating_a_branch_checks_past_its_remote_tip_alone(kit: Kit):
@@ -764,7 +774,7 @@ def test_push_refuses_a_ref_that_is_not_a_commit(kit: Kit):
     assert kit.check().returncode == 0
     r = kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/tags/t {tree} refs/tags/t {ZERO}\n")
     assert r.returncode == 1
-    assert "refs/tags/t is not a commit" in r.stderr
+    assert f"{tree} is not a commit" in r.stderr
 
 
 def test_push_refuses_a_malformed_allowlist_anywhere_in_the_range(kit: Kit):
@@ -814,6 +824,166 @@ def test_push_refuses_a_secret_anywhere_in_the_range(kit: Kit):
     r = kit.push()
     assert r.returncode == 1
     assert "leaks found" in r.stderr
+
+
+def hook(kit: Kit, base: str, ref: str = "refs/heads/main",
+         env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    head = kit.git("rev-parse", "HEAD")
+    return kit.run(".githooks/pre-push", "origin", URL, stdin=f"refs/heads/main {head} {ref} {base}\n", env=env)
+
+
+def with_header(kit: Kit, line: str) -> None:
+    """HEAD again, its commit object carrying one more header."""
+    head, body = kit.git("cat-file", "commit", "HEAD").split("\n\n", 1)
+    raw = kit.tmp / "commit"
+    _ = raw.write_text(f"{head}\n{line}\n\n{body}\n")
+    _ = kit.git("reset", "-q", "--soft", kit.git("hash-object", "-t", "commit", "-w", str(raw)))
+
+
+def plant(kit: Kit, channel: str, secret: str) -> str:
+    """Commit the secret in one channel of a push; returns the remote ref."""
+    notes = kit.desk / "mirror" / "notes"
+    files = {"file name": f"{secret}.md", "dir name": f"{secret}/n.md", ".svg": "x.svg", ".pdf": "x.pdf",
+             "lock file": "package-lock.json"}
+    if channel in files:
+        _ = kit.put(files[channel], "x\n" if "name" in channel else f"{secret}\n", notes)
+    elif channel == "rename":
+        _ = (notes / "a.md").rename(notes / f"{secret}.md")
+    _ = kit.git("add", "--", ".")
+    who = {"author name": ("--author", f"{secret} <a@example.invalid>"), "author email": ("--author", f"a <{secret}@x>")}
+    committer = {"committer name": ("-c", f"user.name={secret}"), "committer email": ("-c", f"user.email={secret}@x")}
+    msg = {"subject": secret, "body": f"x\n\n{secret}"}.get(channel, "x")
+    author = who.get(channel, ("--author", "a <a@example.invalid>"))
+    _ = kit.git(*committer.get(channel, ()), "commit", "-q", "--allow-empty", *author, "-m", msg)
+    if channel == "header":
+        with_header(kit, f"note {secret}")
+    return f"refs/heads/{secret}" if channel == "remote ref" else "refs/heads/main"
+
+
+@pytest.mark.parametrize("channel", [
+    "subject", "body", "author name", "author email", "committer name", "committer email", "header", "remote ref",
+    "file name", "dir name", "rename", ".svg", ".pdf", "lock file",
+])
+def test_push_refuses_a_secret_outside_a_patch(kit: Kit, channel: str):
+    base = kit.synced()
+    ref = plant(kit, channel, CANARY)
+    assert kit.check().returncode == 0
+    r = hook(kit, base, ref)
+    assert r.returncode == 1
+    assert "leaks found: " in r.stderr
+    assert "pre-push: a secret in a name, message or file of " in r.stderr
+    assert CANARY not in r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("fails", ["--name-only", "--objects", "--batch="])
+def test_push_refuses_when_what_it_scans_cannot_be_read(kit: Kit, fails: str):
+    base = kit.synced()
+    _ = kit.commit()
+    assert hook(kit, base).returncode == 0
+    fake = kit.fakes / "git"
+    _ = fake.write_text(f"""#!/bin/sh
+case " $*" in *" {fails}"*) echo "fake git: $1 failed" >&2; exit 1 ;; esac
+exec {_need("git")} "$@"
+""")
+    fake.chmod(0o755)
+    r = hook(kit, base)
+    assert r.returncode == 1
+    assert "or a failed scan; push refused" in r.stderr
+    assert "leaks found: " not in r.stderr
+
+
+def test_push_refuses_a_missing_blob(kit: Kit):
+    base = kit.synced()
+    _ = (kit.desk / "mirror" / "notes" / "a.md").write_text("more\n")
+    _ = kit.commit()
+    blob = kit.git("rev-parse", "HEAD:mirror/notes/a.md")
+    (kit.desk / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+    r = hook(kit, base)
+    assert r.returncode == 1
+    assert "or a failed scan; push refused" in r.stderr
+
+
+def word(n: int) -> str:
+    return "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(n))
+
+
+def anthropic_shape() -> str:
+    # Its rule needs a space, a quote or a line end after the token, as most do.
+    return "sk-ant-" + "api03-" + word(93) + "AA"
+
+
+def tf_password() -> str:
+    # Its rule needs a .tf or .hcl name. Nine characters: too short for the generic rule, which needs none.
+    return "{} = {}\n".format("password", json.dumps(word(9)))
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+@pytest.mark.parametrize("channel", ["file name", "dir name", "rename", "author email", "committer email", "remote ref"])
+def test_push_refuses_a_name_that_holds_a_token_with_the_real_gitleaks(kit: Kit, channel: str):
+    base = kit.synced()
+    secret = anthropic_shape()
+    ref = plant(kit, channel, secret)
+    r = hook(kit, base, ref + ".wip" if channel == "remote ref" else ref, env=real_gitleaks(kit))
+    assert r.returncode == 1
+    assert "leaks found: " in r.stderr
+    assert secret not in r.stdout + r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_push_reads_a_name_in_a_root_commit_that_git_log_hides(kit: Kit):
+    assert kit.sync().returncode == 0
+    _ = kit.put(f"mirror/notes/{anthropic_shape()}.md", "x\n", kit.desk)
+    _ = kit.commit("root")
+    hide_root(kit)
+    r = hook(kit, ZERO, env=real_gitleaks(kit))
+    assert r.returncode == 1
+    assert "leaks found: " in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_push_refuses_a_dotted_token_as_a_ref_name(kit: Kit):
+    base = kit.synced()
+    _ = kit.commit()
+    dotted = "SG." + word(22) + "." + word(43)
+    r = hook(kit, base, f"refs/heads/{dotted}", env=real_gitleaks(kit))
+    assert r.returncode == 1
+    assert "leaks found: " in r.stderr
+    assert dotted not in r.stdout + r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_push_keeps_the_rules_that_need_a_file_name(kit: Kit):
+    base = kit.synced()
+    _ = kit.put("mirror/notes/m.tf", tf_password(), kit.desk)
+    _ = kit.commit()
+    r = hook(kit, base, env=real_gitleaks(kit))
+    assert r.returncode == 1
+    assert "leaks found: " in r.stderr
+    assert "a secret in a name, message or file" not in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+@pytest.mark.parametrize("secret", [True, False])
+def test_push_reads_a_name_that_is_not_utf8(kit: Kit, secret: bool):
+    base = kit.synced()
+    blob = kit.git("rev-parse", "HEAD:mirror/notes/a.md")
+    name = f"f\udce9-{anthropic_shape() if secret else 'z'}.md"
+    _ = kit.git("update-index", "--add", "--cacheinfo", f"100644,{blob},mirror/notes/{name}")
+    _ = kit.git("commit", "-q", "-m", "x")
+    r = hook(kit, base, env={**real_gitleaks(kit), "LC_ALL": "en_US.UTF-8"})
+    assert r.returncode == (1 if secret else 0), r.stderr
+    assert ("leaks found: " in r.stderr) == secret
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_push_does_not_read_one_file_as_the_value_of_another(kit: Kit):
+    base = kit.synced()
+    notes = kit.desk / "mirror" / "notes"
+    _ = (notes / "a.md").write_text("set the token:")
+    _ = (notes / "deep" / "b.md").write_text("internationalization words\n")
+    _ = kit.commit()
+    r = hook(kit, base, env=real_gitleaks(kit))
+    assert r.returncode == 0, r.stderr
 
 
 def test_push_scans_only_the_new_commits(kit: Kit):

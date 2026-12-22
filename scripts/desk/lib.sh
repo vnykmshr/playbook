@@ -21,6 +21,15 @@ leaks() { # leaks <gitleaks args...>
         gitleaks "$@" --no-banner --redact --ignore-gitleaks-allow
 }
 
+# leaks_all <names command>: gitleaks over raw bytes on stdin, after the NUL-separated names the command
+# prints. leaks dir and leaks git skip files by type (.svg, .pdf, lock files) and never read a name; a rule
+# that needs a file name fires only there. Names go first, so the input starts as text (gitleaks skips one
+# that starts as a PDF or an archive), and in pieces: most rules need a space, a quote or a line end after
+# a token, which <token>.md lacks.
+leaks_all() {
+    { "$@" | LC_ALL=C tr '\0./@<>' '[\n*]' && LC_ALL=C tr '\0' '\n'; } | leaks stdin
+}
+
 own_top() { # own_top <name>: rc 0 when it names a top-level entry of the desk's own, in any case (macOS folds case)
     local rc=1
     shopt -s nocasematch
