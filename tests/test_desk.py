@@ -18,18 +18,19 @@ REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "scripts" / "desk"
 BASH = "/bin/bash" if Path("/bin/bash").exists() else shutil.which("bash") or "bash"
 CANARY = "CANARY-DESK-SECRET"
+GIT_ONLY = "CANARY-GIT-MODE-ONLY"
 URL = "git@github.com:o/desk.git"
 ZERO = "0" * 40
 
 FAKE_GITLEAKS = """#!/bin/sh
 # dir <path> | git <repo> --log-opts=<range>: rc 1 when the canary or a GitHub token shape is in what
-# would be scanned.
+# would be scanned. The git-mode canary stands for a rule that needs a file name: only git mode sees it.
 leak='CANARY-DESK-SECRET|ghp_[A-Za-z0-9]{36}'
 case "$1" in
   dir) grep -rqE "$leak" "$2" && { echo "leaks found: 1" >&2; exit 1; }; exit 0 ;;
   git) range=""
        for a in "$@"; do case "$a" in --log-opts=*) range="${a#--log-opts=}" ;; esac; done
-       git -C "$2" log -p $range | grep -qE "$leak" && { echo "leaks found: 1" >&2; exit 1; }
+       git -C "$2" log -p $range | grep -qE "$leak|CANARY-GIT-MODE-ONLY" && { echo "leaks found: 1" >&2; exit 1; }
        exit 0 ;;
 esac
 echo "fake gitleaks: unexpected $*" >&2; exit 9
@@ -587,6 +588,17 @@ def test_push_reads_the_root_commit(kit: Kit):
     r = kit.push()
     assert r.returncode == 1
     assert "not on ALLOWLIST (pushed): stray.txt" in r.stderr
+
+
+def test_push_scans_the_root_commit_when_git_log_hides_it(kit: Kit):
+    _ = kit.put("notes/a.md", f"{GIT_ONLY}\n")
+    _ = kit.synced()
+    with (kit.desk / ".git" / "config").open("a") as f:
+        _ = f.write("[log]\n\tshowRoot = false\n")
+    assert GIT_ONLY not in kit.git("log", "-p")
+    r = kit.push()
+    assert r.returncode == 1
+    assert "leaks found" in r.stderr
 
 
 def test_push_reads_a_commit_made_before_the_allowlist_against_the_tip(kit: Kit):

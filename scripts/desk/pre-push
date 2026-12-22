@@ -55,6 +55,6 @@ while read -r _lref lsha _rref rsha; do
     [[ -z "$(git rev-list --merges "${range[@]}")" ]] ||
         { echo "pre-push: a merge commit in ${range[*]}; push refused" >&2; exit 1; }
     range_hits "$lsha" "${range[@]}"
-    # Attributes (-diff, binary, textconv) and color.ui=always hide a diff from gitleaks.
-    leaks git "$root" --no-banner --redact --log-opts="--text --no-textconv --no-color ${range[*]}"
+    # Attributes (-diff, binary, textconv), color.ui=always and log.showRoot=false hide a diff from gitleaks.
+    leaks git "$root" --no-banner --redact --log-opts="--root --text --no-textconv --no-color ${range[*]}"
 done
