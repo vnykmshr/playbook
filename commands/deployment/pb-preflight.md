@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-ship', 'pb-security', 'pb-hardening', 'pb-deployment', 'pb-release']
 last_reviewed: "2026-12-22"
 version: "1.6.0"
-version_notes: "v1.6.0: 6.2 watches while there is a signal: a service for the window stated with its rollback trigger, 15 minutes if none and never shorter than the span the trigger measures; a surface with no error rate until its post-deploy checks pass (Static/Managed: 4.3s and 6.1), a failed check being the trigger. 3.1 diffs the key names in config as written: a diff of values, or a command that resolves config or prints the environment, prints its secrets."
+version_notes: "v1.6.0: 6.2 watches while there is a signal: a service for the window stated with its rollback trigger, 15 minutes if none and never shorter than the span the trigger measures; a surface with no error rate until its post-deploy checks pass (Static/Managed: 4.3s and 6.1), a failed check being the trigger. 3.1 checks config with a script that prints only key names and pass or fail."
 breaking_changes: ['Bullets are numbered N.M and referenced by number', 'N/A is no longer a valid outcome -- a bullet is in your profile or it is not rendered']
 ---
 # Pre-Ship Readiness Gate
@@ -98,7 +98,7 @@ Nine you own, twelve delegated, nine out of surface. Referenced by number agains
 
 ### [3] Infrastructure & Deployment
 
-- [ ] **3.1 Prod env vars match the expected schema.** Not "present": matching. Diff against a checked-in template or schema. Missing optional vars flagged; typo'd keys caught. Diff key names only, from the config files as written: a diff of values, a command that resolves the files (`docker compose config`) or one that prints the environment (`env`, `printenv`) prints the secrets it reads, whatever their source; run one only where no real secret is set, and rotate any it printed.
+- [ ] **3.1 Prod env vars match the expected schema.** Not "present": matching. Check against a checked-in template or schema. Missing optional vars flagged; typo'd keys and disallowed values (empty, wrong type or version) caught. Use a script that parses the files as written and prints only key names and pass or fail. Anything else (a diff, a validator, `docker compose config`, `printenv`) can print secrets: run it only where no real secret is set, and rotate any it printed.
 - [ ] **3.2 SSL cert valid and auto-renewal proven.** Scheduled is not proven. The last renewal actually happened and the new cert is live.
 - [ ] **3.3 Firewall exposes only required ports.** Internal services (DB, cache, queue) unreachable from the public internet, verified from an external host, not assumed.
 - [ ] **3.4 Process/container auto-restart verified.** Kill the main process; service returns in under 10 seconds. If this has never been tested, it does not work.
