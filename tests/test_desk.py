@@ -9,6 +9,7 @@ import secrets
 import shutil
 import string
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 from typing import final
 
@@ -407,18 +408,26 @@ def anthropic_shape() -> str:
     return "sk-ant-" + "api03-" + word(93) + "AA"
 
 
+def sendgrid_shape() -> str:
+    # Its rule needs the dots as well as the end.
+    return "SG." + word(22) + "." + word(43)
+
+
 def tf_password() -> str:
     # Its rule needs a .tf or .hcl name. Nine characters: too short for the generic rule, which needs none.
     return "{} = {}\n".format("password", json.dumps(word(9)))
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
-@pytest.mark.parametrize("case", ["file name", "dir name", "no final newline", "starts as a program", ".tf"])
+@pytest.mark.parametrize("case", ["file name", "dir name", "dotted file name", "dotted dir name",
+                                  "no final newline", "starts as a program", ".tf"])
 def test_sync_reads_what_leaks_dir_skips_with_the_real_gitleaks(kit: Kit, case: str):
-    secret = anthropic_shape()
+    secret = sendgrid_shape() if "dotted" in case else anthropic_shape()
     rel, text = {
         "file name": (f"{secret}.md", "x\n"),
         "dir name": (f"{secret}/n.md", "x\n"),
+        "dotted file name": (f"old.{secret}.tar.gz", "x\n"),
+        "dotted dir name": (f"{secret}.d/n.md", "x\n"),
         "no final newline": ("x.svg", "w " * ((512 - len(secret)) // 2) + secret),
         "starts as a program": ("x.svg", f"MZ\n{secret}\n"),
         ".tf": ("m.tf", tf_password()),
@@ -429,6 +438,22 @@ def test_sync_reads_what_leaks_dir_skips_with_the_real_gitleaks(kit: Kit, case: 
     assert "leaks found: " in r.stderr
     assert secret not in r.stdout + r.stderr
     assert not (kit.desk / "mirror").exists()
+
+
+def scan(kit: Kit, text: str, *names: str) -> subprocess.CompletedProcess[str]:
+    """leaks_all on the text, after the names, with the real gitleaks."""
+    listed = kit.tmp / "names"
+    _ = listed.write_text("".join(f"{n}\0" for n in names))
+    return subprocess.run([BASH, "-c", 'set -o pipefail; . bin/lib.sh; leaks_all cat "$1"', "scan", str(listed)],
+                          input=text, capture_output=True, text=True, env={**kit.env, **real_gitleaks(kit)}, cwd=kit.desk)
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_scan_cuts_a_long_list_of_names_between_names(kit: Kit):
+    # Each token is found twice: before its extension, and as a piece of its own.
+    r = scan(kit, "", *(f"{anthropic_shape()}.md" for _ in range(1000)))
+    assert r.returncode == 1
+    assert "leaks found: 2000" in r.stderr
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
@@ -975,9 +1000,10 @@ def test_push_refuses_a_missing_blob(kit: Kit):
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
 @pytest.mark.parametrize("channel", ["file name", "dir name", "rename", "author email", "committer email", "remote ref"])
-def test_push_refuses_a_name_that_holds_a_token_with_the_real_gitleaks(kit: Kit, channel: str):
+@pytest.mark.parametrize("shape", [anthropic_shape, sendgrid_shape])
+def test_push_refuses_a_name_that_holds_a_token_with_the_real_gitleaks(kit: Kit, channel: str, shape: Callable[[], str]):
     base = kit.synced()
-    secret = anthropic_shape()
+    secret = shape()
     ref = plant(kit, channel, secret)
     r = hook(kit, base, ref + ".wip" if channel == "remote ref" else ref, env=real_gitleaks(kit))
     assert r.returncode == 1
@@ -997,14 +1023,14 @@ def test_push_reads_a_name_in_a_root_commit_that_git_log_hides(kit: Kit):
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
-def test_push_refuses_a_dotted_token_as_a_ref_name(kit: Kit):
+def test_push_refuses_a_token_that_holds_a_slash_as_a_ref_name(kit: Kit):
     base = kit.synced()
     _ = kit.commit()
-    dotted = "SG." + word(22) + "." + word(43)
-    r = hook(kit, base, f"refs/heads/{dotted}", env=real_gitleaks(kit))
+    slashed = "glc" + "_" + word(20) + "/" + word(30)
+    r = hook(kit, base, f"refs/heads/{slashed}", env=real_gitleaks(kit))
     assert r.returncode == 1
     assert "leaks found: " in r.stderr
-    assert dotted not in r.stdout + r.stderr
+    assert slashed not in r.stdout + r.stderr
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")

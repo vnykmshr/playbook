@@ -24,10 +24,13 @@ leaks() { # leaks <gitleaks args...>
 # leaks_all <names command>: gitleaks over raw bytes on stdin, after the NUL-separated names the command
 # prints. leaks dir and leaks git skip files by type (.svg, .pdf, lock files) and never read a name; a rule
 # that needs a file name fires only there. Names go first, so the input starts as text (gitleaks skips one
-# that starts as a PDF or an archive), and in pieces: most rules need a space, a quote or a line end after
-# a token, which <token>.md lacks.
+# that starts as a PDF or an archive). Most rules need a space, a quote or a line end after a token, which
+# <token>.md lacks, and some tokens hold dots: so each part of a name goes in whole, cut at each dot from
+# the end, and in pieces. A blank line ends each part: gitleaks can cut a long input there, not in a name.
 leaks_all() {
-    { "$@" | LC_ALL=C tr '\0./@<>' '[\n*]' && LC_ALL=C tr '\0' '\n'; } | leaks stdin
+    { "$@" | LC_ALL=C tr '\0/@<>' '[\n*]' |
+        LC_ALL=C sed -n -e h -e ':a' -e p -e 's/\.[^.]*$//' -e ta -e g -e 'y/./\n/' -e p -e 's/.*//p' &&
+        LC_ALL=C tr '\0' '\n'; } | leaks stdin
 }
 
 own_top() { # own_top <name>: rc 0 when it names a top-level entry of the desk's own, in any case (macOS folds case)
