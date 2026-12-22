@@ -6,7 +6,7 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
-last_reviewed: "2026-12-21"
+last_reviewed: "2026-12-22"
 version: "1.6.0"
 version_notes: "v1.6.0: A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch. The second-model rule for deep audits names no model. A subagent's brief names what the subagent may create besides its result, and the subagent removes each before it returns or lists what it leaves. A background run is waited for, or stopped by its recorded id, before its tree is removed; one left going is reported and its tree stays."
 breaking_changes: []

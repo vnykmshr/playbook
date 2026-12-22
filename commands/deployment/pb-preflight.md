@@ -6,7 +6,7 @@ difficulty: "intermediate"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-ship', 'pb-security', 'pb-hardening', 'pb-deployment', 'pb-release']
-last_reviewed: "2026-12-21"
+last_reviewed: "2026-12-22"
 version: "1.6.0"
 version_notes: "v1.6.0: 6.2 watches while there is a signal: a service for the window stated with its rollback trigger, 15 minutes if none and never shorter than the span the trigger measures; a surface with no error rate until its post-deploy checks pass (Static/Managed: 4.3s and 6.1), a failed check being the trigger. 3.1 diffs config as written: a command that resolves it or prints the environment prints its secrets."
 breaking_changes: ['Bullets are numbered N.M and referenced by number', 'N/A is no longer a valid outcome -- a bullet is in your profile or it is not rendered']

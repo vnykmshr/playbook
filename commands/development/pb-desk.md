@@ -6,7 +6,7 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "interactive"
 related_commands: ['pb-pause', 'pb-resume', 'pb-secrets', 'pb-security']
-last_reviewed: "2026-12-21"
+last_reviewed: "2026-12-22"
 version: "1.0.0"
 version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/. A watch glob that matches a dir holding a listed path reports it at every sync."
 breaking_changes: []

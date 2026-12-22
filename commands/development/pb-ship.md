@@ -6,7 +6,7 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
-last_reviewed: "2026-12-21"
+last_reviewed: "2026-12-22"
 version: "1.3.1"
 version_notes: "v1.3.1: Step 1.2 waits for a run, then reads its status and conclusion; a watcher's exit code is not the result."
 breaking_changes: []
