@@ -6,9 +6,9 @@ difficulty: "expert"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-security', 'pb-secrets', 'pb-hardening', 'pb-incident', 'pb-debug']
-last_reviewed: "2026-12-22"
+last_reviewed: "2026-12-23"
 version: "1.2.1"
-version_notes: "v1.2.1: Key judgment calls name Go for stdlib findings and cover any debug logging the project documents as intentional. The config-drift sweep prints only template key names, flag words and a line count, and names a file it cannot read."
+version_notes: "v1.2.1: Key judgment calls name Go for stdlib findings and cover any debug logging the project documents as intentional. The config-drift sweep prints no value from .env, flags empty and missing keys, and names a file it cannot read."
 breaking_changes: []
 ---
 # Security Threat Hunt: Deep Audit Methodology
@@ -66,7 +66,7 @@ LC_ALL=C awk '
 function parse(l) {
   sub(/\r$/, "", l); sub(/^[ \t]*(export[ \t]+)?/, "", l); k = v = ""
   if (l !~ /^[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) return l != "" && l !~ /^#/
-  k = v = l; sub(/[ \t]*=.*/, "", k); sub(/^[^=]*=[ \t]*/, "", v)
+  k = v = l; sub(/[ \t]*=.*/, "", k); sub(/^[^=]*=([ \t]+#.*|[ \t]*)/, "", v)
   if (match(v, /^("[^"]*"|\047[^\047]*\047)/)) v = substr(v, 2, RLENGTH - 2)
   else sub(/[ \t]+#.*$|[ \t]+$/, "", v)
   return 1
@@ -81,6 +81,7 @@ BEGIN {
     if (tolower(v) ~ /^dev(elopment)?$/) flag("development")
     if (tolower(v) ~ /^(admin|changeme|password|postgres|root|secret)$/) flag("default value")
     if (k in t && v != "" && v == t[k]) flag("template value")
+    if (k in t && v == "" && t[k] != "") flag("empty")
   }
   if (r < 0) { print "CANNOT READ .env"; exit }
   for (k in t) if (!(k in seen)) flag("missing")
@@ -88,7 +89,7 @@ BEGIN {
 }' 2>/dev/null || echo "CONFIG DRIFT CHECK FAILED"
 ```
 
-Flag: `DEBUG=true`, `ENVIRONMENT=development`, default credentials in config (`template value` is a key left as the template has it), missing keys. Run it as written; never print or diff `.env` itself.
+Flag: `DEBUG=true`, `ENVIRONMENT=development`, default credentials in config (`template value` is a key left as the template has it), keys the template sets and `.env` leaves empty, missing keys. Run it as written; never print or diff `.env` itself.
 
 ### Supply-Chain Integrity
 

@@ -142,7 +142,7 @@ const preHunt = await agent(
   'Run the three Pre-Hunt Sweeps on this codebase:\n' +
   '1. govulncheck ./... — known CVEs in Go dependencies\n' +
   '2. Config drift: run the Config Drift command from references/methodology.md in the pb-threat-hunt skill, as written. ' +
-  'It flags DEBUG=true, ENVIRONMENT=development, default credentials and missing keys. Return only its output: key names from .env.example, flag words and a line count. ' +
+  'It flags DEBUG=true, ENVIRONMENT=development, default credentials, empty keys and missing keys. Return only its output: key names from .env.example, DEBUG, ENVIRONMENT, flag words and a line count. ' +
   'Never print or return a value, a line, an error message or any other key name from .env, and do not open or search .env any other way. ' +
   'If you cannot find the command, set ran to false; if it cannot read a file, name the file in flags\n' +
   '3. Supply-chain integrity — are CI actions SHA-pinned? Is go.sum committed?\n\n' +
@@ -152,9 +152,11 @@ const preHunt = await agent(
 )
 
 if (preHunt) {
-  log(`govulncheck: ${preHunt.govulncheck.findings.length} findings`)
-  log(`config drift flags: ${preHunt.configDrift.flags.join(', ') || 'none'}`)
+  log(`govulncheck: ${preHunt.govulncheck.ran ? `${preHunt.govulncheck.findings.length} findings` : 'NOT RUN'}`)
+  log(`config drift flags: ${preHunt.configDrift.ran ? preHunt.configDrift.flags.join(', ') || 'none' : 'NOT RUN'}`)
   log(`supply-chain: SHA-pinned=${preHunt.supplyChain.actionsShaPinned}, go.sum=${preHunt.supplyChain.goSumPresent}`)
+} else {
+  log('pre-hunt sweeps: NOT RUN')
 }
 
 // --- Phase 1: Search Passes ---

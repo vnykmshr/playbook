@@ -1,5 +1,7 @@
 """The threat hunt's config-drift sweep flags what it names and prints no value from .env."""
+import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -26,6 +28,9 @@ DSN=
 META=
 S3_BUCKET=
 GONE=1
+EMPTIED=change_this
+COMMENTED=change_this
+NOTED= # set me
 """
 
 # Every secret-bearing line holds the marker.
@@ -48,6 +53,9 @@ BLANK=
 DSN=zqx://u:zqx@h/?a=b&c=d
 META=zqx$(touch canary)`touch canary`.*[\\'"%s;|
 S3_BUCKET = zqx spaced
+EMPTIED=
+COMMENTED= # zqx
+NOTED=
 zqx_token_as_a_key=zqx
 zqx_other_key=changeme
 123=zqx
@@ -60,6 +68,8 @@ FLAGS = {
     "ADMIN_PASSWORD: default value",
     "key not in .env.example: default value",
     "GONE: missing",
+    "EMPTIED: empty",
+    "COMMENTED: empty",
     "lines in .env without a template key: 8",
 }
 
@@ -126,3 +136,25 @@ def test_the_workflow_carries_the_rule():
     item = re.search(r"'2\. Config drift.*?(?='3\. )", text, re.S).group(0)
     assert "Never print or return a value, a line, an error message or any other key name from .env" in item
     assert "diff .env" not in item
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+@pytest.mark.parametrize("ran, want", [(False, "NOT RUN"), (True, "0 findings|none")], ids=["not-run", "clean"])
+def test_a_sweep_that_did_not_run_is_not_logged_as_clean(ran, want):
+    text = (ROOT / WORKFLOW).read_text(encoding="utf-8")
+    block = re.search(r"^if \(preHunt\) \{\n.*?^\}$", text, re.S | re.M).group(0)
+    result = {"govulncheck": {"ran": ran, "findings": []}, "configDrift": {"ran": ran, "flags": []}, "supplyChain": {}}
+    script = f"const log = console.log, preHunt = {json.dumps(result)}\n{block}"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
+    vuln, drift = out.splitlines()[:2]
+    first, last = (want.split("|") * 2)[:2]
+    assert vuln == f"govulncheck: {first}" and drift == f"config drift flags: {last}"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_no_sweep_result_is_logged_as_not_run():
+    text = (ROOT / WORKFLOW).read_text(encoding="utf-8")
+    block = re.search(r"^if \(preHunt\) \{\n.*?^\}$", text, re.S | re.M).group(0)
+    script = f"const log = console.log, preHunt = null\n{block}"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
+    assert out == "pre-hunt sweeps: NOT RUN\n"
