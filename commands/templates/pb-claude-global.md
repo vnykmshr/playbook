@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
 last_reviewed: "2026-12-23"
 version: "2.15.0"
-version_notes: "v2.15.0: The Haiku tier covers classification and extraction."
+version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -30,7 +30,6 @@ Generate or regenerate the global `~/.claude/CLAUDE.md` file from Engineering Pl
 - Initial setup of Claude Code environment
 - After significant playbook updates (new version release)
 - When you want to refresh/realign Claude Code behavior
-- Periodically (monthly) to ensure alignment with evolving practices
 
 ---
 
@@ -272,8 +271,6 @@ Mark manual additions clearly so they're preserved on regeneration:
 
 **When to regenerate:**
 - After playbook version updates (v1.5.0 → v1.6.0)
-- After adding new playbook commands you want reflected
-- Monthly refresh to ensure alignment
 
 **Version tracking:**
 The generated file includes version and date. Check periodically:

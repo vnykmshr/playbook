@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-orchestration` v1.7.0.** A lesson that recurs becomes a rule in CLAUDE.md, not MEMORY.md.
 - **`/pb-claude-orchestration` v1.7.0.** A subagent's finding is confirmed on the code before it is acted on.
 - **`/pb-claude-global` v2.15.0 and `/pb-claude-orchestration` v1.7.0.** The Haiku tier covers classification and extraction.
+- **`/pb-claude-global` v2.15.0.** No longer asks for a monthly regeneration.
 
 ### Fixed
 
