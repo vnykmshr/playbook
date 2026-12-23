@@ -86,8 +86,15 @@ echo ""
 echo "Uninstall Summary:"
 echo "  Removed: $removed"
 echo "  Skipped: $skipped (same-named, not ours; still installed)"
-echo "  Not found: $not_found"
-echo ""
-echo "Left in place: ~/.claude/hooks/external-action-gate.sh (a copy) and its settings.json"
-echo "entry. To turn the gate off, remove the entry first, then the copy: an entry that calls a"
-echo "missing hook can block every Bash command."
+[ ! -d "$TARGET_DIR" ] || echo "  Not found: $not_found"
+if [ -e "$HOME/.claude/hooks/external-action-gate.sh" ]; then
+    echo ""
+    echo "Left in place: ~/.claude/hooks/external-action-gate.sh (a copy) and its settings.json"
+    echo "entry. To turn the gate off, remove the entry first, then the copy: an entry that calls a"
+    echo "missing hook can block every Bash command."
+fi
+if [ -d "$HOME/.pi/agent/extensions/external-action-gate" ]; then
+    echo ""
+    echo "Left in place: ~/.pi/agent/extensions/external-action-gate (Pi's gate, a copy). To turn"
+    echo "it off, remove the folder."
+fi

@@ -18,7 +18,7 @@ source "$SCRIPT_DIR/lib/agent-stubs.sh"
 usage() {
     echo "Usage: install.sh [--target claude|agents]"
     echo "  claude  Claude Code, in ~/.claude (default)"
-    echo "  agents  every tool that reads ~/.agents/skills: Codex, Pi, Gemini CLI, opencode"
+    echo "  agents  Codex, Pi and other tools that read ~/.agents/skills"
 }
 
 target=claude
@@ -46,29 +46,30 @@ if [ ! -d "$COMMANDS_DIR" ]; then
     exit 1
 fi
 
-if [ "$target" = agents ]; then
-    install_agent_stubs "$COMMANDS_DIR"
-    echo ""
-    echo "Skills available in: $AGENT_SKILLS_DIR"
-    echo "Codex, Pi, Gemini CLI and opencode all read this folder. This install adds no push guard:"
-    echo "  Pi     asks for nothing by default; add the gate extension (hooks/README.md)"
-    echo "  Codex  asks only while its sandbox keeps the network off"
-    echo ""
-    echo "Quick start:"
-    echo "  Codex:  \$pb-start"
-    echo "  Pi:     /skill:pb-start"
-    exit 0
-fi
-
-# Create target directory if it doesn't exist
-mkdir -p "$TARGET_DIR"
-
 # Count commands
 command_count=$(find "$COMMANDS_DIR" -name "*.md" -type f | wc -l)
 if [ "$command_count" -eq 0 ]; then
     echo "Error: No command files (.md) found in $COMMANDS_DIR"
     exit 1
 fi
+
+if [ "$target" = agents ]; then
+    install_agent_stubs "$COMMANDS_DIR"
+    echo ""
+    echo "Skills available in: $AGENT_SKILLS_DIR"
+    echo "Codex and Pi read this folder. This install adds no push guard:"
+    echo "  Pi     asks for nothing by default; add the gate extension (hooks/README.md)"
+    echo "  Codex  asks only while its sandbox keeps the network off, and not for commands you allow-listed"
+    echo ""
+    echo "Quick start:"
+    echo "  Codex:  \$pb-preferences --setup      once, then \$pb-start"
+    echo "  Pi:     /skill:pb-preferences --setup  once, then /skill:pb-start"
+    echo "  Global instructions: docs/using-with-other-tools.md"
+    exit 0
+fi
+
+# Create target directory if it doesn't exist
+mkdir -p "$TARGET_DIR"
 
 echo "Found $command_count commands to install"
 echo ""

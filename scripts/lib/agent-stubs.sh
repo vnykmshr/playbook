@@ -29,15 +29,29 @@ stub_from_repo() {
     [ "$up" = "$2" ]
 }
 
+# True when the command file $1 is gone and its stub may go: the file was in the commands dir
+# $2, or its whole clone is gone (moved). A live clone's stub is left to that clone.
+stub_is_stale() {
+    [ ! -f "$1" ] || return 1
+    [ ! -d "$(dirname "$(dirname "$1")")" ] || stub_from_repo "$1" "$2"
+}
+
+# True when <dir> is someone else's: a link, a file, or a folder whose SKILL.md is not a stub.
+# A folder without SKILL.md is free: an interrupted run, or files the user keeps beside a stub.
+stub_dir_taken() {
+    [ ! -L "$1" ] || return 0
+    [ -e "$1" ] || return 1
+    [ -d "$1" ] || return 0
+    [ -e "$1/SKILL.md" ] || [ -L "$1/SKILL.md" ] || return 1
+    ! stub_source "$1" >/dev/null
+}
+
 # write_stub <command file> <stub dir>: replaced by rename, so a planted link is not written through.
 write_stub() {
     local src="$1" dir="$2" name title tmp
     name=$(basename "$src" .md)
     title=$(awk '/^title: /{sub(/^title: /, ""); print; exit}' "$src")
-    if [ -z "$title" ]; then
-        echo "  ✗ Failed: $name (no title in its front matter)"
-        return 1
-    fi
+    [ -n "$title" ] || title=$name
     mkdir -p "$dir"
     tmp=$(mktemp "$dir/.SKILL.XXXXXX")
     cat > "$tmp" <<STUB
@@ -48,7 +62,7 @@ description: $title
 
 $STUB_MARK$src
 
-Read that file in full, then follow it. Words after the command name are its arguments. In it, \`/pb-y\` means the skill \`pb-y\` in this same skills folder. If the file is missing, say the playbook moved and \`scripts/install.sh --target agents\` must be re-run, then stop.
+Read that file in full, then follow it. Words after the command name are its arguments. In it, \`/pb-y\` means the skill \`pb-y\` in this same skills folder. Where it reads \`~/.claude/CLAUDE.md\`, read your own global instructions file. If the file is missing, say the playbook moved and \`scripts/install.sh --target agents\` must be re-run, then stop.
 STUB
     chmod 644 "$tmp"
     mv -f "$tmp" "$dir/SKILL.md"
@@ -56,18 +70,19 @@ STUB
 
 # Removes the stub, and its folder unless the user keeps files there.
 remove_stub() {
-    rm -f "$1/SKILL.md"
+    rm -f "$1/SKILL.md" "$1"/.SKILL.??????
     rmdir "$1" 2>/dev/null || echo "  ⚠ Kept: $1 (it holds other files)"
 }
 
 # install_agent_stubs <commands dir>
 install_agent_stubs() {
-    local commands="$1" file name dir src written=0 skipped=0 pruned=0
+    local commands="$1" phys file name dir src written=0 skipped=0 pruned=0
+    phys=$(cd "$commands" && pwd -P)
     mkdir -p "$AGENT_SKILLS_DIR"
     while IFS= read -r file; do
         name=$(basename "$file" .md)
         dir="$AGENT_SKILLS_DIR/$name"
-        if { [ -e "$dir" ] || [ -L "$dir" ]; } && ! stub_source "$dir" >/dev/null; then
+        if stub_dir_taken "$dir"; then
             echo "  ⚠ Skipped: $dir (not made by this installer; move it aside to install)"
             skipped=$((skipped + 1))
             continue
@@ -78,7 +93,7 @@ install_agent_stubs() {
 
     for dir in "$AGENT_SKILLS_DIR"/*; do
         src=$(stub_source "$dir") || continue
-        [ -f "$src" ] && continue
+        stub_is_stale "$src" "$phys" || continue
         remove_stub "$dir"
         echo "  ✗ Pruned: $(basename "$dir") (its command file is gone)"
         pruned=$((pruned + 1))
@@ -90,14 +105,14 @@ install_agent_stubs() {
     echo "  Skipped: $skipped"
 }
 
-# uninstall_agent_stubs <commands dir, physical>: this repo's stubs, and any whose command
-# file is gone (a moved repo leaves those). Sets agent_removed.
+# uninstall_agent_stubs <commands dir, physical>: this repo's stubs, and those of a
+# clone that is gone. Sets agent_removed.
 uninstall_agent_stubs() {
     local dir src
     agent_removed=0
     for dir in "$AGENT_SKILLS_DIR"/*; do
         src=$(stub_source "$dir") || continue
-        if [ ! -f "$src" ] || stub_from_repo "$src" "$1"; then
+        if stub_from_repo "$src" "$1" || stub_is_stale "$src" "$1"; then
             remove_stub "$dir"
             agent_removed=$((agent_removed + 1))
         fi

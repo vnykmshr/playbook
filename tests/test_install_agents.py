@@ -93,6 +93,7 @@ def test_every_command_gets_a_stub_both_readers_accept(home: Path):
         assert meta == {"name": name, "description": title}
         assert title.strip(), f"{name}: a skill without a description is not loaded"
         assert Path(source(home, name)) == command
+        assert "Read that file in full, then follow it. Words after the command name are its arguments." in stub.read_text()
 
 
 def test_agents_target_writes_only_the_shared_folder(repo: Path, home: Path):
@@ -196,6 +197,62 @@ def test_second_clone_takes_over_and_the_first_leaves_it_alone(repo: Path, home:
 
 
 @pytest.mark.parametrize("then", ["install", "uninstall"])
+def test_a_live_clones_stub_is_left_while_its_file_is_away(repo: Path, home: Path, tmp_path: Path, then: str):
+    other = make_repo(tmp_path / "other")
+    extra = other / "commands" / "core" / "pb-new.md"
+    _ = extra.write_text("---\ntitle: N\n---\n")
+    _ = install(other, home)
+    extra.unlink()
+
+    _ = install(repo, home) if then == "install" else ok("uninstall.sh", repo, home)
+
+    assert "pb-new" in names(home)
+    _ = install(other, home)
+    assert "pb-new" not in names(home), "its own clone prunes it"
+
+
+def test_a_folder_without_a_skill_file_is_filled(repo: Path, home: Path):
+    (skills(home) / "pb-a").mkdir(parents=True)
+    _ = (skills(home) / "pb-a" / ".SKILL.abc123").write_text("cut off")
+    (skills(home) / "pb-b").mkdir()
+    note = skills(home) / "pb-b" / "notes.txt"
+    _ = note.write_text("mine\n")
+
+    _ = install(repo, home)
+    assert all((skills(home) / n / "SKILL.md").is_file() for n in ("pb-a", "pb-b", "pb-c"))
+    _ = ok("uninstall.sh", repo, home)
+
+    assert names(home) == ["pb-b"] and note.read_text() == "mine\n"
+
+
+def test_a_clone_without_commands_fails_and_removes_nothing(repo: Path, home: Path):
+    _ = install(repo, home)
+    for file in (repo / "commands").rglob("*.md"):
+        file.unlink()
+
+    result = run("install.sh", repo, home, "--target", "agents")
+
+    assert result.returncode == 1 and names(home) == ["pb-a", "pb-b", "pb-c"]
+
+
+def test_a_command_without_a_title_is_named_after_its_file(repo: Path, home: Path):
+    _ = (repo / "commands" / "core" / "pb-a.md").write_text("draft\n")
+    _ = install(repo, home)
+    assert names(home) == ["pb-a", "pb-b", "pb-c"]
+    assert "description: pb-a\n" in (skills(home) / "pb-a" / "SKILL.md").read_text()
+
+
+def test_uninstall_speaks_only_of_what_is_there(repo: Path, home: Path):
+    _ = install(repo, home)
+    out = ok("uninstall.sh", repo, home)
+    assert "Not found" not in out and "Left in place" not in out
+
+    (home / ".pi/agent/extensions/external-action-gate").mkdir(parents=True)
+    out = ok("uninstall.sh", repo, home)
+    assert out.count("Left in place") == 1 and "Pi's gate" in out
+
+
+@pytest.mark.parametrize("then", ["install", "uninstall"])
 def test_moved_repo(repo: Path, home: Path, tmp_path: Path, then: str):
     _ = install(repo, home)
     moved = repo.rename(tmp_path / "moved")
@@ -225,7 +282,7 @@ def test_symlinked_skills_folder_and_repo_path(repo: Path, home: Path, tmp_path:
 
 def test_default_run_never_creates_the_shared_folder(repo: Path, home: Path):
     out = ok("install.sh", repo, home)
-    assert not (home / ".agents").exists() and HINT not in out
+    assert [p.name for p in home.iterdir()] == [".claude"] and HINT not in out
 
 
 def test_default_run_points_at_this_repos_stubs_only(repo: Path, home: Path, tmp_path: Path):
