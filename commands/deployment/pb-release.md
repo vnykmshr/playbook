@@ -228,7 +228,7 @@ The CI check prints each workflow's newest run per event, a skipped one only if 
 | `action_required` | A workflow run: a maintainer approves it. Another app's check: open it and do what it asks |
 | `waiting` | A job needs an environment approval; if it deploys, only once every other line passes |
 | `No commit found` | Push the commit: waiting will not help |
-| Nothing, or only `skipped` and `neutral` | Not green. Just pushed: wait. CI that does not report to GitHub: read it there. No CI covers this commit: run Step 1.1's gates on it and record that in the sign-off |
+| Nothing, or only `skipped`, `neutral` or a `success` that tests nothing | Not green. Just pushed: wait. CI that does not report to GitHub: read it there. No CI covers this commit: run Step 1.1's gates on it and record that in the sign-off |
 | Anything else, or a command error | Red: tag and deploy nothing. Re-run a cancelled run or a failed dispatch; otherwise fix it in a new PR, or revert |
 
 ### Step 2.4: Create GitHub Release
