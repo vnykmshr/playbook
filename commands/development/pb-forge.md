@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs. Execute stops when the premise of a ruling changes. The project's tests means its full commit gate. A falsifier names what the owner wants and what it costs them."
+version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs. Execute stops when the premise of a ruling changes. The project's tests means its full commit gate. A falsifier names what the owner wants and what it costs them. A stop opens with what changes for the user."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -51,7 +51,7 @@ Forge walks these stages. It auto-runs the mechanical ones, hands off during exe
 
 The arc is the default for new, non-trivial work. Triage decides how much of the front you actually run.
 
-**Every stop carries vetted leans.** Where you rule (direction, forks, plan picks, vet rulings, a release call), forge brings its lean on each item: TAKE, AMEND or REJECT, with the reason. Before the stop, the lead for that lane vets the leans, convening lenses as in `/pb-huddle` only for items it cannot settle alone. The vet reads what each lean rests on (the plan, the diff, the cut, the measurement, prior rulings on the same item), not only the lean, because that is where gaps surface; a script that derives its check from the same rule as the work cannot be the vet. A gap the vet finds goes back into the work before the stop, and the stop names what changed and any dissent the lead could not close. You confirm or override. An aside you make while the vet runs is input to the vet, not a ruling: the stop comes after the lead reports.
+**Every stop carries vetted leans.** Where you rule (direction, forks, plan picks, vet rulings, a release call), forge brings its lean on each item: TAKE, AMEND or REJECT, with the reason. Before the stop, the lead for that lane vets the leans, convening lenses as in `/pb-huddle` only for items it cannot settle alone. The vet reads what each lean rests on (the plan, the diff, the cut, the measurement, prior rulings on the same item), not only the lean, because that is where gaps surface; a script that derives its check from the same rule as the work cannot be the vet. A gap the vet finds goes back into the work before the stop, and the stop opens with what changes for the user, then names what the vet changed and any dissent the lead could not close. You confirm or override. An aside you make while the vet runs is input to the vet, not a ruling: the stop comes after the lead reports.
 
 ---
 
