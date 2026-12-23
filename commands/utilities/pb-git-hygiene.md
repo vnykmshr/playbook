@@ -374,7 +374,7 @@ Thumbs.db
 
 ### Pre-Commit Hooks
 
-A secret hook scans the added lines of the staged diff, not whole files: alarms on old lines teach people to use `--no-verify`. The CI scan stays the authority. If `git config core.hooksPath` prints a path, git runs hooks from there and ignores `.git/hooks`.
+A secret hook scans the added lines of the staged diff, not whole files: alarms on old lines teach people to use `--no-verify`. The CI scan stays the authority. gitleaks does not match PuTTY keys or OpenVPN static keys. If `git config core.hooksPath` prints a path, git runs hooks from there and ignores `.git/hooks`.
 
 ```bash
 # Using pre-commit framework
