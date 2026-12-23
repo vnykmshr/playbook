@@ -63,11 +63,11 @@ while read -r _lref lsha rref rsha; do
     merges="$(git rev-list --merges "${range[@]}")"
     [[ -z "$merges" ]] ||
         { echo "pre-push: a merge commit in ${range[*]}; push refused" >&2; exit 1; }
-    # The ref whole, for a token that holds a slash, then every object the push sends. The type between two
-    # objects keeps a "token:" that ends one from reading the next as its value. Only && and pipefail make a
-    # failed command refuse here: set -e is off to the left of ||.
-    { printf '%s\n' "$rref" && git rev-list --objects --no-object-names "${range[@]}" |
-        git cat-file --batch=$'\n\n%(objecttype)'; } | leaks_all names ||
+    # The names, then every object the push sends. The type between two objects keeps a "token:" that ends
+    # one from reading the next as its value. Only && and pipefail make a failed command refuse here: set -e
+    # is off to the left of ||.
+    git rev-list --objects --no-object-names "${range[@]}" |
+        git cat-file --batch=$'\n\n%(objecttype)' | leaks_all names ||
         { echo "pre-push: a secret in a name, message or file of ${range[*]}, or a failed scan; push refused" >&2; exit 1; }
     range_hits "$lsha" "${range[@]}"
     # Attributes (-diff, binary, textconv), color.ui=always and log.showRoot=false hide a diff from gitleaks,

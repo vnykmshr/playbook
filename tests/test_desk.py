@@ -460,10 +460,32 @@ def test_scan_reads_past_the_mark_of_a_skipped_type(kit: Kit, start: str):
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
 def test_scan_cuts_a_long_list_of_names_between_names(kit: Kit):
-    # Each token is found twice: before its extension, and as a piece of its own.
     r = scan(kit, "", *(f"{anthropic_shape()}.md" for _ in range(1000)))
     assert r.returncode == 1
-    assert "leaks found: 2000" in r.stderr
+    assert "leaks found: 1000" in r.stderr
+
+
+def glc_shape() -> str:
+    return "glc" + "_" + word(20) + "/" + word(30)
+
+
+def azure_shape() -> str:
+    # Its rule takes a space or a line start before the token, not a slash.
+    return word(3) + "8Q~" + word(15) + "." + word(17)
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
+def test_scan_reads_a_token_in_a_name_whatever_follows_it(kit: Kit):
+    follows = [*(c for c in string.punctuation), " ", "\u00e9", ".tar.gz", "/n.md", "--b", ""]
+    names = [f"d/{shape()}{end}{'x' if end else ''}" for shape in (anthropic_shape, sendgrid_shape, glc_shape, azure_shape)
+             for end in follows]
+    listed = kit.tmp / "each"
+    # Every scan is a process: one shell loop over the names, printing those it passes.
+    _ = listed.write_text("".join(f"{n}\0" for n in names))
+    r = subprocess.run([BASH, "-c", """set -o pipefail; . bin/lib.sh
+while IFS= read -r -d '' n; do leaks_all printf '%s\\0' "$n" </dev/null 2>/dev/null && printf 'passed: %s\\n' "$n"; done <"$1"
+echo end""", "scan", str(listed)], capture_output=True, text=True, env={**kit.env, **real_gitleaks(kit)}, cwd=kit.desk)
+    assert r.stdout == "end\n"
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
@@ -964,7 +986,9 @@ def plant(kit: Kit, channel: str, secret: str) -> str:
     if channel in files:
         _ = kit.put(files[channel], "x\n" if "name" in channel else f"{secret}\n", notes)
     elif channel == "rename":
-        _ = (notes / "a.md").rename(notes / f"{secret}.md")
+        to = notes / f"{secret}.md"
+        to.parent.mkdir(exist_ok=True)
+        _ = (notes / "a.md").rename(to)
     _ = kit.git("add", "--", ".")
     who = {"author name": ("--author", f"{secret} <a@example.invalid>"), "author email": ("--author", f"a <{secret}@x>")}
     committer = {"committer name": ("-c", f"user.name={secret}"), "committer email": ("-c", f"user.email={secret}@x")}
@@ -1049,7 +1073,7 @@ def test_push_refuses_a_missing_blob(kit: Kit):
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
 @pytest.mark.parametrize("channel", ["file name", "dir name", "rename", "author email", "committer email", "remote ref"])
-@pytest.mark.parametrize("shape", [anthropic_shape, sendgrid_shape])
+@pytest.mark.parametrize("shape", [anthropic_shape, sendgrid_shape, glc_shape])
 def test_push_refuses_a_name_that_holds_a_token_with_the_real_gitleaks(kit: Kit, channel: str, shape: Callable[[], str]):
     base = kit.synced()
     secret = shape()
@@ -1069,17 +1093,6 @@ def test_push_reads_a_name_in_a_root_commit_that_git_log_hides(kit: Kit):
     r = hook(kit, ZERO, env=real_gitleaks(kit))
     assert r.returncode == 1
     assert "leaks found: " in r.stderr
-
-
-@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
-def test_push_refuses_a_token_that_holds_a_slash_as_a_ref_name(kit: Kit):
-    base = kit.synced()
-    _ = kit.commit()
-    slashed = "glc" + "_" + word(20) + "/" + word(30)
-    r = hook(kit, base, f"refs/heads/{slashed}", env=real_gitleaks(kit))
-    assert r.returncode == 1
-    assert "leaks found: " in r.stderr
-    assert slashed not in r.stdout + r.stderr
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")

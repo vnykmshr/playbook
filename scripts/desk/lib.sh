@@ -25,12 +25,14 @@ leaks() { # leaks <gitleaks args...>
 # prints. leaks dir and leaks git skip files by type (.svg, .pdf, lock files) and never read a name; a rule
 # that needs a file name fires only there. Until it has read a newline, gitleaks also skips a whole stream
 # that looks like a PDF, an archive or a disk image, by marks up to 32 KB deep: so a newline first, then a
-# blank run deeper than that. Most rules need a space, a quote or a line end after a token, which
-# <token>.md lacks, and some tokens hold dots: so each part of a name goes in whole, cut at each dot from
-# the end, and in pieces. A blank line ends each part: gitleaks can cut a long input there, not in a name.
+# blank run deeper than that. Most rules need a space, a quote or a line end after a token, and a token can
+# hold any mark that may follow one: so a name goes in whole, then cut before each byte that is no letter or
+# digit, from the end. Each cut also goes in without its dirs, for a rule that takes no / before a token. A
+# blank line ends each: gitleaks can cut a long input there, not in a name.
 leaks_all() {
-    { printf '\n%40000s\n\n' '' && "$@" | LC_ALL=C tr '\0/@<>' '[\n*]' |
-        LC_ALL=C sed -n -e h -e ':a' -e p -e 's/\.[^.]*$//' -e ta -e g -e 'y/./\n/' -e p -e 's/.*//p' &&
+    { printf '\n%40000s\n\n' '' && "$@" | LC_ALL=C tr '\0' '\n' |
+        LC_ALL=C sed -n -e ':a' -e p -e h -e 's|.*/||p' -e 's/.*//p' -e g \
+            -e '/[^A-Za-z0-9]/!d' -e 's/[^A-Za-z0-9][A-Za-z0-9]*$//' -e ba &&
         LC_ALL=C tr '\0' '\n'; } | leaks stdin
 }
 
