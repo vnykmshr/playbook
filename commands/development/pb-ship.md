@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.4.0"
-version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but XS/S-tier runs the Full Suite. A tagged hotfix follows /pb-release's Hotfix Release; an untagged one runs one relevant review."
+version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A tagged hotfix follows /pb-release's Hotfix Release; an untagged one runs one relevant review."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -489,7 +489,7 @@ For genuinely trivial changes (typo fix, comment update, README tweak):
 
 ```bash
 # Phase 1: Foundation (still required)
-make lint && make test
+make lint && make typecheck && make test
 
 # Phase 2: Pick ONE relevant review
 # /pb-review-code (if code touched)
@@ -513,9 +513,8 @@ make deploy
 
 Any release that will be tagged (vX.Y.Z) requires:
 1. Phase 1 **including Release Artifacts Check**
-2. The Phase 2 reviews its row in the Release Type table names - **MANDATORY**
-3. Phase 3 Go/No-Go checklist
-4. Full Phase 4-5
+2. The Phase 2 reviews and the Phase 3 check its row in the Release Type table names
+3. Full Phase 4-5
 
 The escape hatch is for:
 - Fixing a typo in documentation

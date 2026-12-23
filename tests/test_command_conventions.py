@@ -768,7 +768,7 @@ LINE_BUDGET_BASELINE = {
     "pb-preamble-decisions.md": 683,
     "pb-repo-docsite.md": 735,
     "pb-security.md": 731,
-    "pb-ship.md": 646,
+    "pb-ship.md": 645,
     "pb-team.md": 644,
     "pb-testing.md": 640,
     "pb-think.md": 720,
