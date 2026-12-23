@@ -72,5 +72,7 @@ while read -r _lref lsha rref rsha; do
     range_hits "$lsha" "${range[@]}"
     # Attributes (-diff, binary, textconv), color.ui=always and log.showRoot=false hide a diff from gitleaks,
     # and a rename hides the content from the rules tied to the new name.
-    leaks git "$root" --log-opts="--root --text --no-textconv --no-renames --no-color ${range[*]}"
+    opts=(--root --text --no-textconv --no-renames --no-color "${range[@]}")
+    git log -p -U0 "${opts[@]}" >/dev/null        # gitleaks exits 0 when its git log fails; fail here instead
+    leaks git "$root" --log-opts="${opts[*]}"
 done

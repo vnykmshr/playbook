@@ -1047,6 +1047,24 @@ exec {_need("git")} "$@"
     assert "fake git: " in r.stderr
 
 
+@pytest.mark.parametrize("lost", ["mirror/notes/a.md", "ALLOWLIST"])
+def test_push_refuses_a_diff_that_cannot_be_read(kit: Kit, lost: str):
+    base = kit.synced()
+    blob = kit.git("rev-parse", f"{base}:{lost}")
+    if lost == "ALLOWLIST":
+        # A commit with no list of its own is read against the tip's, so a list that cannot be read must refuse.
+        _ = kit.put("mirror/notes/c.md", "c\n", kit.desk)
+        _ = kit.commit()
+    p = kit.desk / lost
+    _ = p.write_text(p.read_text() + "# more\n")
+    _ = kit.commit()
+    assert hook(kit, base).returncode == 0
+    (kit.desk / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+    r = hook(kit, base)
+    assert r.returncode != 0
+    assert blob in r.stderr
+
+
 def test_push_refuses_a_never_list_name_under_a_dir_that_is_not_utf8(kit: Kit):
     base = kit.synced()
     blob = kit.git("rev-parse", "HEAD:mirror/notes/a.md")
