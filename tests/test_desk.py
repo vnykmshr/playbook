@@ -1681,6 +1681,16 @@ def test_drill_refuses_a_linked_worktree(kit: Kit, tmp_path: Path):
     assert kit.git("status", "--porcelain", at=linked) == ""
 
 
+def test_drill_refuses_a_symlinked_git_dir(kit: Kit, tmp_path: Path):
+    _ = kit.synced()
+    _ = (kit.desk / ".git").rename(tmp_path / "gitdir")
+    (kit.desk / ".git").symlink_to(tmp_path / "gitdir")
+    r = drill(kit)
+    assert r.returncode == 3
+    assert "run the drill in a full clone" in r.stderr
+    assert kit.git("status", "--porcelain") == ""
+
+
 def test_drill_passes_on_a_nested_desk(tmp_path: Path):
     kit = nested(tmp_path)
     _ = kit.commit()

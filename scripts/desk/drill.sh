@@ -8,8 +8,8 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
 root="$(cd "$(dirname "$0")/.." && pwd -P)"
 . "$root/bin/lib.sh"
 parse_allowlist "$root/ALLOWLIST" "$root" || exit 2
-# A linked worktree's .git file names the real index, so a copy of it would write there.
-[[ -d "$root/.git" ]] || { echo "drill: $root/.git is not a directory; run the drill in a full clone" >&2; exit 3; }
+# A .git file or symlink names the real index, so a copy of it would write there.
+[[ -d "$root/.git" && ! -L "$root/.git" ]] || { echo "drill: $root/.git is not a real directory; run the drill in a full clone" >&2; exit 3; }
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
