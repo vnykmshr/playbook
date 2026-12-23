@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-orchestration', 'pb-context', 'pb-onboarding', 'pb-greenfield']
 last_reviewed: "2026-12-23"
 version: "1.6.0"
-version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says."
+version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence."
 breaking_changes: ['Generated skeleton drops Testing, Environment and Session Quick Start (restated Commands); Tech Stack and Structure become optional', 'No per-commit state in the generated file -- the Status line and Current version are gone; the working context is linked instead']
 ---
 # Generate Project CLAUDE.md
@@ -144,7 +144,7 @@ rationale lives nowhere else. Carried across from Step 0 -- never rewritten.]
 ## Overrides from Global
 
 [Each intentional deviation from ~/.claude/CLAUDE.md, named. Delete if none.]
-- **Commit scope:** This project uses `module:` prefix instead of `feat:`
+- **Commits:** `module:` prefix on every commit, replacing the global `<type>(<scope>):` format
 
 ---
 
@@ -250,13 +250,13 @@ Project CLAUDE.md complements global:
 .claude/CLAUDE.md            → Project specifics (commands, guardrails, conventions)
 ```
 
-**Precedence:** Project-specific guidelines override global when they conflict.
+**Precedence:** Nothing enforces precedence: name each deviation under `## Overrides from Global` and word it as replacing the global rule.
 
 **Example override:**
 ```markdown
 ## Overrides from Global
 
-- **Commits:** This project uses `[JIRA-123]` prefix for all commits
+- **Commits:** `[JIRA-123]` prefix on every commit, replacing the global `<type>(<scope>):` format
 - **Testing:** Skip E2E tests locally; CI handles them
 ```
 

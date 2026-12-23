@@ -44,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-resume` v1.14.1.** Proposes a rebase and no longer runs it.
 - **`/pb-pause` v1.13.0.** The short-break sample no longer pushes.
 - **`/pb-review` v2.9.0.** The sample no longer defers untested failure paths.
+- **`/pb-claude-project` v1.6.0.** An override is worded as replacing the global rule, because nothing enforces precedence.
 
 ## [v2.39.0] - 2026-12-23
 
