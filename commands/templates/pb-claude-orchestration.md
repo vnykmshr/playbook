@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result."
+version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier."
 breaking_changes: []
 ---
 # Claude Code Orchestration
@@ -73,7 +73,7 @@ Ask these in order (first match wins):
 2. Does this require code generation or analytical reasoning? → sonnet
 3. Is this mechanical (search, format, scaffold)? → haiku
 
-When unsure, start with sonnet. Upgrade to opus if results lack depth. Downgrade to haiku if the task is mechanical.
+When unsure, start with sonnet. When results lack depth, raise effort first (ask the user where you cannot set it), then change tier. Downgrade to haiku if the task is mechanical.
 
 ---
 
@@ -228,7 +228,7 @@ Continue    Record learning in auto-memory
 | Subagent returns empty/useless results | Retry with adjusted prompt or different model tier |
 | Context approaching limit mid-task | Proactively compact, checkpoint state in files |
 | Playbook command produces unexpected output | Note in memory, suggest playbook update |
-| Model produces shallow reasoning | Escalate to higher tier, record the task type |
+| Model produces shallow reasoning | Raise effort first, then change tier; record the task type |
 | Repeated pattern across sessions | Extract to auto-memory for persistent learning |
 | Stale information in MEMORY.md | Prune during session start, keep only current learnings |
 

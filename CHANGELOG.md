@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Changelog and FAQ.** The playbook release number is no longer described as SemVer.
 - **`/pb-preflight` v1.7.0.** The comparison before a deploy no longer fills a caching host with the old content.
 - **`/pb-claude-orchestration` v1.7.0.** Work given to a cheaper model comes back with the command it ran and its result.
+- **`/pb-claude-orchestration` v1.7.0.** Raise effort before changing model tier.
 
 ### Fixed
 
