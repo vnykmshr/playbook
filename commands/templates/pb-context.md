@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-greenfield', 'pb-start', 'pb-resume', 'pb-onboarding']
-last_reviewed: "2026-11-06"
-version: "1.1.0"
-version_notes: "v1.1.0: The SDLC flow names the daily loop, and the release step hands off to /pb-release, which tags after CI is green; work tiers defer to /pb-guide; the line saying /pb-start reads the working context is gone; the daily-loop line says Steps 2-5."
+last_reviewed: "2026-12-23"
+version: "1.1.1"
+version_notes: "v1.1.1: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs."
 breaking_changes: []
 ---
 # [Project Name] Working Context
@@ -314,7 +314,7 @@ Base: `/api/v1/`
 
 ```bash
 git describe --tags                    # Current version
-gh run list --limit 1                  # CI status
+# CI on this commit: /pb-release Step 2.3's CI check; no output is not green; an unpushed commit has no run: say so
 curl -s [PROD_URL]/api/health | jq     # Prod health
 git log --oneline -10                  # Recent commits
 ```

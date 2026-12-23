@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-release', 'pb-patterns-deployment', 'pb-alex-infra', 'pb-incident', 'pb-observability']
-last_reviewed: "2026-11-06"
-version: "1.1.0"
-version_notes: "v1.1.0: Rollback trigger is the threshold stated in /pb-preflight 6.2; the smoke test reads a write back; Compose commands use `docker compose`, and the Compose deploy tags the build with the release and rollback sets the tag back; the smoke test PUTs a designated record; Integration with Playbook section removed; the rollback runs with --no-build."
+last_reviewed: "2026-12-23"
+version: "1.1.1"
+version_notes: "v1.1.1: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs."
 breaking_changes: []
 ---
 # Deploy to Environment
@@ -104,11 +104,9 @@ git log --oneline origin/main..HEAD  # Your changes
 
 ### Step 2.2: CI/CD Status
 
-```bash
-# Check CI status
-gh run list --limit 3
-gh run view [RUN_ID]
+CI on this commit: `/pb-release` Step 2.3's CI check; no output is not green.
 
+```bash
 # If PR exists, check PR status
 gh pr checks [PR_NUMBER]
 ```
@@ -357,7 +355,7 @@ PHASE 5: FINALIZE
 
 | Action | Command Pattern |
 |--------|-----------------|
-| Check CI | `gh run list --limit 3` |
+| Check CI | `/pb-release` Step 2.3's CI check; no output is not green |
 | Health check | `curl -s [URL]/health \| jq` |
 | Watch logs | `kubectl logs -f deployment/[app]` |
 | Rollback (K8s) | `kubectl rollout undo deployment/[app]` |

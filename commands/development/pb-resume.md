@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-start', 'pb-pause', 'pb-cycle', 'pb-review-incoming', 'pb-settle']
 last_reviewed: "2026-12-23"
 version: "1.14.1"
-version_notes: "v1.14.1: Step 2 proposes a rebase at Step 5 and no longer runs it."
+version_notes: "v1.14.1: Step 2 proposes a rebase at Step 5 and no longer runs it. CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs."
 breaking_changes: ['Step 0b changes from ACT to CLASSIFY -- standard mode no longer applies fixes or commits while surfacing the recap; the SURFACE-ACT-ARCHIVE model becomes SURFACE-ARCHIVE', 'Standard mode gains a terminal Step 5 and ends there; deep-mode steps renumber 5-6 to 6-7', 'Quick Commands section removed -- every row duplicated a command already in Steps 1-3']
 ---
 # Resume Development Work
@@ -229,10 +229,9 @@ git describe --tags                    # Current version
 ```bash
 # Run project tests (adapt to your project)
 python3 -m pytest tests/ -q            # or: make test, npm test, go test ./...
-
-# Verify CI status
-gh run list --limit 1
 ```
+
+CI on this commit: `/pb-release` Step 2.3's CI check; no output is not green, and an unpushed commit has no run: say so.
 
 Confirm baseline is green before starting new work.
 

@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
-last_reviewed: "2026-12-22"
-version: "1.3.1"
-version_notes: "v1.3.1: Step 1.2 waits for a run, then reads its status and conclusion; a watcher's exit code is not the result."
+last_reviewed: "2026-12-23"
+version: "1.3.2"
+version_notes: "v1.3.2: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -89,24 +89,15 @@ make test        # or: npm test / pytest
 
 ### Step 1.2: Verify CI Status (If Configured)
 
-If the project has CI configured, verify it passes before proceeding:
+If the project has CI configured, verify it passes before proceeding. CI on this commit: `/pb-release` Step 2.3's CI check; no output is not green.
 
 ```bash
-# Check latest CI run status
-gh run list --limit 3
-
-# Wait for a run still going; the watch's exit code is not the result
-gh run watch [RUN_ID]
-
-# Then read the result: passing is status completed and conclusion success
-gh run view [RUN_ID] --json status,conclusion
-
 # Check PR-specific CI status (if PR already exists)
 gh pr checks [PR-NUMBER]
 ```
 
 **CI Verification Checklist:**
-- [ ] Latest CI run on current branch is passing
+- [ ] CI on this commit is passing
 - [ ] No flaky test failures (if failures, investigate root cause)
 - [ ] All required checks are green
 
