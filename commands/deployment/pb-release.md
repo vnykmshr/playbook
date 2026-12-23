@@ -204,7 +204,7 @@ git status  # Should be clean
 
 # CI check on this exact commit, pushed first (full SHA: a short one lists nothing). Read it by the table below.
 sha=$(git rev-parse HEAD)
-gh run list --commit "$sha" --limit 1000 --json workflowDatabaseId,workflowName,event,createdAt,status,conclusion -q 'group_by([.workflowDatabaseId, .event]) | map(max_by(.createdAt)) | .[] | "\(if .conclusion == "" then .status else .conclusion end) \(.workflowName)"'
+gh run list --commit "$sha" --limit 1000 --json workflowDatabaseId,workflowName,event,createdAt,status,conclusion -q 'group_by([.workflowDatabaseId, .event]) | map(max_by([.conclusion != "skipped", .createdAt])) | .[] | "\(if .conclusion == "" then .status else .conclusion end) \(.workflowName)"'
 gh api --paginate "repos/{owner}/{repo}/commits/$sha/check-runs?per_page=100" -q '.check_runs[] | select(.app.slug != "github-actions") | "\(.conclusion // .status) \(.name)"'
 gh api --paginate "repos/{owner}/{repo}/commits/$sha/status?per_page=100" -q '.statuses[] | "\(.state) \(.context)"'
 
@@ -219,7 +219,7 @@ git tag -a vX.Y.Z -m "vX.Y.Z - <name>"   # the release title, or vX.Y.Z when unn
 git push origin vX.Y.Z
 ```
 
-The CI check prints each workflow's newest run per event, then the checks and statuses of CI outside GitHub Actions. Every line counts:
+The CI check prints each workflow's newest run per event, a skipped one only if no other ran, then the checks and statuses of CI outside GitHub Actions. Every line counts:
 
 | Prints | Do |
 |---|---|
