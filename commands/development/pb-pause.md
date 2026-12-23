@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-resume', 'pb-start', 'pb-standup', 'pb-handoff', 'pb-desk']
 last_reviewed: "2026-12-23"
 version: "1.13.0"
-version_notes: "v1.13.0: The short-break sample no longer pushes, and the Modes block says the push is offered."
+version_notes: "v1.13.0: The short-break sample no longer pushes, and the Modes block says the push is offered. The pause template has a credentials line."
 breaking_changes: []
 ---
 # Pause Development Work
@@ -131,6 +131,7 @@ Latest session pause context. Old entries archived to `todos/done/`.
 - Working on: [what]
 - Progress: [status]
 - Blocked on: [if anything]
+- Credentials: [name, where it lives, never the value; revoked, or why it stays]
 
 ### What Shipped (if applicable)
 - [version]: [what shipped]
