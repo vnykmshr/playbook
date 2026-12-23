@@ -121,6 +121,7 @@ ASKS = [
     ("echo `wrangler deploy`", "worker deploy"),
     ('bash -c "cd w && wrangler deploy"', "worker deploy"),
     ("bash -c 'cd w && wrangler deploy'", "worker deploy"),
+    (r'ssh h "bash -c \"cd w && wrangler deploy\""', "worker deploy"),
     ("wrangler deploy>out.txt", "worker deploy"),
     ("wrangler secret bulk<s.json", "wrangler write"),
     ("gh secret set X", "gh secret write"),

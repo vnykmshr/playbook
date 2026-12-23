@@ -33,7 +33,7 @@ VALOPT='--(git-dir|work-tree|namespace|config-env)'               # git long opt
 GIT="${B}git(${S}+(-c${S}+[^[:space:]]+|-[[:alpha:]]|--[a-z-]+(=[^[:space:]]+)?|${VALOPT}${S}+[^[:space:]]+))*${S}+"
 RO="(${S}+(-r${S}*|--repo(${S}+|=))[^[:space:]]+)*${S}+"           # -R/--repo, before or after a gh group
 GH="${B}gh${RO}"
-END="([;&|)<>\`${Q}\"[:space:]]|$)"                                   # a wrangler verb ends here; deploy.yml is no verb
+END="([;&|)<>\\\`${Q}\"[:space:]]|$)"                                   # a word ends here; deploy.yml is no verb
 
 # label|regex -- every matching label is reported.
 RULES=(
