@@ -187,31 +187,31 @@ class ConventionValidator:
         self.validate_changelog_links()
 
         # Report
-        self.logger.info("")
-        self.logger.info("=" * 50)
-        self.logger.info("Convention Validation Summary")
-        self.logger.info("=" * 50)
-        self.logger.info(f"  Passed:   {self.passed}")
-        self.logger.info(f"  Warnings: {len(self.warnings)}")
-        self.logger.info(f"  Errors:   {len(self.errors)}")
+        print()
+        print("=" * 50)
+        print("Convention Validation Summary")
+        print("=" * 50)
+        print(f"  Passed:   {self.passed}")
+        print(f"  Warnings: {len(self.warnings)}")
+        print(f"  Errors:   {len(self.errors)}")
 
         if self.errors:
-            self.logger.info("")
-            self.logger.info("Errors:")
+            print()
+            print("Errors:")
             for err in self.errors:
-                self.logger.info(f"  - {err}")
+                print(f"  - {err}")
 
         if self.warnings:
-            self.logger.info("")
-            self.logger.info("Warnings:")
+            print()
+            print("Warnings:")
             for warn in self.warnings:
-                self.logger.info(f"  - {warn}")
+                print(f"  - {warn}")
 
-        self.logger.info("")
+        print()
         if self.errors:
-            self.logger.info("RESULT: FAIL")
+            print("RESULT: FAIL")
         else:
-            self.logger.info("RESULT: PASS")
+            print("RESULT: PASS")
 
         return len(self.errors) == 0
 

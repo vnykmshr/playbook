@@ -34,6 +34,13 @@ def test_entrypoint_exits_clean(argv):
     )
 
 
+def test_the_validators_result_is_on_stdout():
+    result = subprocess.run(
+        [sys.executable, "scripts/validate-conventions.py"], cwd=REPO, capture_output=True, text=True
+    )
+    assert "RESULT: PASS" in result.stdout and "RESULT" not in result.stderr
+
+
 def test_script_logs_go_to_stderr(load_script, capsys):
     load_script("playbook_utils.py").setup_logger("stderr-check").info("note")
     out, err = capsys.readouterr()
