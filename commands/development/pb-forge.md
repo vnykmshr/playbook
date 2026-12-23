@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
+version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -83,8 +83,6 @@ Stop when a vet takes nothing. At most two re-review rounds: if a third is neede
 |-----------|----------------|---------|
 | signoff | The vet's lead reads the diff against the vet record: every TAKE landed and nothing outside the rulings changed. Go, or reopen a named finding | A fix landed. If the vet took nothing, its record is the signoff |
 
-**Triggers are concrete OR gates, not judgment calls.** "My diff is 3 files and 40 lines" → no code-review. "I added a new command" → code-review. No "should I?" hand-wringing.
-
 **Belt-and-suspenders exit.** If the user stops at any sub-stage ("fix the code-review findings first"), forge records it as done in the cursor and the next as pending, by name. Re-invoking forge resumes at the pending sub-stage, not the start of Self-gate.
 
 **Tail mode.** `--arc tail` on already-completed work skips sub-stages recorded as done in the cursor. A cursor with no sub-stage records, or a pre-1.5.0 cursor (numbered sub-stages), runs the full chain; the user can skip explicitly.
@@ -99,8 +97,6 @@ Forge reuses the scope signal `/pb-start` already establishes (size: small/mediu
 - **Medium or large, or a genuine fork in the approach** -> run the full arc.
 - **Override:** `--arc full | build | tail` when you already know.
   - `full`: every stage. `build`: skip the front, start at execute. `tail`: review -> land only, for work already done.
-
-If triage keeps short-circuiting to the tail on your real work, that's the signal the front arc isn't earning its place here.
 
 ---
 
@@ -121,8 +117,6 @@ A front-arc gate that returns a verdict of *not ready* moves the tally regardles
 **The slice** is the smallest thing that runs against real inputs: real data, real files, the real adjacent system. Not a mock, not a skeleton returning constants. Its job is to produce artifacts a review cannot: something that fails, or passes when it should not. Prefer the path that is also the production path; a slice built on a shortcut proves the shortcut.
 
 **Every acceptance gate states its falsifier before it is run the first time.** "Done when X," where X is observable and could come out either way. A gate phrased as an open question (*could a reader who has never seen this implement it?*) has no failing condition and therefore no passing one. It returns NO for as many rounds as it is run, and each NO reads as a finding rather than as evidence the instrument is broken. If you cannot state what would end the gate, the gate is not ready to run.
-
-**The tell is usually in your own writing.** "Another round will likely find another layer" is not a plan; it is a prediction that the loop does not converge. Read it as the stop signal it is.
 
 ---
 
@@ -149,7 +143,7 @@ Forge keeps one file per deliverable at `todos/forge/{slug}.md`, under the dev-o
 - the after-Land list: every step the plan defers to Land or the cursor's close (tracking-file rows, link and status updates, archive moves, notes left in other projects' inboxes, each note updated to what shipped), so none rests on memory
 - one log line per stage transition
 
-This file is the `/pb-resume` hook for the arc. Where `/pb-resume` tells you the session state (branch, uncommitted work), the cursor tells you the arc state (which stage, what's next): one command to resume a deliverable you left days ago, no reconstruction.
+This file is the `/pb-resume` hook for the arc. Where `/pb-resume` tells you the session state (branch, uncommitted work), the cursor tells you the arc state (which stage, what's next): one command to resume a deliverable you left days ago, no reconstruction. Re-invoked on a cursor, forge reads it, confirms the stage with you, and continues there without re-running completed stages; on a `SHIPPED` one it offers the archive.
 
 **Leg boundaries.** Plan→Execute and Execute→Self-gate end a leg: the next stage needs nothing from the conversation that the cursor does not hold. At each, the cursor is written, one line is said, and work stops: "Leg done, cursor current. Continuing now: compact the context, then re-invoke `/pb-forge <slug>`. Stopping: start fresh later and re-invoke it." Forge does this at Plan→Execute, and the Execute hand-off runs on the re-invoke; whoever ran Execute does it at Execute→Self-gate, an arc that starts at Execute (`--arc build`) included. At Peer, which can wait days on approval, forge says the stopping half. Never mid-stage.
 
@@ -163,12 +157,6 @@ Opening a PR, merging, syncing to remote, and releasing are stops under the glob
 
 ---
 
-## Resumption
-
-Re-invoking `/pb-forge` on a deliverable with an existing cursor resumes at the recorded stage. Forge reads the cursor, confirms the stage with you, and continues. It does not re-run completed stages. A `SHIPPED` cursor has no next stage: forge offers to archive it.
-
----
-
 ## Related Commands
 
 - `/pb-what-next` - The recommending twin; suggests the next command without running it.
@@ -176,7 +164,3 @@ Re-invoking `/pb-forge` on a deliverable with an existing cursor resumes at the 
 - `/pb-huddle` - How Self-gate's vet panel runs (a lead plus lenses).
 - `/pb-preflight` - Ship-readiness wiring, a Self-gate finder.
 - `/pb-ship` - The ship workflow (PR -> merge -> release) forge's tail stages map to.
-
----
-
-*Drive the arc. Stop where you decide. Resume where you left off.*
