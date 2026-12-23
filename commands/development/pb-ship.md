@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.4.0"
-version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out, and needs one that tests. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A hotfix runs one relevant review in an approved PR (working alone, your own review stands in for the approval), and the next release runs the Full Suite; a tagged one follows /pb-release's Hotfix Release, on a branch from the last tag."
+version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out, and needs one that tests. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A hotfix runs one relevant review in an approved PR (working alone, your own review stands in for the approval), and the next release runs the Full Suite; a tagged one goes from its merge to /pb-release's Hotfix Release."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -65,7 +65,7 @@ FOUNDATION           SPECIALIZED REVIEWS    FINAL GATE        PR & PEER REVIEW  
 |--------------|---------|---------|---------|-----------|
 | Versioned (vX.Y.Z) | Full + Artifacts | `/pb-review-docs` + Full Suite | Required | Required |
 | XS/S-tier versioned | Full + Artifacts | `/pb-review-docs` only; + Full Suite after a hotfix | Step 3.2's Go/No-Go | Required |
-| Hotfix or trivial (typo) | Quality gates | One relevant review | Skip | Escape Hatch; a tagged hotfix starts at `/pb-release`'s Hotfix Release |
+| Hotfix or trivial (typo) | Quality gates | One relevant review | Skip | Escape Hatch; a tagged hotfix goes from its merge to `/pb-release`'s Hotfix Release |
 
 **Key rule:** Any release that will be tagged (vX.Y.Z) requires CHANGELOG verification. Every rule on this page for a versioned or tagged release leaves out a tagged hotfix.
 
@@ -487,7 +487,7 @@ Update `todos/ship-review-YYYY-MM-DD.md`:
 For genuinely trivial changes (typo fix, comment update, README tweak) and every hotfix:
 
 ```bash
-# Phase 1: Foundation (still required). A tagged hotfix starts at /pb-release's Hotfix Release
+# Phase 1: Foundation (still required)
 make lint && make typecheck && make test
 
 # Phase 2: ONE relevant review, the first that fits
@@ -502,7 +502,7 @@ make lint && make typecheck && make test
 # Quick peer review and approval (working alone: your own review stands in)
 # CI gate: Step 4.5
 
-# Phase 5: Ship (a tagged hotfix: go back to the Hotfix Release, which tags before it merges)
+# Phase 5: Ship (a tagged hotfix: merge, then go to /pb-release's Hotfix Release)
 gh pr merge --squash --delete-branch
 git checkout main && git pull
 # CI green on the merge commit: /pb-release Step 2.3's CI check

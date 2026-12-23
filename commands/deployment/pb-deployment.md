@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-release', 'pb-patterns-deployment', 'pb-alex-infra', 'pb-incident', 'pb-observability']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "1.1.1"
-version_notes: "v1.1.1: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs."
+version_notes: "v1.1.1: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. A tagged hotfix cut from its own branch deploys from there."
 breaking_changes: []
 ---
 # Deploy to Environment
@@ -97,7 +97,7 @@ git log --oneline origin/main..HEAD  # Your changes
 ```
 
 **Checklist:**
-- [ ] On correct branch (main for prod, feature for staging)
+- [ ] On correct branch (main for prod, or the hotfix branch, feature for staging)
 - [ ] Working tree clean (no uncommitted changes)
 - [ ] Branch up to date with remote
 - [ ] Know exactly what commits are deploying
