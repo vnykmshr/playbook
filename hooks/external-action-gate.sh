@@ -51,7 +51,7 @@ RULES=(
   "gh workflow run|${GH}(workflow${RO}run|run${RO}rerun)"
   "gh workflow/run control|${GH}(workflow${RO}(enable|disable)|run${RO}(cancel|delete))"
   "gh secret write|${GH}(secret|variable)${RO}(set|delete|remove)"
-  "gh auth credential|${GH}auth${RO}(token|refresh|login|logout|status(${S}${SEG})?${S}(-[[:alpha:]]*t[[:alpha:]]*|--show-token)(=|${S}|$))"
+  "gh auth credential|${GH}auth${RO}(token|refresh|login|logout|status(${S}${SEG})?${S}(-[[:alpha:]]*t[[:alpha:]]*|--show-token)(=|${END}))"
   "gh gist write|${GH}gist${RO}(create|new|edit|delete|rename)"
   "gh key/extension/codespace write|${GH}((ssh|gpg)-key${RO}(add|delete)|repo${RO}deploy-key${RO}(add|delete)|ext(ension)?s?${RO}(install|upgrade|remove|uninstall)|(codespace|cs)${RO}delete)"
   "gh api write method|${GH}api${S}${SEG}(-x|--method)(${S}+|=)?(post|put|patch|delete)"
