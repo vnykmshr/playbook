@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **`scripts/install.sh --target agents`.** Installs every command as a skill in `~/.agents/skills`, which Codex and Pi read; `scripts/uninstall.sh` removes them.
 - **Gate extension for Pi.** `hooks/pi-gate.js` asks before the commands the gate hook covers; Pi asks for nothing on its own. Copy it in by hand (`hooks/README.md`).
+- **Shorter command list on Pi.** Pi shows the model 21 commands; the rest start with `/skill:pb-x`. Re-run `scripts/install.sh --target agents` if you installed it from main.
 
 ### Security
 

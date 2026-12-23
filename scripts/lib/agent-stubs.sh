@@ -10,6 +10,20 @@
 AGENT_SKILLS_DIR="$HOME/.agents/skills"
 STUB_MARK='Playbook command file: '
 
+# The commands Pi lists for the model in every session. The other stubs carry
+# disable-model-invocation, so Pi loads them but starts them by name only. Codex ignores it.
+CORE="pb-start pb-resume pb-pause pb-plan pb-debug pb-review pb-review-code pb-security
+pb-commit pb-pr pb-preflight pb-release pb-incident pb-forge pb-settle pb-huddle pb-handoff
+pb-handcraft pb-voice pb-doctor pb-greenfield"
+
+is_core() {
+    local core
+    for core in $CORE; do
+        [ "$core" != "$1" ] || return 0
+    done
+    return 1
+}
+
 # Prints the command path a stub names; false when <dir> is not a stub. A link, a folder
 # without the marker, or a marker naming another command belongs to someone else.
 stub_source() {
@@ -55,17 +69,19 @@ front_field() {
 
 # write_stub <command file> <stub dir>: replaced by rename, so a planted link is not written through.
 write_stub() {
-    local src="$1" dir="$2" name text tmp
+    local src="$1" dir="$2" name text hide tmp
     name=$(basename "$src" .md)
     text=$(front_field "$src" summary)
     [ -n "$text" ] || text=$(front_field "$src" title)
     [ -n "$text" ] || text=$name
+    hide=$'\ndisable-model-invocation: true'
+    ! is_core "$name" || hide=
     mkdir -p "$dir"
     tmp=$(mktemp "$dir/.SKILL.XXXXXX")
     cat > "$tmp" <<STUB
 ---
 name: $name
-description: $text
+description: $text$hide
 ---
 
 $STUB_MARK$src
@@ -84,7 +100,7 @@ remove_stub() {
 
 # install_agent_stubs <commands dir>
 install_agent_stubs() {
-    local commands="$1" phys file name dir src written=0 skipped=0 pruned=0
+    local commands="$1" phys file name dir src written=0 listed=0 skipped=0 pruned=0
     phys=$(cd "$commands" && pwd -P)
     mkdir -p "$AGENT_SKILLS_DIR"
     while IFS= read -r file; do
@@ -97,6 +113,7 @@ install_agent_stubs() {
         fi
         write_stub "$file" "$dir"
         written=$((written + 1))
+        ! is_core "$name" || listed=$((listed + 1))
     done < <(find "$commands" -name "*.md" -type f | sort)
 
     for dir in "$AGENT_SKILLS_DIR"/*; do
@@ -111,6 +128,8 @@ install_agent_stubs() {
     echo "  Written: $written"
     echo "  Pruned:  $pruned"
     echo "  Skipped: $skipped"
+    echo "Pi lists $listed of the $written for the model; the rest start with /skill:pb-x."
+    echo "Index: $(dirname "$phys")/docs/command-index.md"
 }
 
 # uninstall_agent_stubs <commands dir, physical>: this repo's stubs, and those of a

@@ -25,6 +25,13 @@ def run(script: str, repo: Path, home: Path, *args: str) -> subprocess.Completed
     )
 
 
+def core() -> list[str]:
+    lib = REPO / "scripts" / "lib" / "agent-stubs.sh"
+    return subprocess.run(
+        ["bash", "-c", '. "$1"; echo $CORE', "_", str(lib)], capture_output=True, text=True, check=True
+    ).stdout.split()
+
+
 def ok(script: str, repo: Path, home: Path, *args: str) -> str:
     result = run(script, repo, home, *args)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -80,10 +87,12 @@ def tree(root: Path) -> dict[str, str]:
 
 
 def test_every_command_gets_a_stub_both_readers_accept(home: Path):
-    _ = install(REPO, home)
+    out = install(REPO, home)
 
     commands = {p.stem: p for p in (REPO / "commands").rglob("*.md")}
     assert names(home) == sorted(commands)
+    assert len(core()) == len(set(core())) == 21 and set(core()) <= set(commands), "CORE names a command that is gone"
+    assert f"Pi lists 21 of the {len(commands)} for the model" in out
     for name, command in commands.items():
         stub = skills(home) / name / "SKILL.md"
         assert not stub.is_symlink() and not stub.parent.is_symlink(), "Codex ignores a linked SKILL.md"
@@ -91,7 +100,8 @@ def test_every_command_gets_a_stub_both_readers_accept(home: Path):
         meta = yaml.safe_load(stub.read_text().split("---\n")[1])
         front = yaml.safe_load(command.read_text().split("---\n")[1])
         text = front.get("summary") or front["title"]
-        assert meta == {"name": name, "description": text}
+        hidden = {} if name in core() else {"disable-model-invocation": True}
+        assert meta == {"name": name, "description": text, **hidden}
         assert text.strip(), f"{name}: a skill without a description is not loaded"
         assert Path(source(home, name)) == command
         assert "Read that file in full, then follow it. Words after the command name are its arguments." in stub.read_text()
