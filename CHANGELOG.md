@@ -86,6 +86,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-release` v1.7.0.** The sign-off names the review command behind each line.
 - **`/pb-claude-project` v1.6.0.** Regenerating keeps the `AGENTS.md` import.
 - **`/pb-claude-project` v1.6.0 and `/pb-claude-global` v2.15.0.** The checklist accepts a `## Custom (Manual)` line you approved changing.
+- **`/pb-git-hygiene` v1.1.2.** The pre-commit sample no longer blocks on a private key already in the file.
 
 ## [v2.39.0] - 2026-12-23
 
