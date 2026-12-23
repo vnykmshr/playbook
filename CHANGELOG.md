@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`scripts/install.sh --target agents`.** Installs every command as a skill in `~/.agents/skills`, which Codex and Pi read; `scripts/uninstall.sh` removes them.
+
 ### Security
 
 - **Gate hook.** `gh release delete` has its own label, and more `gh` and `wrangler` write and credential commands ask. A long command no longer times the hook out, which let it through.

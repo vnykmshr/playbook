@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Engineering Playbook Uninstaller
-# Removes the command, skill and DX script links install.sh made
+# Removes the command, skill and DX script links install.sh made in ~/.claude, and its
+# stubs in ~/.agents/skills
 
 set -e
 
@@ -11,6 +12,8 @@ COMMANDS_DIR="$REPO_DIR/commands"
 TARGET_DIR="$HOME/.claude/commands"
 # shellcheck source-path=SCRIPTDIR source=lib/link-owner.sh
 source "$SCRIPT_DIR/lib/link-owner.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/agent-stubs.sh
+source "$SCRIPT_DIR/lib/agent-stubs.sh"
 
 echo "Engineering Playbook Uninstaller"
 echo "================================"
@@ -72,6 +75,12 @@ for script in context-bar.sh check-context.sh; do
         removed=$((removed + 1))
     fi
 done
+
+uninstall_agent_stubs "$COMMANDS_PHYS"
+if [ "$agent_removed" -gt 0 ]; then
+    echo "  ✓ Removed: $agent_removed skill(s) in ~/.agents/skills"
+    removed=$((removed + agent_removed))
+fi
 
 echo ""
 echo "Uninstall Summary:"

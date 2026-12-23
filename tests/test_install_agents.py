@@ -1,0 +1,251 @@
+"""install.sh --target agents writes skill stubs into ~/.agents/skills and nothing else.
+
+Runs the real scripts from a copy of the repo against a throwaway HOME.
+"""
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+REPO = Path(__file__).resolve().parent.parent
+MARK = "Playbook command file: "
+HINT = "refresh with: install.sh --target agents"
+
+
+def run(script: str, repo: Path, home: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    home.mkdir(exist_ok=True)
+    return subprocess.run(
+        ["bash", str(repo / "scripts" / script), *args],
+        env={**os.environ, "HOME": str(home)},
+        capture_output=True,
+        text=True,
+    )
+
+
+def ok(script: str, repo: Path, home: Path, *args: str) -> str:
+    result = run(script, repo, home, *args)
+    assert result.returncode == 0, result.stdout + result.stderr
+    return result.stdout
+
+
+def install(repo: Path, home: Path) -> str:
+    return ok("install.sh", repo, home, "--target", "agents")
+
+
+def make_repo(dest: Path) -> Path:
+    """The real scripts with three commands: enough for every ownership case."""
+    for part in ("scripts/lib", "commands/core", "hooks"):
+        (dest / part).mkdir(parents=True)
+    for name in ("install.sh", "uninstall.sh", "lib/link-owner.sh", "lib/agent-stubs.sh"):
+        shutil.copy(REPO / "scripts" / name, dest / "scripts" / name)
+    for name in ("pb-a", "pb-b", "pb-c"):
+        _ = (dest / "commands" / "core" / f"{name}.md").write_text(f'---\ntitle: "T: {name}"\n---\n# {name}\n')
+    return dest
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    return make_repo(tmp_path / "repo")
+
+
+@pytest.fixture
+def home(tmp_path: Path) -> Path:
+    return tmp_path / "home"
+
+
+def skills(home: Path) -> Path:
+    return home / ".agents" / "skills"
+
+
+def names(home: Path) -> list[str]:
+    return sorted(p.name for p in skills(home).iterdir())
+
+
+def source(home: Path, name: str) -> str:
+    text = (skills(home) / name / "SKILL.md").read_text()
+    return next(line for line in text.splitlines() if line.startswith(MARK))[len(MARK):]
+
+
+def tree(root: Path) -> dict[str, str]:
+    out = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            out[str(path.relative_to(root))] = f"-> {os.readlink(path)}"
+        else:
+            out[str(path.relative_to(root))] = path.read_text() if path.is_file() else "dir"
+    return out
+
+
+def test_every_command_gets_a_stub_both_readers_accept(home: Path):
+    _ = install(REPO, home)
+
+    commands = {p.stem: p for p in (REPO / "commands").rglob("*.md")}
+    assert names(home) == sorted(commands)
+    for name, command in commands.items():
+        stub = skills(home) / name / "SKILL.md"
+        assert not stub.is_symlink() and not stub.parent.is_symlink(), "Codex ignores a linked SKILL.md"
+        assert len(stub.read_bytes()) < 8000, f"{name}: Codex cuts a named skill at 8,000 bytes"
+        meta = yaml.safe_load(stub.read_text().split("---\n")[1])
+        title = yaml.safe_load(command.read_text().split("---\n")[1])["title"]
+        assert meta == {"name": name, "description": title}
+        assert title.strip(), f"{name}: a skill without a description is not loaded"
+        assert Path(source(home, name)) == command
+
+
+def test_agents_target_writes_only_the_shared_folder(repo: Path, home: Path):
+    _ = install(repo, home)
+    assert [p.name for p in home.iterdir()] == [".agents"]
+
+
+def test_rerun_changes_nothing(repo: Path, home: Path):
+    _ = install(repo, home)
+    before = tree(home)
+    _ = install(repo, home)
+    assert tree(home) == before
+
+
+def test_retired_command_is_pruned_and_a_new_title_arrives(repo: Path, home: Path):
+    _ = install(repo, home)
+    (repo / "commands" / "core" / "pb-a.md").unlink()
+    _ = (repo / "commands" / "core" / "pb-b.md").write_text('---\ntitle: "New"\n---\n')
+
+    out = install(repo, home)
+
+    assert names(home) == ["pb-b", "pb-c"], out
+    assert 'description: "New"' in (skills(home) / "pb-b" / "SKILL.md").read_text()
+
+
+def test_what_the_user_put_there_survives_install_and_uninstall(repo: Path, home: Path, tmp_path: Path):
+    own = skills(home) / "pb-a"
+    own.mkdir(parents=True)
+    _ = (own / "SKILL.md").write_text("---\nname: pb-a\ndescription: mine\n---\n")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (skills(home) / "pb-b").symlink_to(elsewhere)
+    (skills(home) / "pb-c").symlink_to(tmp_path / "gone")
+    before = tree(home)
+
+    out = install(repo, home)
+    assert out.count("Skipped: /") == 3, out
+    assert tree(home) == before and list(elsewhere.iterdir()) == []
+
+    _ = ok("uninstall.sh", repo, home)
+    assert tree(home) == before
+
+
+def test_a_marker_naming_another_command_is_not_ours(repo: Path, home: Path):
+    own = skills(home) / "pb-a"
+    own.mkdir(parents=True)
+    text = f"---\nname: pb-a\ndescription: mine\n---\n{MARK}{repo}/commands/core/pb-b.md\n"
+    _ = (own / "SKILL.md").write_text(text)
+
+    _ = install(repo, home)
+    _ = ok("uninstall.sh", repo, home)
+
+    assert (own / "SKILL.md").read_text() == text
+
+
+def test_a_linked_skill_file_is_not_written_through(repo: Path, home: Path, tmp_path: Path):
+    _ = install(repo, home)
+    stub = skills(home) / "pb-a" / "SKILL.md"
+    victim = tmp_path / "victim.md"
+    _ = shutil.copy(stub, victim)
+    before = victim.read_text()
+    stub.unlink()
+    stub.symlink_to(victim)
+    _ = (repo / "commands" / "core" / "pb-a.md").write_text('---\ntitle: "New"\n---\n')
+
+    _ = install(repo, home)
+    _ = ok("uninstall.sh", repo, home)
+
+    assert stub.is_symlink() and victim.read_text() == before
+
+
+def test_uninstall_without_a_flag_clears_both_places(repo: Path, home: Path):
+    _ = ok("install.sh", repo, home)
+    _ = install(repo, home)
+
+    _ = ok("uninstall.sh", repo, home)
+
+    assert names(home) == []
+    assert list((home / ".claude" / "commands").iterdir()) == []
+
+
+def test_uninstall_keeps_a_folder_the_user_added_to(repo: Path, home: Path):
+    _ = install(repo, home)
+    note = skills(home) / "pb-a" / "notes.txt"
+    _ = note.write_text("mine\n")
+
+    out = ok("uninstall.sh", repo, home)
+
+    assert names(home) == ["pb-a"] and [p.name for p in note.parent.iterdir()] == ["notes.txt"], out
+
+
+def test_second_clone_takes_over_and_the_first_leaves_it_alone(repo: Path, home: Path, tmp_path: Path):
+    other = make_repo(tmp_path / "other")
+    _ = install(repo, home)
+    _ = install(other, home)
+    assert source(home, "pb-a").startswith(str(other))
+
+    _ = ok("uninstall.sh", repo, home)
+
+    assert names(home) == ["pb-a", "pb-b", "pb-c"]
+
+
+@pytest.mark.parametrize("then", ["install", "uninstall"])
+def test_moved_repo(repo: Path, home: Path, tmp_path: Path, then: str):
+    _ = install(repo, home)
+    moved = repo.rename(tmp_path / "moved")
+
+    if then == "install":
+        _ = install(moved, home)
+        assert {source(home, n) for n in names(home)} == {str(p) for p in (moved / "commands").rglob("*.md")}
+    else:
+        _ = ok("uninstall.sh", moved, home)
+        assert names(home) == []
+
+
+def test_symlinked_skills_folder_and_repo_path(repo: Path, home: Path, tmp_path: Path):
+    real = tmp_path / "real"
+    real.mkdir()
+    (home / ".agents").mkdir(parents=True)
+    skills(home).symlink_to(real)
+    alias = tmp_path / "alias"
+    alias.symlink_to(repo)
+
+    _ = install(alias, home)
+    assert len(list(real.iterdir())) == 3
+    _ = ok("uninstall.sh", repo, home)
+
+    assert list(real.iterdir()) == [] and skills(home).is_symlink()
+
+
+def test_default_run_never_creates_the_shared_folder(repo: Path, home: Path):
+    out = ok("install.sh", repo, home)
+    assert not (home / ".agents").exists() and HINT not in out
+
+
+def test_default_run_points_at_this_repos_stubs_only(repo: Path, home: Path, tmp_path: Path):
+    _ = install(make_repo(tmp_path / "other"), home)
+    assert HINT not in ok("install.sh", repo, home), "another clone's stubs"
+    _ = install(repo, home)
+    before = tree(home / ".agents")
+    assert HINT in ok("install.sh", repo, home)
+    assert tree(home / ".agents") == before
+
+
+def test_target_claude_is_the_default(repo: Path, tmp_path: Path):
+    one, two = tmp_path / "one", tmp_path / "two"
+    _ = ok("install.sh", repo, one)
+    _ = ok("install.sh", repo, two, "--target=claude")
+    assert tree(one) == tree(two)
+
+
+@pytest.mark.parametrize("args", [["--target"], ["--target", "codex"], ["--targt", "agents"], ["agents"]])
+def test_bad_arguments_install_nothing(repo: Path, home: Path, args: list[str]):
+    result = run("install.sh", repo, home, *args)
+    assert result.returncode == 2 and "Usage:" in result.stderr
+    assert list(home.iterdir()) == []

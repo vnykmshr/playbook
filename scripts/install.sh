@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Engineering Playbook Installer
-# Symlinks command files to ~/.claude/commands/
+#   install.sh                  Claude Code: links commands, skills and scripts into ~/.claude/
+#   install.sh --target agents  Codex, Pi and other tools that read ~/.agents/skills
 
 set -e
 
@@ -11,6 +12,29 @@ COMMANDS_DIR="$REPO_DIR/commands"
 TARGET_DIR="$HOME/.claude/commands"
 # shellcheck source-path=SCRIPTDIR source=lib/link-owner.sh
 source "$SCRIPT_DIR/lib/link-owner.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/agent-stubs.sh
+source "$SCRIPT_DIR/lib/agent-stubs.sh"
+
+usage() {
+    echo "Usage: install.sh [--target claude|agents]"
+    echo "  claude  Claude Code, in ~/.claude (default)"
+    echo "  agents  every tool that reads ~/.agents/skills: Codex, Pi, Gemini CLI, opencode"
+}
+
+target=claude
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --target) target="${2:-}"; shift ;;
+        --target=*) target="${1#--target=}" ;;
+        -h | --help) usage; exit 0 ;;
+        *) echo "Error: unknown option $1" >&2; usage >&2; exit 2 ;;
+    esac
+    [ $# -eq 0 ] || shift
+done
+case "$target" in
+    claude | agents) ;;
+    *) echo "Error: unknown target '$target'" >&2; usage >&2; exit 2 ;;
+esac
 
 echo "Engineering Playbook Installer"
 echo "=============================="
@@ -20,6 +44,19 @@ echo ""
 if [ ! -d "$COMMANDS_DIR" ]; then
     echo "Error: Commands directory not found at $COMMANDS_DIR"
     exit 1
+fi
+
+if [ "$target" = agents ]; then
+    install_agent_stubs "$COMMANDS_DIR"
+    echo ""
+    echo "Skills available in: $AGENT_SKILLS_DIR"
+    echo "Codex, Pi, Gemini CLI and opencode all read this folder. Nothing here stops a git push:"
+    echo "Codex asks only while its sandbox keeps the network off, and Pi does not ask."
+    echo ""
+    echo "Quick start:"
+    echo "  Codex:  \$pb-start"
+    echo "  Pi:     /skill:pb-start"
+    exit 0
 fi
 
 # Create target directory if it doesn't exist
@@ -186,3 +223,7 @@ echo "  /pb-start    - Begin development work"
 echo "  /pb-review   - Automatic quality gate"
 echo "  /pb-pr       - Create a pull request"
 echo "  /pb-release  - Prepare and deploy release"
+if has_agent_stubs "$(cd "$COMMANDS_DIR" && pwd -P)"; then
+    echo ""
+    echo "Also installed in ~/.agents/skills; refresh with: install.sh --target agents"
+fi
