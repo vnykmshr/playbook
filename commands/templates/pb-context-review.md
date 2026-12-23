@@ -6,9 +6,9 @@ difficulty: "intermediate"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-pause', 'pb-resume', 'pb-context', 'pb-claude-global', 'pb-evolve']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "2.4.4"
-version_notes: "v2.4.4: The memory index's Should contain list drops the context diagram and next evolution, and Step 5 no longer expects the index to name the auto-loaded layers. The violations audit is marked Claude Code only: it sends past transcripts to the model's provider."
+version_notes: "v2.4.4: The memory index's Should contain list drops the context diagram and next evolution, and Step 5 no longer expects the index to name the auto-loaded layers. The violations audit is marked Claude Code only: it sends past transcripts to the model's provider. A direct edit goes under Custom (Manual); a re-check that names its check may stay."
 breaking_changes: ["pb-review-context merged into this command; use `--violations` mode instead"]
 ---
 # Context Layer Review & Hygiene
@@ -180,7 +180,7 @@ For each auto-loaded file over its soft target, review content. Consolidate, don
 ### Global CLAUDE.md (~/.claude/CLAUDE.md)
 
 **Should contain:** BEACONs, operational guardrails, the GitHub register, quick reference
-**Should NOT contain:** Model versions or other facts that go stale, instructions to re-verify work, restatements of harness behaviour
+**Should NOT contain:** Model versions or other facts that go stale, instructions to re-verify work that name no check, restatements of harness behaviour
 
 **Action:** If over 200 lines, consolidate or regenerate via `/pb-claude-global`. If at target, no action needed.
 
@@ -357,7 +357,7 @@ Based on findings:
 
 1. **Violated instructions** → Reword for clarity or move to a more prominent location. If a BEACON guideline is being violated, that's a signal it needs reinforcement in the BEACON summary, not just the full command.
 
-2. **Missing patterns** → Add to the appropriate CLAUDE.md. Use `/pb-claude-global` or `/pb-claude-project` to regenerate, or edit directly.
+2. **Missing patterns** → Add to the appropriate CLAUDE.md. Use `/pb-claude-global` or `/pb-claude-project` to regenerate, or edit directly under `## Custom (Manual)`.
 
 3. **Stale content** → Remove or archive. Every stale line costs tokens and dilutes signal.
 

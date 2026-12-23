@@ -71,6 +71,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-ship` v1.4.0.** Every versioned release but XS/S-tier runs the full review suite.
 - **`/pb-release` v1.7.0, `/pb-ship` v1.4.0 and `/pb-deployment` v1.1.1.** A tagged hotfix ships what production runs plus the fix, and asks first when main holds more.
 - **`/pb-incident` v1.1.1.** A config file fix ships as a hotfix, through `/pb-ship`'s Escape Hatch.
+- **`/pb-context-review` v2.4.4.** A direct edit to a CLAUDE.md goes under `## Custom (Manual)`.
 - **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** Every hotfix gets one relevant review and an approved PR (working alone, your own review stands in for the approval), and the next release runs the full suite.
 
 ### Fixed
