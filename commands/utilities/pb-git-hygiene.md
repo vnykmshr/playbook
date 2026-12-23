@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
 last_reviewed: "2026-12-24"
 version: "1.1.2"
-version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks and .keystore files, and the sample covers SSH private keys. The audit also lists such files in history."
+version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks and .keystore files, and the sample covers id_rsa, id_dsa, id_ecdsa and id_ed25519. The audit also lists such files in history."
 breaking_changes: []
 ---
 # Git Hygiene

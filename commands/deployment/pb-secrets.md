@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-hardening', 'pb-security', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.1.1"
-version_notes: "v1.1.1: The .gitignore sample covers .p12, .pfx, .ppk, .jks and .keystore files, and SSH private keys."
+version_notes: "v1.1.1: The .gitignore sample covers .p12, .pfx, .ppk, .jks and .keystore files, and id_rsa, id_dsa, id_ecdsa and id_ed25519."
 breaking_changes: []
 ---
 # Secrets Management
