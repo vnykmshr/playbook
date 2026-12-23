@@ -136,8 +136,8 @@ def test_a_command_that_is_not_text_asks(gate: Path):
 
 
 def test_the_dialog_shows_no_control_characters(gate: Path):
-    _, asked = call(gate, "git push\n\x1b[2Jecho \u202eok\u061c\u200b\u2028", answer=True)
-    assert asked["message"] == "git push\n?[2Jecho ?ok???"
+    _, asked = call(gate, "git push\n\x1b[2Jecho \u202eok\u061c\u200b\u2028.", answer=True)
+    assert asked["message"] == "git push\n?[2Jecho ?ok???."
 
 
 def test_the_dialog_stays_short_and_says_what_it_leaves_out(gate: Path):
@@ -147,4 +147,22 @@ def test_the_dialog_stays_short_and_says_what_it_leaves_out(gate: Path):
     assert len(lines) == 6 and lines[0] == "echo start" and lines[-1] == "echo end"
     assert "[116 lines not shown" in lines[4]
     _, asked = call(gate, "echo " + "x" * 5000 + "; git push")
-    assert len(asked["message"]) < 200 and "[4915 characters not shown]" in asked["message"]
+    assert len(asked["message"]) < 700 and "[4415 characters not shown]" in asked["message"]
+
+
+@pytest.mark.parametrize("size", [90, 700, 5000])
+def test_the_dialog_shows_a_push_at_the_end_of_a_long_line(gate: Path, size: int):
+    push = "&& git push --force origin main"
+    _, asked = call(gate, f"git commit -m '{'x' * size}' {push}")
+    assert asked["message"].endswith(push)
+
+
+def test_wide_characters_get_half_the_room(gate: Path):
+    _, asked = call(gate, "\n".join(["echo " + "\u754c" * 150] * 5 + ["git push " + "\u754c" * 150]))
+    lines = asked["message"].split("\n")
+    assert len(lines) == 6 and all(len(line) < 80 for line in lines)
+
+
+def test_the_dialog_shows_a_push_on_the_last_line(gate: Path):
+    _, asked = call(gate, "a\nb\nc\nd\ne\nf\n\tgit push\n")
+    assert asked["message"].split("\n")[-1] == " git push"
