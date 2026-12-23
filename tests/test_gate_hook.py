@@ -439,9 +439,22 @@ def test_install_replaces_a_committed_older_copy(tmp_path: Path):
     assert dest.read_bytes() == HOOK.read_bytes(), "an unedited older install is replaced"
 
 
-def test_install_replaces_a_symlinked_copy(tmp_path: Path):
-    target = tmp_path / "elsewhere.sh"
-    _ = target.write_text("# linked\n")
+def test_install_keeps_the_old_copy_when_the_new_one_cannot_be_written(tmp_path: Path):
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    _ = (fake / "cp").write_text('#!/bin/sh\necho partial > "$2"\nexit 1\n')
+    (fake / "cp").chmod(0o755)
+    old = oldest_committed_hook()
+    dest = hook_dest(tmp_path)
+    _ = dest.write_bytes(old)
+    assert run_install(tmp_path, PATH=f"{fake}:/usr/bin:/bin").returncode != 0
+    assert dest.is_file() and dest.read_bytes() == old, "a failed update keeps the working hook"
+
+
+@pytest.mark.parametrize("kind", ["file", "directory"])
+def test_install_replaces_a_symlinked_copy(tmp_path: Path, kind: str):
+    target = tmp_path / "elsewhere"
+    _ = target.write_text("# linked\n") if kind == "file" else target.mkdir()
     dest = hook_dest(tmp_path)
     dest.symlink_to(target)
     assert run_install(tmp_path).returncode == 0

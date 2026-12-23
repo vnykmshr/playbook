@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 
 - **Threat-hunt workflow.** Search hits reach their audit group, failed passes are named, and a finding is confirmed only on two votes.
+- **`scripts/install.sh`.** A failed or interrupted update keeps the installed gate hook, and the skip message for an edited copy no longer says to move it aside.
 
 ## [v2.39.0] - 2026-12-23
 
