@@ -204,7 +204,7 @@ git status  # Should be clean
 
 # CI check on this exact commit, pushed first (full SHA: a short one lists nothing). Read it by the table below.
 sha=$(git rev-parse HEAD)
-gh run list --commit "$sha" --limit 1000 --json workflowDatabaseId,workflowName,event,createdAt,status,conclusion -q 'group_by([.workflowDatabaseId, .event]) | map(max_by([.conclusion != "skipped", .createdAt])) | .[] | "\(if .conclusion == "" then .status else .conclusion end) \(.workflowName)"'
+gh run list --commit "${sha:?}" --limit 1000 --json workflowDatabaseId,workflowName,event,createdAt,status,conclusion -q 'group_by([.workflowDatabaseId, .event]) | map(max_by([.conclusion != "skipped", .createdAt])) | .[] | "\(if .conclusion == "" then .status else .conclusion end) \(.workflowName)"'
 gh api --paginate "repos/{owner}/{repo}/commits/$sha/check-runs?per_page=100" -q '.check_runs[] | select(.app.slug != "github-actions") | "\(.conclusion // .status) \(.name)"'
 gh api --paginate "repos/{owner}/{repo}/commits/$sha/status?per_page=100" -q '.statuses[] | "\(.state) \(.context)"'
 
