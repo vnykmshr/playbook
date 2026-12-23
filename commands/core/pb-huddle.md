@@ -8,7 +8,7 @@ execution_pattern: "parallel-then-sequential"
 related_commands: ['pb-think', 'pb-preamble', 'pb-clara-curator', 'pb-maya-product', 'pb-adr']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: The fact-check checks a quote as one string against its source, separately from the claim it supports. The opposition seat is assigned whenever the proposal is the orchestrator's own lean, and it attacks the premise. Each persona path is resolved with find before the brief. The brief names each auto-loaded file changed this session."
+version_notes: "v1.12.0: The fact-check checks a quote as one string against its source, separately from the claim it supports. The opposition seat is assigned whenever the proposal is the orchestrator's own lean, and it attacks the premise. Each persona path is resolved with find before the brief. The brief names each auto-loaded file changed this session. Quick mode reads each seat's persona file."
 breaking_changes: []
 ---
 # Multi-Perspective Decision Session
@@ -46,7 +46,7 @@ Apply `/pb-preamble` thinking: best ideas win regardless of source. Personas sho
 /pb-huddle --quick "question"     → Quick: inline, the lead plus two lenses, same steps and output
 ```
 
-**Quick** fits a question one lane owns with one cross-lane risk. It skips the agents, not the steps: the brief, the fact-check and the record still run.
+**Quick** fits a question one lane owns with one cross-lane risk. It skips the agents, not the steps: each seat's persona file is read first, and the brief, the fact-check and the record still run.
 
 **Natural-language trigger:** `"re-huddle: new focus question"` also invokes re-huddle mode. The flag and the prefix are equivalent; use whichever reads more naturally.
 
