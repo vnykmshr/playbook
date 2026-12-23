@@ -83,7 +83,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`scripts/install.sh`.** Leaves a same-named link into another folder or clone alone and says where it points, and how to switch clones; a dangling link is still replaced.
 - **`scripts/install.sh`.** The message about a differing gate hook says what to do for a newer version and for your own edit.
 - **`/pb-release` v1.7.0.** The flow diagram names the steps the command has.
-- **`/pb-release` v1.7.0.** The sign-off names the review command behind each line.
+- **`/pb-release` v1.7.0.** The sign-off names the review command behind each line, and a skipped review is marked skipped.
 - **`/pb-claude-project` v1.6.0.** Regenerating keeps the `AGENTS.md` import.
 - **`/pb-claude-project` v1.6.0 and `/pb-claude-global` v2.15.0.** The checklist accepts a `## Custom (Manual)` line you approved changing.
 - **`/pb-git-hygiene` v1.1.2.** The pre-commit sample no longer blocks on a private key already in the file.

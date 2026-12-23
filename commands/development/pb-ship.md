@@ -268,7 +268,7 @@ Run `/pb-preflight` first. It is the wiring check (rollback, secrets, whether th
 
 ### Step 3.1: Release Readiness Review
 
-Run `/pb-release` Phase 1 (Readiness Gate); the reviews Phase 2 ran satisfy the sign-off's review lines, so run the rest:
+Run `/pb-release` Phase 1 (Readiness Gate), as its "Run from `/pb-ship`" line says:
 
 This is the senior engineer final gate. Review with fresh eyes:
 
