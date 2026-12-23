@@ -10,12 +10,13 @@ Solo-curated playbook. PRs welcome -- open an issue first, it saves rework.
 
 ## Local checks (all must pass)
 
-Python 3.11, as CI: `python3 -m pip install pytest pyyaml markdown-it-py==4.0.0`.
+Python 3.11, as CI: `python3 -m pip install pytest pyyaml markdown-it-py==4.0.0`. If a result differs from CI's, use the versions pinned in `.github/workflows/deploy-docs.yml`.
 
 ```bash
 python3 -m pytest tests/ -q
 python3 scripts/validate-conventions.py
-npx markdownlint-cli --config .markdownlint.json 'commands/**/*.md'
+npx markdownlint-cli --config .markdownlint.json 'docs/**/*.md' 'commands/**/*.md'
+git ls-files -z '*.sh' scripts/desk/pre-push | xargs -0 shellcheck -x -S warning
 ./scripts/build-mdbook.sh
 python3 scripts/check-links.py
 ```
