@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-resume', 'pb-forge', 'pb-huddle', 'pb-evolve', 'pb-review-hygiene']
-last_reviewed: "2026-12-10"
+last_reviewed: "2026-12-23"
 version: "1.2.0"
-version_notes: "v1.2.0: A row the user ruled on in the opening request carries that ruling as its lean and comes to the stop only if the vet finds a gap. Skip the round when nothing needs a ruling, not by item count. Inbox notes are notes left for this project; every DONE row names the commit or release read and its date."
+version_notes: "v1.2.0: A row the user ruled on in the opening request carries that ruling as its lean and comes to the stop only if the vet finds a gap. Skip the round when nothing needs a ruling, not by item count. Inbox notes are notes left for this project; every DONE row names the commit or release read and its date. A lean toward a tag runs forge's finders on the release range."
 breaking_changes: []
 ---
 # Settle Leftovers to a Clean Baseline
@@ -73,7 +73,7 @@ Mechanical rows (reversible moves, archive entries) run inline. Rows that edit s
 
 ### 6. Decide release at the close
 
-Record the release call as open when the round starts, and decide it at the close from what landed. The lead brings a lean (nothing; a tag; a tag with notes), and forge's Land and `/pb-release` carry it out, each step gated. A lean toward a tag runs forge's code-review on the round's range first, since an open call only offered it. Nothing means the round owes no release: its cursor closes after the last merge or push (forge's "the merge if not"), and a later release that ships these changes is its own deliverable.
+Record the release call as open when the round starts, and decide it at the close from what landed. The lead brings a lean (nothing; a tag; a tag with notes), and forge's Land and `/pb-release` carry it out, each step gated. A lean toward a tag runs forge's finders on the release range, last tag to HEAD, first. Nothing means the round owes no release: its cursor closes after the last merge or push (forge's "the merge if not"), and a later release that ships these changes is its own deliverable.
 
 ### 7. Run the falsifier, report, stop
 
