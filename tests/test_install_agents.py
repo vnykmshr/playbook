@@ -89,9 +89,10 @@ def test_every_command_gets_a_stub_both_readers_accept(home: Path):
         assert not stub.is_symlink() and not stub.parent.is_symlink(), "Codex ignores a linked SKILL.md"
         assert len(stub.read_bytes()) < 8000, f"{name}: Codex cuts a named skill at 8,000 bytes"
         meta = yaml.safe_load(stub.read_text().split("---\n")[1])
-        title = yaml.safe_load(command.read_text().split("---\n")[1])["title"]
-        assert meta == {"name": name, "description": title}
-        assert title.strip(), f"{name}: a skill without a description is not loaded"
+        front = yaml.safe_load(command.read_text().split("---\n")[1])
+        text = front.get("summary") or front["title"]
+        assert meta == {"name": name, "description": text}
+        assert text.strip(), f"{name}: a skill without a description is not loaded"
         assert Path(source(home, name)) == command
         assert "Read that file in full, then follow it. Words after the command name are its arguments." in stub.read_text()
 
@@ -117,6 +118,18 @@ def test_retired_command_is_pruned_and_a_new_title_arrives(repo: Path, home: Pat
 
     assert names(home) == ["pb-b", "pb-c"], out
     assert 'description: "New"' in (skills(home) / "pb-b" / "SKILL.md").read_text()
+
+
+def test_a_summary_is_the_description_and_the_body_is_never_read_for_one(repo: Path, home: Path):
+    core = repo / "commands" / "core"
+    _ = (core / "pb-a.md").write_text('---\ntitle: "T"\nsummary: "Says the job"\n---\n')
+    _ = (core / "pb-b.md").write_text('---\ntitle: "T"\n---\n```yaml\nsummary: "a sample"\n```\n')
+    _ = (core / "pb-c.md").write_text('no front matter\n---\ntitle: x\n')
+
+    _ = install(repo, home)
+
+    found = {n: (skills(home) / n / "SKILL.md").read_text().splitlines()[2] for n in names(home)}
+    assert found == {"pb-a": 'description: "Says the job"', "pb-b": 'description: "T"', "pb-c": "description: pb-c"}
 
 
 def test_what_the_user_put_there_survives_install_and_uninstall(repo: Path, home: Path, tmp_path: Path):

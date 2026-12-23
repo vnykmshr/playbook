@@ -46,18 +46,26 @@ stub_dir_taken() {
     ! stub_source "$1" >/dev/null
 }
 
+# front_field <command file> <key>: the value as written, from the front matter only.
+front_field() {
+    awk -v key="$2: " 'NR == 1 { if (!/^---[ \t\r]*$/) exit; next }
+        /^---[ \t\r]*$/ { exit }
+        index($0, key) == 1 { print substr($0, length(key) + 1); exit }' "$1"
+}
+
 # write_stub <command file> <stub dir>: replaced by rename, so a planted link is not written through.
 write_stub() {
-    local src="$1" dir="$2" name title tmp
+    local src="$1" dir="$2" name text tmp
     name=$(basename "$src" .md)
-    title=$(awk '/^title: /{sub(/^title: /, ""); print; exit}' "$src")
-    [ -n "$title" ] || title=$name
+    text=$(front_field "$src" summary)
+    [ -n "$text" ] || text=$(front_field "$src" title)
+    [ -n "$text" ] || text=$name
     mkdir -p "$dir"
     tmp=$(mktemp "$dir/.SKILL.XXXXXX")
     cat > "$tmp" <<STUB
 ---
 name: $name
-description: $title
+description: $text
 ---
 
 $STUB_MARK$src
