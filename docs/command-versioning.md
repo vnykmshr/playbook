@@ -153,8 +153,8 @@ A change to a command's body ships under a new version: PATCH for a fix, clarifi
 **Command version** (e.g., 1.1.0): Version of an individual command within that playbook
 
 They are independent:
-- Playbook releases every quarter (v2.10.0, v2.11.0, v2.12.0...)
-- Commands can update at any time (v1.0.0 → v1.1.0 can happen mid-quarter)
+- Playbook releases have no fixed schedule (v2.10.0, v2.11.0, v2.12.0...)
+- Commands can update at any time (v1.0.0 → v1.1.0 can happen between releases)
 - A command at v1.0.0 in playbook v2.11.0 hasn't changed since v2.10.0
 
 ---
