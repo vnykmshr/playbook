@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier. A lesson that recurs becomes a rule in CLAUDE.md. An omitted subagent model is the session's, not opus."
+version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier. A lesson that recurs becomes a rule in CLAUDE.md. An omitted subagent model is the session's, not opus. A subagent's finding is confirmed on the code before it is acted on."
 breaking_changes: []
 ---
 # Claude Code Orchestration
@@ -99,7 +99,7 @@ Delegation multiplies cost and time on small tasks. Delegate only large, genuine
 
 ### Output Discipline
 
-When a subagent returns a summary, **accept the summary as context**. Do not pipe raw tool output, diffs, or file dumps back into the main conversation unless verification explicitly requires it. Context is finite; delegation is the exchange; pay for it once, not twice.
+**Take the summary as the report; confirm on the code any finding you will act on.** Do not pipe raw tool output, diffs, or file dumps back into the main conversation unless verification explicitly requires it. Context is finite; delegation is the exchange; pay for it once, not twice.
 
 ### Size the Pass, Not the Agent
 
