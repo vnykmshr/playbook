@@ -6,9 +6,9 @@ difficulty: "intermediate"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-pause', 'pb-resume', 'pb-context', 'pb-claude-global', 'pb-evolve']
-last_reviewed: "2026-12-10"
+last_reviewed: "2026-12-23"
 version: "2.4.3"
-version_notes: "v2.4.3: On-demand memory is topic files linked from the index; the duplication greps match any version number or command count and say which hits are copies; running it before /pb-evolve is scoped to a playbook checkout or fork."
+version_notes: "v2.4.3: On-demand memory is topic files linked from the index; the duplication greps match any version number or command count, with a note on telling a copy; running it before /pb-evolve is scoped to a playbook checkout or fork."
 breaking_changes: ["pb-review-context merged into this command; use `--violations` mode instead"]
 ---
 # Context Layer Review & Hygiene

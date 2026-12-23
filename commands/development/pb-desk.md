@@ -153,7 +153,7 @@ Clone the desk into a scratch dir (a nested desk into `todos/<name>` of a scratc
 ## Related Commands
 
 - `/pb-pause` - Offers a desk when private state has no backup
-- `/pb-resume` - Resuming after a break, when the push check above runs
+- `/pb-resume` - Resuming after a break; run the push check above then
 - `/pb-secrets` - Where secrets live instead of a desk
 - `/pb-security` - The wider review a private repo does not replace
 
