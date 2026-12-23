@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
 last_reviewed: "2026-12-24"
 version: "1.1.2"
-version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks, .keystore and .ovpn files, and the sample covers id_rsa, id_dsa, id_ecdsa and id_ed25519. The audit also lists such files in history, non-ASCII paths included."
+version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys, not PuTTY or OpenVPN static keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks, .keystore and .ovpn files, and the sample covers id_rsa, id_dsa, id_ecdsa and id_ed25519. The audit also lists such files in history, whatever characters the path holds. The sample keeps SOPS files and .env.example."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -47,8 +47,8 @@ Check for files that should be gitignored:
 ```bash
 # Environment and secrets: tracked now, then in any commit a ref reaches
 names='\.env$|\.env\.|credentials|secrets|\.(pem|key|p12|pfx|ppk|jks|keystore|ovpn)$|id_(rsa|dsa|ecdsa|ed25519)'
-git -c core.quotePath=false ls-files | LC_ALL=C grep -iE "${names:?}"
-git -c core.quotePath=false log --all -m --name-only --format= | LC_ALL=C grep -iE "${names:?}" | LC_ALL=C sort -u
+git ls-files -z | tr '\0' '\n' | LC_ALL=C grep -iE "${names:?}"
+git log --all -m --name-only --format= -z | tr '\0' '\n' | LC_ALL=C grep -iE "${names:?}" | LC_ALL=C sort -u
 
 # Generated artifacts
 git ls-files | grep -E 'node_modules/|vendor/|dist/|build/|__pycache__|\.pyc$|\.class$'
@@ -340,6 +340,7 @@ Add missing patterns:
 # Secrets
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.p12
@@ -353,7 +354,8 @@ id_dsa
 id_ecdsa
 id_ed25519
 credentials.json
-secrets/
+secrets/*
+!secrets/*.enc.env
 
 # Generated
 node_modules/
@@ -482,7 +484,7 @@ Focus areas: [Areas to watch]
 
 | Task | Command |
 |------|---------|
-| Find tracked secrets | `git ls-files \| grep -E '\.env\|credentials'` |
+| Find tracked secrets | The first block of 1.1 |
 | Find large files | `find . -type f -size +1M -not -path "./.git/*"` |
 | List merged branches | `git branch --merged main` |
 | Delete merged branches | `git branch --merged main \| grep -v main \| xargs git branch -d` |

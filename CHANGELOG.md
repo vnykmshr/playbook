@@ -63,7 +63,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-preflight` v1.7.0.** Covers a canary a pre-commit hook refuses and a rollback older than GitHub's 30-day re-run limit.
 - **`/pb-release` v1.7.0.** A security line in release notes says what is enforced, never what is deferred.
 - **`/pb-review` v2.9.0.** A finding that names a class is searched for elsewhere, and new tests run once without CI's marker filter.
-- **`/pb-git-hygiene` v1.1.2.** A secret hook scans added lines only, and `core.hooksPath` can shadow installed hooks.
+- **`/pb-git-hygiene` v1.1.2.** A secret hook scans added lines only, and `core.hooksPath` can shadow installed hooks. Names two key formats gitleaks does not match.
 - **`/pb-evolve` v2.2.0.** Adds a prompt audit, and a full second read for notes rejected as a group.
 - **`/pb-think` v2.2.0 and `/pb-llm-guidelines` v1.4.2.** Refine mode is a checklist, not three scripted passes, and ideation has no option quota.
 - **`/pb-claude-project` v1.6.0.** A `## Custom (Manual)` line that is now false changes only on your yes.
@@ -93,7 +93,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-project` v1.6.0.** Stops when `.claude/CLAUDE.md` is a link to `AGENTS.md`, and leaves out Commands when `AGENTS.md` holds them.
 - **`/pb-claude-project` v1.6.0 and `/pb-claude-global` v2.15.0.** The checklist accepts a `## Custom (Manual)` line you approved changing.
 - **`/pb-git-hygiene` v1.1.2.** The pre-commit sample no longer blocks on a private key already in the file, and the `.gitignore` sample covers PuTTY keys.
-- **`/pb-git-hygiene` v1.1.2.** The audit finds key and secret files that were committed and later deleted, or whose path is not ASCII.
+- **`/pb-git-hygiene` v1.1.2.** The audit finds key and secret files that were committed and later deleted, or whose path git quotes. The `.gitignore` sample no longer ignores SOPS files or `.env.example`.
 - **`/pb-secrets` v1.1.1.** The `.gitignore` sample covers every `.env.*` file but `.env.example`.
 - **`/pb-desk` v1.1.0, `/pb-git-hygiene` v1.1.2 and `/pb-secrets` v1.1.1.** The key-file lists cover `.p12`, `.pfx`, `.ppk`, `.jks`, `.keystore` and `.ovpn`, and the `.gitignore` samples cover `id_rsa`, `id_dsa`, `id_ecdsa` and `id_ed25519`.
 - **`/pb-think` v2.2.0.** The ideation sample no longer asks for 15 options.
