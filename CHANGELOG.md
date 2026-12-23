@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-orchestration` v1.7.0.** A subagent's finding is confirmed on the code before it is acted on.
 - **`/pb-claude-global` v2.15.0 and `/pb-claude-orchestration` v1.7.0.** The Haiku tier covers classification and extraction.
 - **`/pb-claude-global` v2.15.0.** No longer asks for a monthly regeneration.
+- **`/pb-handcraft` v1.7.0.** A lens exit asks whether the check ran, not whether it caught something.
 
 ### Fixed
 

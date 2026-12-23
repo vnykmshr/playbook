@@ -6,9 +6,9 @@ difficulty: "intermediate"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-voice', 'pb-review', 'pb-linus-agent', 'pb-commit', 'pb-llm-guidelines']
-last_reviewed: "2026-11-05"
-version: "1.6.1"
-version_notes: "v1.6.1: Lens 6 says text drafted after the pass is checked by the step that drafts it. The Integration section is gone."
+last_reviewed: "2026-12-23"
+version: "1.7.0"
+version_notes: "v1.7.0: Each lens exit asks whether the pass ran and only failing text changed, not whether it caught something."
 breaking_changes: []
 ---
 # AI Output Quality Gate
@@ -140,7 +140,7 @@ Read every line looking for machine patterns. If a line makes you think "a human
 - PR template-header boilerplate (`## Changes` / `## Motivation` / `## Testing`) on a small change
 - Attribution trailers (`Co-Authored-By`, `🤖 Generated with`); strip per the GitHub Artifact Register
 
-**Exit:** Did the voice pass run on the prose, and did you flag at least one code/comment tell you initially overlooked? (Fails when you skip the voice pass, or when you've read so much AI output you've normalized the patterns.) Say in the record whether the voice pass ran inline or as `/pb-voice`.
+**Exit:** Did the voice pass run on the prose, and did you check the code and comments against the lists above, changing only what failed? (Fails when you skip the voice pass, or when you've read so much AI output you've normalized the patterns.) Say in the record whether the voice pass ran inline or as `/pb-voice`.
 
 ### Lens 3: Bloat Check
 
@@ -158,7 +158,7 @@ Remove anything that doesn't earn its place.
 
 **The structure test:** scan section openings. If the voice pass flagged repeated section anatomy or uniform structure (voice Cat 2), verify you broke at least one section's rhythm. Uniform structure is bloat regardless of who (or what) wrote it.
 
-**Exit:** Did you remove anything, or did everything earn its place on first pass? (Fails when attachment to your own prose makes every line feel load-bearing.)
+**Exit:** Did you run the test on every line, and cut only what failed it? (Fails when attachment to your own prose makes every line feel load-bearing.)
 
 ### Lens 4: Clipping Check
 
@@ -190,7 +190,7 @@ The reader built the system. Don't explain their code, their spec, their domain,
 
 **Why it matters:** Reviewer text that explains a maintainer's own system back reads as outsider, AI-assisted, or condescending, even when factually correct. The strongest review comments show the bug, the proof, and the fix without restating what the reader built.
 
-**Exit:** Did you cut anything that explained the reader's domain back to them? (Fails when you assume the reader needs context you'd find condescending if roles were reversed.)
+**Exit:** Did you run the test on every sentence that explains, and cut only what failed it? (Fails when you assume the reader needs context you'd find condescending if roles were reversed.)
 
 ### Lens 6: Register Check
 
@@ -230,7 +230,7 @@ If it sounds like a press release, rewrite until it sounds like a person.
 
 **For conversational artifacts (PR/issue comments, emails, Slack):** beyond spoken rhythm, check the shape. Does it read like someone typed this live, or like a generated review artifact with section headers and bullet padding? Scene-setter up front, specific pointers, flowing prose. Structured submissions (GHSA fields, VRP forms) skip this sub-check: required sections drive their shape.
 
-**Exit:** Did reading aloud catch something silent reading skipped? (Fails when you mutter instead of reading aloud: whispering is still silent reading.)
+**Exit:** Did you read the whole output aloud, and change only what failed? (Fails when you mutter instead of reading aloud: whispering is still silent reading.)
 
 ### Final Re-Read
 
