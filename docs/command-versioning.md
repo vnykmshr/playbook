@@ -141,9 +141,9 @@ Commands are versioned:
 
 A change to a command's body ships under a new version: PATCH for a fix, clarification or link change, the levels above otherwise. The body is everything after the front matter's closing `---`, blank lines aside. `test_body_change_carries_version_bump` checks every command against the last tag, working tree included.
 
-**One bump per release.** A command's version moves at most once between two playbook tags. The first commit to touch a command after a tag sets the version it ships at; later commits before the next tag amend that version's `version_notes` and carry their own CHANGELOG line instead of minting another number. Plan the level at the first bump: a later change that needs a higher level waits for the next tag. `test_one_version_bump_per_command_per_window` enforces the count, and the changelog guard fires on a `version_notes` change as well as a bump.
+**One bump per release.** A command's version moves at most once between two playbook tags. The first commit to touch a command after a tag sets the version it ships at; later commits before the next tag amend that version's `version_notes` and carry their own CHANGELOG line instead of minting another number. Plan the level at the first bump: a later change that needs a higher level raises the unreleased version to that level. `test_one_version_bump_per_command_per_window` compares each command with the last tag and passes a new command, an unchanged version, or exactly one step up; and the changelog guard fires on a `version_notes` change as well as a bump.
 
-**Pulling a change out.** If a command was bumped only for a change later pulled from the release, rebuild the unpushed range without the change; a forward revert leaves a second version change in the same release. Once pushed, revert the body only and drop its words from `version_notes`; the version stays.
+**Pulling a change out.** If a command was bumped only for a change later pulled from the release, revert the version with it: the commit takes its CHANGELOG line out and sets `last_reviewed`. If other changes share the bump, revert the body only and drop its words from `version_notes`.
 
 ---
 

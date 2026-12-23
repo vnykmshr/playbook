@@ -249,6 +249,16 @@ def commands_changed_since_tag() -> list[tuple[str, str | None, str]]:
     return changed
 
 
+def one_step(before: str | None, after: str | None) -> bool:
+    """True for a new command, an unchanged version, or one patch, minor or major step up."""
+    if before is None or before == after:
+        return True
+    if after is None:
+        return False
+    major, minor, patch = map(int, before.split("."))
+    return after in (f"{major}.{minor}.{patch + 1}", f"{major}.{minor + 1}.0", f"{major + 1}.0.0")
+
+
 def dash_count(text: str) -> int:
     """Spaced double hyphens (` -- `) in rendered prose; code blocks, code spans and front matter are exempt."""
     return sum(line.count(" -- ") for line in md_read.prose_text(split_front_matter(text)[1]))
@@ -512,16 +522,23 @@ class TestChangelogLandsWithChange:
             + "\nThe changelog line belongs in the same commit as the change."
         )
 
+    @pytest.mark.parametrize("before, after, ok", [
+        (None, "1.0.0", True), ("1.2.3", "1.2.3", True), ("1.2.3", "1.2.4", True), ("1.2.3", "1.3.0", True),
+        ("1.2.3", "2.0.0", True), ("1.9.0", "1.10.0", True), ("1.2.3", "1.2.5", False), ("1.2.3", "1.3.1", False),
+        ("1.2.3", "1.4.0", False), ("1.2.3", "3.0.0", False), ("1.2.3", "1.2.2", False), ("1.2.3", None, False),
+    ])
+    def test_one_step(self, before: str | None, after: str | None, ok: bool):
+        assert one_step(before, after) is ok
+
     def test_one_version_bump_per_command_per_window(self):
-        bumps: dict[str, list[str]] = {}
-        for sha, _touched, bumped, _noted in window_version_changes():
-            for f in bumped:
-                bumps.setdefault(f, []).append(sha)
-        repeated = {f: shas for f, shas in bumps.items() if len(shas) > 1}
-        assert not repeated, (
-            "Commands bumped more than once since the last tag:\n  "
-            + "\n  ".join(f"{f}: {', '.join(s)}" for f, s in sorted(repeated.items()))
-            + "\nAmend the unreleased version's version_notes instead of minting another."
+        steps = {
+            path: (front_matter_field(before, "version") if before else None, front_matter_field(after, "version"))
+            for path, before, after in commands_changed_since_tag()
+        }
+        wrong = {path: step for path, step in steps.items() if not one_step(*step)}
+        assert not wrong, (
+            f"Commands not exactly one version step above {last_tag()}: {wrong}. "
+            "Amend the unreleased version's version_notes, or raise it to the level the change needs."
         )
 
 

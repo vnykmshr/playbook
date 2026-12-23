@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-review-incoming` v1.3.1.** Reverting an unpushed batch is no longer called free.
 - **`/pb-threat-hunt` v1.2.2.** No em dashes in the workflow, methodology or report template.
 - **Versioning guide.** Playbook releases have no fixed schedule.
+- **Versioning guide.** A later change in the same release can raise a command's unreleased version.
 - **Changelog and FAQ.** The playbook release number is no longer described as SemVer.
 - **`/pb-preflight` v1.7.0.** The comparison before a deploy no longer fills a caching host with the old content.
 - **`/pb-claude-orchestration` v1.7.0.** Work given to a cheaper model comes back with the command it ran and its result.
