@@ -247,7 +247,7 @@ Pre-built command sequences for common development scenarios. Each recipe links 
 ```
 1. /pb-pause
    └─ Commit or stash current work
-   └─ Push to remote
+   └─ Offer the push
    └─ Update tracker (if applicable)
    └─ Write pause notes (todos/pause-notes.md)
 ```
@@ -258,7 +258,7 @@ Pre-built command sequences for common development scenarios. Each recipe links 
 1. /pb-resume
    └─ git status, git log (current state)
    └─ Read pause notes
-   └─ Sync with main (git fetch, rebase)
+   └─ Sync with main (git fetch; propose the rebase)
    └─ Verify environment (make dev, make test)
 
 2. /pb-what-next (if unsure)
@@ -269,7 +269,7 @@ Pre-built command sequences for common development scenarios. Each recipe links 
 
 **Before switching:**
 - [ ] Work committed or stashed
-- [ ] Pushed to remote
+- [ ] Push offered
 - [ ] Pause notes written
 
 **When returning:**
