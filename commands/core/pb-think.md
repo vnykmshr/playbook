@@ -6,7 +6,7 @@ difficulty: "beginner"
 model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-preamble', 'pb-design-rules', 'pb-plan', 'pb-adr', 'pb-debug']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "2.2.0"
 version_notes: "v2.2.0: No option or weak-point quotas and no scripted draft, critique and rewrite passes; the critique checklist stays. The ideation sample no longer runs to 15."
 breaking_changes: []
@@ -89,7 +89,7 @@ For ideation requests:
 3. **Invert the question** - What's the opposite approach?
 4. **Cross-pollinate** - What would another domain do here?
 5. **Defer judgment** - No "but that won't work" during generation
-6. **Surface non-obvious** - Force at least 3 unexpected angles
+6. **Surface non-obvious** - Look for unexpected angles
 
 Do not converge prematurely. Do not evaluate while generating. Push past the first ideas to find the interesting ones.
 
@@ -668,7 +668,7 @@ Use judgment. Default to appropriate mode for substantive queries.
 |-------|------------|
 | Stop at 3-5 safe options | Push past them, wild ones included |
 | Evaluate while generating | Generate fully, then cluster |
-| Only list obvious answers | Force 3+ non-obvious via lenses |
+| Only list obvious answers | Use the lenses to reach the non-obvious ones |
 
 ### Synthesize Mode
 
