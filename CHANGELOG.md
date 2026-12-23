@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`scripts/install.sh`.** A failed or interrupted update keeps the installed gate hook, and the skip message for an edited copy no longer says to move it aside.
 - **`scripts/uninstall.sh`.** Says to remove the settings entry for the gate hook before its copy.
 - **`/pb-claude-project` v1.6.0.** Imports a root `AGENTS.md`, which Claude Code stops reading once a CLAUDE.md exists.
+- **`/pb-claude-orchestration` v1.7.0.** An omitted subagent model inherits the session's.
 
 ## [v2.39.0] - 2026-12-23
 

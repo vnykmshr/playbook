@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier. A lesson that recurs becomes a rule in CLAUDE.md."
+version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier. A lesson that recurs becomes a rule in CLAUDE.md. An omitted subagent model is the session's, not opus."
 breaking_changes: []
 ---
 # Claude Code Orchestration
@@ -126,7 +126,8 @@ A subagent's brief names what the subagent may create besides its result (a work
 ```
 model: "haiku"   → Explore agents, file search, grep
 model: "sonnet"  → Code writing, analysis, standard reviews
-(default/opus)   → Planning, architecture, complex analysis
+model: "opus"    → Planning, architecture, complex analysis
+(omitted)        → the agent definition's model, else the session's
 ```
 
 ---
