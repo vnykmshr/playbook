@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-global` v2.15.0 and `/pb-claude-orchestration` v1.7.0.** The Haiku tier covers classification and extraction.
 - **`/pb-claude-global` v2.15.0.** No longer asks for a monthly regeneration.
 - **`/pb-handcraft` v1.7.0.** A lens exit asks whether the check ran, not whether it caught something.
+- **Nine commands** (`/pb-commit` v2.4.1, `/pb-cycle` v1.3.1, `/pb-forge` v1.12.0, `/pb-plan` v2.2.2, `/pb-review` v2.9.0, `/pb-settle` v1.3.0, `/pb-sketch` v1.1.2, `/pb-spec` v1.2.3, `/pb-start` v2.3.4). Advice for other tools lives in `docs/using-with-other-tools.md` only.
 
 ### Fixed
 

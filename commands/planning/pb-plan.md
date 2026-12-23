@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-sketch', 'pb-spec', 'pb-adr', 'pb-start', 'pb-todo-implement']
-last_reviewed: "2026-12-10"
-version: "2.2.1"
-version_notes: "v2.2.1: Spaced double hyphens replaced. The gitignore note applies to any planning artifacts."
+last_reviewed: "2026-12-23"
+version: "2.2.2"
+version_notes: "v2.2.2: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
 breaking_changes:
   - "Content moved out of this file. /pb-plan no longer contains Phase 1-4 framework; it orchestrates /pb-sketch and /pb-spec. Direct readers looking for the discovery/analysis framework: see /pb-sketch. Direct readers looking for scope-lock/release-doc templates: see /pb-spec."
 ---
@@ -18,7 +18,7 @@ breaking_changes:
 
 **Resource Hint:** opus - Architect-tier reasoning required by both sub-skills.
 
-**Tool-agnostic:** This wrapper works with any tool. Claude Code users invoke as `/pb-plan`. Using another tool? Read the two sub-skills directly and sequence them yourself.
+**Tool-agnostic:** This wrapper works with any tool. Claude Code users invoke as `/pb-plan`.
 
 ---
 

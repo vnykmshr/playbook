@@ -8,7 +8,7 @@ execution_pattern: "automatic"
 related_commands: ['pb-start', 'pb-preferences', 'pb-commit', 'pb-pr']
 last_reviewed: "2026-12-23"
 version: "2.9.0"
-version_notes: "v2.9.0: The sample defers a docs gap, not untested failure paths, and its commit has a subject only."
+version_notes: "v2.9.0: The sample defers a docs gap, not untested failure paths, and its commit has a subject only. No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
 breaking_changes: []
 ---
 # Automated Quality Gate
@@ -25,7 +25,7 @@ Run this after you finish coding. System analyzes what you built, applies your e
 
 Feedback is prose: what matters and why, not a diagnostic checklist.
 
-**Tool-agnostic:** The quality gate principles (verify outcomes, check code quality, run tests, address feedback) work with any development tool. Claude Code users invoke as `/pb-review`. Using another tool? Read this file as Markdown for the checklist and process. Adapt the execution to your tool. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) for examples.
+**Tool-agnostic:** The quality gate principles (verify outcomes, check code quality, run tests, address feedback) work with any development tool. Claude Code users invoke as `/pb-review`. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) for examples.
 
 ---
 

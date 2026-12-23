@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-resume', 'pb-forge', 'pb-huddle', 'pb-evolve', 'pb-review-hygiene']
 last_reviewed: "2026-12-23"
 version: "1.3.0"
-version_notes: "v1.3.0: A row that arrives after the vet is vetted before the stop; one that arrives after the stop goes to the next round, listed in the pause notes."
+version_notes: "v1.3.0: A row that arrives after the vet is vetted before the stop; one that arrives after the stop goes to the next round, listed in the pause notes. No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
 breaking_changes: []
 ---
 # Settle Leftovers to a Clean Baseline
@@ -16,8 +16,6 @@ breaking_changes: []
 `/pb-settle` works down what earlier sessions left behind: recap findings, notes left for this project, open proposals, stale plans, pending PRs and pins. It rules on each item, lands the small ones now, gives the rest a durable home, and stops at a stated clean baseline before new work starts. It runs after `/pb-resume`, never inside it: resume rebuilds context and proposes; settling the list is a separate decision.
 
 **Resource Hint:** opus - rulings on mixed items, a lead's vet, and a release call.
-
-**Tool-agnostic:** Claude Code users invoke as `/pb-settle`. Using another tool? Read this file and run the steps by hand; the round's record is a plain markdown file.
 
 ---
 

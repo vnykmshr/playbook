@@ -6,9 +6,9 @@ difficulty: "intermediate"
 model_hint: "sonnet"
 execution_pattern: "interactive"
 related_commands: ['pb-review', 'pb-pr', 'pb-pause', 'pb-resume', 'pb-plan']
-last_reviewed: "2026-11-06"
-version: "2.3.3"
-version_notes: "v2.3.3: The ritual is README's: /pb-start, code, /pb-review (which commits), /pb-pr; /pb-commit is the manual path. The size signal sets review depth and is not /pb-guide's change tier; Related lists /pb-pr in place of /pb-commit."
+last_reviewed: "2026-12-23"
+version: "2.3.4"
+version_notes: "v2.3.4: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
 breaking_changes: ["Replaced detailed pre-start checklist with 3-4 adaptive scope questions. Old commands pb-cycle/pb-review-code merged into /pb-review. See MIGRATION section."]
 ---
 # Start Development Work
@@ -21,7 +21,7 @@ Begin work on a feature, bug fix, or enhancement. Establishes scope through adap
 
 **Resource Hint:** sonnet - Scope detection and branch setup
 
-**Tool-agnostic:** This command works with any development tool or agentic assistant. Claude Code users invoke as `/pb-start`. Using another tool? Read this file as Markdown and work through the phases with your tool. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) for adaptation examples.
+**Tool-agnostic:** This command works with any development tool or agentic assistant. Claude Code users invoke as `/pb-start`. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) for adaptation examples.
 
 ---
 

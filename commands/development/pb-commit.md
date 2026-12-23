@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "automatic"
 related_commands: ['pb-review', 'pb-start', 'pb-pr']
-last_reviewed: "2026-11-05"
-version: "2.4.0"
-version_notes: "v2.4.0: Message Register points to the register instead of restating a body length, and checks the drafted message before committing. Mindset added. The ritual line ends at /pb-pr, as README's does; the Integration section and the footer's stale version are gone."
+last_reviewed: "2026-12-23"
+version: "2.4.1"
+version_notes: "v2.4.1: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
 breaking_changes: []
 ---
 # Commit (Usually Automatic)
@@ -17,7 +17,7 @@ breaking_changes: []
 
 **Resource Hint:** sonnet - Commit message drafting with context-aware summaries and bisectable splitting guidance.
 
-**Tool-agnostic:** This command documents commit discipline (atomic, clear messages) that works with any version control system. Claude Code users invoke as `/pb-commit`. Using another tool? Read this file as Markdown for commit principles and message format. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) for how to adapt the ritual.
+**Tool-agnostic:** This command documents commit discipline (atomic, clear messages) that works with any version control system. Claude Code users invoke as `/pb-commit`. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) for how to adapt the ritual.
 
 **Usually:** `/pb-review` auto-commits when all passes. You get a notification.
 

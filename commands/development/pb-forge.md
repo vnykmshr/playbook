@@ -7,8 +7,8 @@ model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-23"
-version: "1.11.0"
-version_notes: "v1.11.0: The vet saves each TAKE's tested replacement text as a diff under todos/ with its rulings. For a release, every finder reads the range from the last tag; before the cut is committed, the cut and notes are read as /pb-release Steps 2.1 and 2.4 say and the PR title against the same range, which with handcraft and the register check is the gate for a release-docs commit; Land names /pb-release. A diff that changes how a network service takes input gets a /pb-tavis-security pass, run for a release and offered otherwise. A re-review round's vet lands under the user's confirmation at the first vet stop unless the user held re-review back, and stops again only at the cap, on a re-review range whose diff is empty, on a tree change no TAKE explains, on a design question or an instrument change, or on a vet ruling that reverses or narrows a ruling the user made. An arc that starts at Execute (--arc build) still stops at Execute→Self-gate. The rule for pulling a versioned change out of a release now lives in docs/command-versioning.md. Closing the cursor repoints each file a later session reads to find open work, ignored files included; archives keep their paths. Evidence a record cites from a worktree or scratch directory is copied under todos/. A TAKE that claims something about every output of a command or search, or says what a script or tool does or gives steps that run one, is checked against every output or every path the claim crosses; running the text's own steps is a sample. When the deliverable names published surfaces, Land checks whether each carries the change and states how it gets it. The vet removes its scratch worktree once the diff is saved in the main checkout's todos/. Code-review runs from a fresh agent that wrote none of the change, briefed with the commit ranges only, and so does each re-review round, on the fixes. Fix commits the TAKEs, each commit passing the project's tests, and no longer offers the --no-auto-commit hold; a TAKE with nothing to commit is read at signoff. The after-Land list names notes left in other projects' inboxes."
+version: "1.12.0"
+version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -16,8 +16,6 @@ breaking_changes: []
 `/pb-forge` drives one deliverable to its next stage and runs it: the executing twin of `/pb-what-next`. Where what-next tells you which command to run, forge runs it, remembers where you are in the arc, and stops where you need to decide.
 
 **Resource Hint:** opus - judgment at the seams (genuine fork? execute done? finding real?) plus orchestration of architect-tier sub-skills.
-
-**Tool-agnostic:** Claude Code users invoke as `/pb-forge`. Using another tool? Read this file and drive the stages yourself; the arc cursor is a plain markdown file you can keep by hand.
 
 ---
 
