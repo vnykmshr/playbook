@@ -69,7 +69,7 @@ Run all three thinking phases in sequence:
 **Directive for full cycle:**
 1. Diverge first
 2. Cluster and find patterns
-3. Spotlight 2-3 most interesting
+3. Spotlight the most interesting
 4. Synthesize into coherent recommendation
 5. Refine through internal critique
 6. Deliver polished, actionable output
@@ -188,7 +188,7 @@ Group options into 3-5 themes or strategic approaches:
 
 #### Phase 3: Spotlight
 
-Identify 2-3 non-obvious options worth deeper exploration:
+Identify the non-obvious options worth deeper exploration:
 
 ```
 **Worth exploring:**
