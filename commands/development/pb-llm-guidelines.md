@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "reference"
 related_commands: ['pb-preamble', 'pb-design-rules', 'pb-handcraft', 'pb-start', 'pb-forge']
-last_reviewed: "2026-12-10"
-version: "1.4.1"
-version_notes: "v1.4.1: Rules are stated without the incidents behind them."
+last_reviewed: "2026-12-23"
+version: "1.4.2"
+version_notes: "v1.4.2: The /pb-think pointer names no option quota."
 breaking_changes: []
 ---
 # LLM Coding Guidelines
@@ -40,7 +40,7 @@ Before implementing:
 - If a simpler approach exists, say so. Push back when warranted.
 - If something is unclear, stop. Name what's confusing. Ask.
 
-**Playbook coverage:** `/pb-preamble` (challenge assumptions, critical peer), `/pb-think` (ideate 10+ options before converging), `/pb-sketch` (enumerate decision forks, recommend don't decide), `/pb-start` (scope questions surface assumptions).
+**Playbook coverage:** `/pb-preamble` (challenge assumptions, critical peer), `/pb-think` (ideate options before converging), `/pb-sketch` (enumerate decision forks, recommend don't decide), `/pb-start` (scope questions surface assumptions).
 
 ---
 

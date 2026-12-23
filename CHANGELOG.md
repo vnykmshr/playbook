@@ -62,6 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-review` v2.9.0.** A finding that names a class is searched for elsewhere, and new tests run once without CI's marker filter.
 - **`/pb-git-hygiene` v1.1.2.** A secret hook scans added lines only, and `core.hooksPath` can shadow installed hooks.
 - **`/pb-evolve` v2.2.0.** Adds a prompt audit, and a full second read for notes rejected as a group.
+- **`/pb-think` v2.2.0 and `/pb-llm-guidelines` v1.4.2.** Refine mode is a checklist, not three scripted passes, and ideation has no option quota.
 
 ### Fixed
 

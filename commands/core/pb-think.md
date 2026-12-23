@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-preamble', 'pb-design-rules', 'pb-plan', 'pb-adr', 'pb-debug']
-last_reviewed: "2026-04-17"
-version: "2.1.0"
-version_notes: "v2.20.0: model_hint sonnet → opus; deep structured thinking is Architect-tier work"
+last_reviewed: "2026-12-23"
+version: "2.2.0"
+version_notes: "v2.2.0: No option or weak-point quotas and no scripted draft, critique and rewrite passes; the critique checklist stays."
 breaking_changes: []
 ---
 # Deep Problem Solving (Structured Thinking)
@@ -67,7 +67,7 @@ Run all three thinking phases in sequence:
 ```
 
 **Directive for full cycle:**
-1. Diverge first (10+ options)
+1. Diverge first
 2. Cluster and find patterns
 3. Spotlight 2-3 most interesting
 4. Synthesize into coherent recommendation
@@ -84,7 +84,7 @@ Explore possibilities through structured divergent thinking. Generate options be
 
 For ideation requests:
 
-1. **Diverge first** - Generate 10+ options before evaluating any
+1. **Diverge first** - Generate options before evaluating any
 2. **Explore adjacent space** - What's near the obvious answers?
 3. **Invert the question** - What's the opposite approach?
 4. **Cross-pollinate** - What would another domain do here?
@@ -161,7 +161,7 @@ Break it apart:
 
 #### Phase 1: Rapid Generation
 
-List 10-15+ options. One line each. No evaluation, no caveats, no "but."
+List the options, one line each. No evaluation, no caveats, no "but."
 
 ```
 1. [Option]
@@ -504,29 +504,13 @@ Instrument onboarding steps with detailed analytics before redesigning. Need dat
 
 ## Mode: Refine (Convergent)
 
-Process through internal draft-critique-refine cycles before responding. Deliver expert-quality answers without user re-prompting.
+Deliver an expert-quality answer without user re-prompting.
 
 ### Directive
 
-For each query requiring refinement:
+Check the answer against the list below, fix what fails, and respond once with the final version. Do not ask for permission to iterate, and do not show intermediate passes.
 
-1. **Draft internally** - Generate initial response
-2. **Critique internally** - Red-team your own draft ruthlessly
-3. **Refine internally** - Rewrite to expert standard
-4. **Deliver final only** - User sees polished output, not iterations
-
-Do not ask for permission to iterate. Do not show intermediate passes. Think deeply, refine thoroughly, respond once.
-
-### Internal Pass 1: Draft
-
-Generate a working response:
-- Answer the question directly
-- Include relevant context
-- Don't overthink - this is raw material
-
-### Internal Pass 2: Critique
-
-Red-team your draft. Check each dimension:
+### Critique Checklist
 
 #### Alignment
 - What did they actually ask?
@@ -534,7 +518,7 @@ Red-team your draft. Check each dimension:
 - Any mismatch?
 
 #### Weaknesses
-Identify the 5 weakest points. Be specific:
+Name each weak point. Be specific:
 ```
 WEAK: "consider various factors" - vague, no specifics
 WEAK: "this can help" - passive, no mechanism explained
@@ -559,7 +543,7 @@ Where could this be:
 - Impractical (won't work in reality)
 
 #### AI Patterns
-Detect and plan to fix:
+Detect and fix:
 
 | Pattern | Example | Fix |
 |---------|---------|-----|
@@ -570,14 +554,7 @@ Detect and plan to fix:
 | Over-explanation | Defining obvious terms | Skip |
 | Excessive caveats | "However, it depends..." | Be direct |
 
-#### Rewrite Plan
-- What to cut
-- What to add
-- What to restructure
-
-### Internal Pass 3: Refine
-
-Rewrite to publication-grade:
+### What the Answer Holds
 
 1. **Direct answer first** - 1-2 sentences, no preamble
 
@@ -608,15 +585,10 @@ Rewrite to publication-grade:
 
 **User query:** "How should I structure error handling in a Go service?"
 
-**Internal Pass 1:** Draft covering error wrapping, sentinel errors, panic/recover...
-
-**Internal Pass 2:** Critique finds:
+**The checklist finds:**
 - Weakness: "consider using errors.Is" is vague - needs code example
 - Gap: Didn't cover structured logging of errors
 - AI tell: "Let's explore..." opener - delete
-- Rewrite plan: Lead with the pattern, add code, include pitfalls
-
-**Internal Pass 3:** Refine to tight, example-driven response
 
 **Delivered response:** (final only - polished, specific, actionable)
 
@@ -695,7 +667,7 @@ Use judgment. Default to appropriate mode for substantive queries.
 
 | Don't | Do Instead |
 |-------|------------|
-| Stop at 3-5 safe options | Push to 10+ including wild ones |
+| Stop at 3-5 safe options | Push past them, wild ones included |
 | Evaluate while generating | Generate fully, then cluster |
 | Only list obvious answers | Force 3+ non-obvious via lenses |
 
