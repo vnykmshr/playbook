@@ -7,8 +7,8 @@ model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-security', 'pb-secrets', 'pb-hardening', 'pb-incident', 'pb-debug']
 last_reviewed: "2026-12-23"
-version: "1.2.1"
-version_notes: "v1.2.1: Key judgment calls name Go for stdlib findings and cover any debug logging the project documents as intentional. The config-drift sweep prints no value from .env, flags empty and missing keys, and names a file it cannot read."
+version: "1.2.2"
+version_notes: "v1.2.2: The per-finding template uses no em dashes."
 breaking_changes: []
 ---
 # Security Threat Hunt: Deep Audit Methodology
@@ -341,13 +341,13 @@ Structure each finding so a reviewer can understand the risk without redoing the
 **Per-finding template:**
 
 ```
-### [Severity] — [One-line title]
+### [Severity]: [One-line title]
 
 **Location:** [file:line]
 **Input:** [what attacker controls]
 **Decision path:** [input → validation → processing → sink]
 **Exploit scenario:** [concrete inputs → wrong output/crash]
-**Current mitigation:** [if any — why it's insufficient]
+**Current mitigation:** [if any, and why it's insufficient]
 **Recommended fix:** [specific, at the nearest boundary]
 ```
 

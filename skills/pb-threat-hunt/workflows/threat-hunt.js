@@ -1,11 +1,11 @@
-// threat-hunt.js — Executable security threat hunt workflow
+// threat-hunt.js: Executable security threat hunt workflow
 //
 // Drives the automated phases of /pb-threat-hunt. Stops for manual judgment
 // at scoping, provider boundaries, and fix application. Human auditor owns
 // the decisions; this script owns the mechanical coverage.
 //
 // CONVENTION: All schemas are var declarations at the top. Never inline
-// schema objects in agent() calls — the workflow parser is brittle with
+// schema objects in agent() calls: the workflow parser is brittle with
 // inline objects and error messages are unhelpful.
 //
 // Usage: invoke via /pb-threat-hunt skill, or load this script into a
@@ -140,12 +140,12 @@ phase('Pre-Hunt Sweeps')
 
 const preHunt = await agent(
   'Run the three Pre-Hunt Sweeps on this codebase:\n' +
-  '1. govulncheck ./... — known CVEs in Go dependencies\n' +
+  '1. govulncheck ./...: known CVEs in Go dependencies\n' +
   '2. Config drift: run the Config Drift command from references/methodology.md in the pb-threat-hunt skill, as written. ' +
   'It flags DEBUG=true, ENVIRONMENT=development, default credentials, empty keys and missing keys. Return only its output: key names from .env.example, DEBUG, ENVIRONMENT, flag words and a line count. ' +
   'Never print or return a value, a line, an error message or any other key name from .env, and do not open or search .env any other way. ' +
   'If you cannot find the command, set ran to false; if it cannot read a file, name the file in flags\n' +
-  '3. Supply-chain integrity — are CI actions SHA-pinned? Is go.sum committed?\n\n' +
+  '3. Supply-chain integrity: are CI actions SHA-pinned? Is go.sum committed?\n\n' +
   'Use ripgrep for the grep checks. Report each sweep result separately.\n' +
   'Do NOT skip govulncheck even if dependencies "look up to date."',
   { label: 'pre-hunt-sweeps', schema: PRE_HUNT_SCHEMA }
@@ -210,7 +210,7 @@ const searchResults = await parallel(
       `This is the "${pass.label}" pass of a security threat hunt.\n` +
       `For each hit, classify: needs-review (in a security boundary), likely-safe (test file, benchmark, non-security context), or unknown.\n\n` +
       `Minimum output: list every hit with file, line number, match text, and initial assessment.\n` +
-      `A 3-line output is a FAILED pass — you are missing hits. Review ALL matches.`,
+      `A 3-line output is a FAILED pass: you are missing hits. Review ALL matches.`,
       { label: `search:${pass.name}`, schema: { type: 'object', properties: { hits: { type: 'array', items: SEARCH_HIT_SCHEMA } }, required: ['hits'] } }
     )
   )
@@ -226,7 +226,7 @@ log(`${allHits.length} total hits, ${reviewHits.length} flagged for deep audit`)
 for (let i = 0; i < searchResults.length; i++) {
   const r = searchResults[i]
   if (r && r.hits.length < 3) {
-    log(`WARN: ${SEARCH_PASSES[i].label} returned only ${r.hits.length} hits — may be incomplete`)
+    log(`WARN: ${SEARCH_PASSES[i].label} returned only ${r.hits.length} hits, may be incomplete`)
   }
 }
 
@@ -262,20 +262,20 @@ var AUDIT_GROUPS = [
   },
 ]
 
-// Run deep audits in parallel — each agent reads focused files, no cross-contamination
+// Run deep audits in parallel: each agent reads focused files, no cross-contamination
 const auditResults = await parallel(
   AUDIT_GROUPS.map(group => () => {
     const groupHits = reviewHits.filter(group.hitFilter)
     if (groupHits.length === 0) {
-      log(`No hits for ${group.name} — skipping`)
+      log(`No hits for ${group.name}, skipping`)
       return { findings: [] }
     }
-    const hitList = groupHits.map(h => `${h.file}:${h.line} — ${h.match}`).join('\n')
+    const hitList = groupHits.map(h => `${h.file}:${h.line}: ${h.match}`).join('\n')
     return agent(
       `${group.prompt}\n\n` +
       `Here are the grep hits to investigate:\n${hitList}\n\n` +
       `For each confirmed or likely finding, provide: title, severity (Critical/High/Medium/Low/Info), location (file:line), input vector, decision path, exploit scenario, current mitigation if any, and recommended fix.\n\n` +
-      `Grep hits are clues, not conclusions — verify by reading the code. A hit may be safe. State why if you classify as false positive.`,
+      `Grep hits are clues, not conclusions: verify by reading the code. A hit may be safe. State why if you classify as false positive.`,
       { label: `audit:${group.name}`, schema: { type: 'object', properties: { findings: { type: 'array', items: DEEP_AUDIT_FINDING } }, required: ['findings'] } }
     )
   })
@@ -286,7 +286,7 @@ log(`${allFindings.length} findings from deep audit`)
 
 // Step-completion enforcement
 if (allFindings.length === 0 && reviewHits.length > 0) {
-  log('WARN: deep audit produced zero findings from non-zero review hits — possible completeness gap')
+  log('WARN: deep audit produced zero findings from non-zero review hits: possible completeness gap')
 }
 
 // --- Phase 3: Adversarial Verify ---
@@ -294,13 +294,13 @@ if (allFindings.length === 0 && reviewHits.length > 0) {
 phase('Adversarial Verify')
 
 if (allFindings.length > 0) {
-  // Scope Sweep gate — run first
+  // Scope Sweep gate: run first
   const scopeSweep = await agent(
     'Read the project\'s security documentation (docs/security.md, threat model if present, CLAUDE.md security boundaries, SECURITY.md).\n' +
     'For each finding listed below, check if the claimed vulnerability is already an accepted risk in these docs.\n' +
-    'Flag any finding whose vulnerability is a documented accepted risk — we should not waste verification time on it.\n\n' +
+    'Flag any finding whose vulnerability is a documented accepted risk: we should not waste verification time on it.\n\n' +
     'Findings to sweep:\n' +
-    allFindings.map((f, i) => `${i + 1}. [${f.severity}] ${f.title} — ${f.location}`).join('\n'),
+    allFindings.map((f, i) => `${i + 1}. [${f.severity}] ${f.title} (${f.location})`).join('\n'),
     { label: 'scope-sweep', schema: SCOPE_SWEEP_SCHEMA }
   )
 
@@ -372,7 +372,7 @@ if (allFindings.length > 0) {
   }
   log('')
   log('Manual steps remaining: Step 11 (report per-finding with the 6-field template) and Step 12 (fix conservatively with regression tests).')
-  log('Provider boundaries (Step 8) require manual judgment — OAuth, SAML, LDAP, KMS, DB.')
+  log('Provider boundaries (Step 8) require manual judgment: OAuth, SAML, LDAP, KMS, DB.')
 } else {
   log('No findings to verify.')
 }

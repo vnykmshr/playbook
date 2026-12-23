@@ -298,13 +298,13 @@ Structure each finding so a reviewer can understand the risk without redoing the
 **Per-finding template:**
 
 ```
-### [Severity] — [One-line title]
+### [Severity]: [One-line title]
 
 **Location:** [file:line]
 **Input:** [what attacker controls]
 **Decision path:** [input → validation → processing → sink]
 **Exploit scenario:** [concrete inputs → wrong output/crash]
-**Current mitigation:** [if any — why it's insufficient]
+**Current mitigation:** [if any, and why it's insufficient]
 **Recommended fix:** [specific, at the nearest boundary]
 ```
 

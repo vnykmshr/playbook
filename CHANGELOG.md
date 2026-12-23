@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`/pb-huddle` v1.12.0.** The fact-check reads a quote verbatim.
 - **`/pb-context-review` v2.4.4.** The memory index no longer lists a context diagram.
 - **`/pb-review-incoming` v1.3.1.** Reverting an unpushed batch publishes nothing; it is not called free.
+- **`/pb-threat-hunt` v1.2.2.** No em dashes in the workflow, methodology or report template.
 
 ## [v2.39.0] - 2026-12-23
 
