@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier."
+version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier. A lesson that recurs becomes a rule in CLAUDE.md."
 breaking_changes: []
 ---
 # Claude Code Orchestration
@@ -229,7 +229,7 @@ Continue    Record learning in auto-memory
 | Context approaching limit mid-task | Proactively compact, checkpoint state in files |
 | Playbook command produces unexpected output | Note in memory, suggest playbook update |
 | Model produces shallow reasoning | Raise effort first, then change tier; record the task type |
-| Repeated pattern across sessions | Extract to auto-memory for persistent learning |
+| Lesson that recurs across sessions | Make it a rule in CLAUDE.md, not MEMORY.md |
 | Stale information in MEMORY.md | Prune during session start, keep only current learnings |
 
 ### Suggesting Playbook Improvements
