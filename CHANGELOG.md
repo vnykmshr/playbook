@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [v2.40.0] - 2026-12-24
+
+v2.40.0 installs the commands for Codex and Pi, stops a long command from slipping past the gate hook, and gives every hotfix a review.
+
+**After upgrading:** `git pull`, re-run `scripts/install.sh` to update the gate hook, add `"onFailure": "block"` to its `settings.json` entry (Claude Code v2.1.295 or later), and regenerate the global CLAUDE.md with `/pb-claude-global`. If you keep a desk, copy `scripts/desk/lib.sh` into its `bin/` and run `bin/drill.sh`.
+
 ### Security
 
 - **Gate hook.** A long command no longer times the hook out, which let it through, and more `gh` and `wrangler` write and credential commands ask.
@@ -2335,6 +2341,7 @@ When releasing a new version:
 
 ---
 
+[v2.40.0]: https://github.com/vnykmshr/playbook/releases/tag/v2.40.0
 [v2.39.0]: https://github.com/vnykmshr/playbook/releases/tag/v2.39.0
 [v2.38.0]: https://github.com/vnykmshr/playbook/releases/tag/v2.38.0
 [v2.37.0]: https://github.com/vnykmshr/playbook/releases/tag/v2.37.0
