@@ -26,6 +26,8 @@ Codex, Pi and other tools that read `~/.agents/skills`:
 
 The `agents` target writes one small skill per command. Each names the command file in your clone, and the model reads that file when the skill starts, so keep the clone where it is. One install serves every tool that reads the folder.
 
+Pi shows the model 21 of the commands, which it can start from plain words ("review this for security"). Start any other by name with `/skill:pb-x`; the [command index](command-index.md) lists them all. Codex ignores the setting that hides them. If you installed from main before this list existed, run the install line again.
+
 - **Update:** after `git pull`, edited commands are live. Run the same install line again for new, renamed or retired ones, and after moving the clone. The Pi gate below is a copy: copy it again when a pull changes it.
 - **Uninstall:** `./scripts/uninstall.sh` clears both places. Folders the installer did not make are never replaced or removed.
 
