@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-forge` v1.12.0.** Four explanatory paragraphs removed; Resumption moved into The Arc Cursor.
 - **`/pb-forge` v1.12.0.** A fix no available machine can test goes to you marked unrun and lands on your yes.
 - **`/pb-forge` v1.12.0.** At the re-review cap, a fresh agent reads the last fix before the stop.
+- **`/pb-forge` v1.12.0.** Signoff is by a reviewer who wrote none of the text.
 
 ### Fixed
 

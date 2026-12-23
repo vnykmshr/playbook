@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop."
+version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -87,7 +87,7 @@ Stop when a vet takes nothing. At most two re-review rounds: if a third is neede
 
 | Sub-stage | What it checks | Trigger |
 |-----------|----------------|---------|
-| signoff | The vet's lead reads the diff against the vet record: every TAKE landed and nothing outside the rulings changed. Go, or reopen a named finding | A fix landed. If the vet took nothing, its record is the signoff |
+| signoff | A seat that wrote none of the text it signs reads the diff against the vet record: every TAKE landed and nothing outside the rulings changed. Go, or reopen a named finding | A fix landed. If the vet took nothing, its record is the signoff |
 
 **Belt-and-suspenders exit.** If the user stops at any sub-stage ("fix the code-review findings first"), forge records it as done in the cursor and the next as pending, by name. Re-invoking forge resumes at the pending sub-stage, not the start of Self-gate.
 
