@@ -4,7 +4,7 @@ Each case pipes the PreToolUse JSON Claude Code sends and asserts the matched
 label, so a hook that asks for another reason (jq missing) cannot pass a case.
 KNOWN_MISSES is the hook's gap list: each asserts "ask" under xfail(strict=True),
 so closing a gap fails until its entry is deleted. KNOWN_FALSE_POSITIVES is the
-reverse, asserting silence. Both lists only shrink.
+reverse, asserting silence.
 """
 import json
 import shutil
@@ -82,6 +82,45 @@ ASKS = [
     ("docker push img", "publish"),
     ("twine upload dist/*", "publish"),
     ("npx wrangler deploy", "worker deploy"),
+    ("gh release delete v1 --yes", "gh release delete"),
+    ("gh release delete-asset v1 a.zip", "gh release delete"),
+    ("gh release -R o/r delete v1", "gh release delete"),
+    ("gh -R o/r release delete v1", "gh release delete"),
+    ("gh release edit v1 --draft", "gh release write"),
+    ("gh release upload v1 a.zip", "gh release write"),
+    ("gh release new v1", "gh release write"),
+    ("gh pr new --fill", "gh pr/issue write"),
+    ("gh issue new", "gh pr/issue write"),
+    ("gh repo new x", "gh repo write"),
+    ("gh pr lock 3", "gh pr/issue write"),
+    ("gh issue lock 3", "gh pr/issue write"),
+    ("gh pr --repo o/r update-branch 3", "gh pr/issue write"),
+    ("gh repo unarchive o/r", "gh repo write"),
+    ("gh label create bug", "gh label create"),
+    ("gh label -R o/r delete bug --yes", "gh label/cache/project delete"),
+    ("gh --repo=o/r label create bug", "gh label create"),
+    ("gh cache delete --all", "gh label/cache/project delete"),
+    ("gh cache -R o/r delete 12", "gh label/cache/project delete"),
+    ("gh project delete 1 --owner o", "gh label/cache/project delete"),
+    ("gh auth logout", "gh auth credential"),
+    ("gh extension remove x", "gh key/extension/codespace write"),
+    ("gh ext uninstall x", "gh key/extension/codespace write"),
+    ("wrangler auth token", "wrangler auth token"),
+    ('echo "$(wrangler auth token)"', "wrangler auth token"),
+    ("wrangler auth token|pbcopy", "wrangler auth token"),
+    ("wrangler d1 create db", "wrangler write"),
+    ("npx wrangler@4 d1 time-travel restore db --bookmark=x", "wrangler write"),
+    ("wrangler kv namespace create KV", "wrangler write"),
+    ("wrangler kv:namespace create KV", "wrangler write"),
+    ("wrangler --config w.toml versions upload", "wrangler write"),
+    ("wrangler versions upload;echo ok", "wrangler write"),
+    ("(cd w && wrangler rollback)", "wrangler write"),
+    ("wrangler deploy&&echo ok", "worker deploy"),
+    ("echo `wrangler deploy`", "worker deploy"),
+    ('bash -c "cd w && wrangler deploy"', "worker deploy"),
+    ("bash -c 'cd w && wrangler deploy'", "worker deploy"),
+    ("wrangler deploy>out.txt", "worker deploy"),
+    ("wrangler secret bulk<s.json", "wrangler write"),
     ("gh secret set X", "gh secret write"),
     ("gh secret delete X", "gh secret write"),
     ("gh variable set X", "gh secret write"),
@@ -176,6 +215,15 @@ def test_chained_command_reports_every_label():
     assert labels(got) == ["git push", "gh release write"]
 
 
+def test_release_delete_is_named_beside_a_create():
+    got = reason(run_hook("gh release create v2 && gh release delete v1 --yes"))
+    assert got is not None
+    assert labels(got) == ["gh release write", "gh release delete"]
+    got = reason(run_hook("gh release delete v1 --yes"))
+    assert got is not None
+    assert labels(got) == ["gh release delete"]
+
+
 SILENT = [
     "git status",
     "git log --oneline -5",
@@ -211,6 +259,30 @@ SILENT = [
     "gh extension list",
     "gh repo deploy-key list",
     "wrangler kv key get k --binding=B",
+    "gh release view v1",
+    "gh release download v1",
+    "gh pr list --label lock",
+    "gh issue view 3",
+    "gh repo view o/r",
+    "gh repo list --archived",
+    "gh label list",
+    "gh label -R o/r list --search delete",
+    "gh cache list",
+    "gh cache list --key delete",
+    "gh project list",
+    "gh project view 1 --owner o",
+    "gh extension search x",
+    "wrangler d1 list",
+    "wrangler d1 info db",
+    "wrangler d1 time-travel info db",
+    "wrangler d1 migrations create db init",
+    "wrangler kv namespace list",
+    "wrangler kv:namespace list",
+    "wrangler versions list",
+    "wrangler versions view x",
+    "wrangler dev --config deploy.toml",
+    "wrangler dev; cat delete.sql",
+    "wrangler d1 execute db --remote=false --command x",
 ]
 
 
@@ -240,6 +312,8 @@ KNOWN_MISSES = [
     "git checkout HEAD -- .",
     "rm $(echo x) -rf build",
     "git --attr-source HEAD push",
+    "gh pr --title=x create",
+    'gh -R "$(git remote get-url origin)" pr merge 3',
 ]
 
 
