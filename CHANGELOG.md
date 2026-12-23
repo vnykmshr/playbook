@@ -81,7 +81,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-project` v1.6.0.** An override is worded as replacing the global rule, because nothing enforces precedence.
 - **`/pb-ship` v1.3.2, `/pb-release` v1.7.0, `/pb-deployment` v1.1.1, `/pb-resume` v1.14.1 and `/pb-context` v1.1.1.** CI is read for this commit, not from the newest runs.
 - **`scripts/install.sh`.** Leaves a same-named link into another folder or clone alone and says where it points, and how to switch clones; a dangling link is still replaced.
-- **`scripts/install.sh`.** The message about a differing gate hook says what to do for a newer version and for your own edit.
+- **`scripts/install.sh`.** The message about a differing gate hook gives a command to compare the two copies and says when to keep yours.
 - **`/pb-release` v1.7.0.** The flow diagram names the steps the command has.
 - **`/pb-release` v1.7.0.** The sign-off names the review command behind each line, and a skipped review is marked skipped.
 - **`/pb-claude-project` v1.6.0.** Regenerating keeps the `AGENTS.md` import.

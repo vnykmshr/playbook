@@ -343,13 +343,15 @@ def test_default_run_replaces_its_own_or_a_dangling_link_only(repo: Path, home: 
     assert "Skipped" not in ok("install.sh", repo, home), "our own link is replaced"
 
 
-def test_the_command_for_an_edited_gate_hook_runs_from_any_path(home: Path, tmp_path: Path):
+def test_the_compare_command_for_a_differing_gate_hook_runs_from_any_path(home: Path, tmp_path: Path):
     repo = make_repo(tmp_path / "o's repo")
     hook, live = repo / "hooks/external-action-gate.sh", home / ".claude/hooks/external-action-gate.sh"
     live.parent.mkdir(parents=True)
     _ = hook.write_text("new\n"), live.write_text("mine\n")
-    command = ok("install.sh", repo, home).split("then run: ")[1].split("/hooks/)")[0]
-    assert shlex.split(command) == ["cp", str(hook), "~/.claude"]
+    command = ok("install.sh", repo, home).split("Compare (< is yours): ")[1].split("\n")[0]
+    result = subprocess.run(["bash", "-c", command], cwd="/", capture_output=True, text=True)
+    assert "< mine" in result.stdout and "> new" in result.stdout, result.stdout + result.stderr
+    assert live.read_text() == "mine\n"
 
 
 def test_a_second_clone_is_told_once_how_to_switch(repo: Path, home: Path, tmp_path: Path):

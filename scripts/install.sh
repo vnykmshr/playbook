@@ -234,7 +234,9 @@ if [ -f "$hook_src" ]; then
     mkdir -p "$CLAUDE_HOME/hooks"
     if [ -f "$hook_dest" ] && [ ! -L "$hook_dest" ] && ! cmp -s "$hook_src" "$hook_dest" \
         && ! committed_hook "$hook_dest"; then
-        echo "  ⚠ Skipped: ~/.claude/hooks/external-action-gate.sh differs from hooks/ and matches no committed version (a newer version: git checkout main && git pull here, and re-run this; your edit: diff it, back it up with cp, not mv, then run: cp $(printf %q "$hook_src") ~/.claude/hooks/)"
+        echo "  ⚠ Skipped: ~/.claude/hooks/external-action-gate.sh differs from hooks/ and matches no version in this checkout's history"
+        echo "    Compare (< is yours): diff $(printf %q "$hook_dest") $(printf %q "$hook_src")"
+        echo "    Keep it if it is newer or edited. To update or replace it, see hooks/README.md"
     else
         # Never leave the path empty: a missing hook can block every Bash command (onFailure).
         cp "$hook_src" "$hook_dest.new"
