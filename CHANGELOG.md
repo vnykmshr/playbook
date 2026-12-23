@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v2.39.0] - 2026-12-23
+
+v2.39.0 adds `/pb-desk`, stops three commands from printing secrets, and closes a gap in the gate hook.
+
+**After upgrading:** `git pull`, re-run `scripts/install.sh` to link `/pb-desk` and update the gate hook, and regenerate the global CLAUDE.md with `/pb-claude-global`.
+
 ### Security
 
 - **`/pb-git-hygiene` v1.1.1 and `/pb-threat-hunt` v1.2.1.** The secret-scan samples and the config-drift sweep no longer print secret values; rotate any they printed. The scan samples need `jq`, and their exit status does not report a finding.
@@ -2285,6 +2291,7 @@ When releasing a new version:
 
 ---
 
+[v2.39.0]: https://github.com/vnykmshr/playbook/releases/tag/v2.39.0
 [v2.38.0]: https://github.com/vnykmshr/playbook/releases/tag/v2.38.0
 [v2.37.0]: https://github.com/vnykmshr/playbook/releases/tag/v2.37.0
 [v2.36.0]: https://github.com/vnykmshr/playbook/releases/tag/v2.36.0
