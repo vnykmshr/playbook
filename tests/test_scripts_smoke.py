@@ -32,3 +32,9 @@ def test_entrypoint_exits_clean(argv):
     assert result.returncode == 0, (
         f"{' '.join(argv)} exited {result.returncode}\n{result.stderr}"
     )
+
+
+def test_script_logs_go_to_stderr(load_script, capsys):
+    load_script("playbook_utils.py").setup_logger("stderr-check").info("note")
+    out, err = capsys.readouterr()
+    assert out == "" and "note" in err
