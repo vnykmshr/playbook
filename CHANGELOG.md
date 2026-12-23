@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Security
 
-- **Gate hook.** `gh release delete` has its own label, and more `gh` and `wrangler` write and credential commands ask.
+- **Gate hook.** `gh release delete` has its own label, and more `gh` and `wrangler` write and credential commands ask. A long command no longer times the hook out, which let it through.
 
 ### Changed
 

@@ -17,11 +17,13 @@ import pytest
 HOOK = Path(__file__).resolve().parent.parent / "hooks" / "external-action-gate.sh"
 
 
-def run_hook(command: str, env: dict[str, str] | None = None, payload: str | None = None) -> subprocess.CompletedProcess[str]:
+def run_hook(
+    command: str, env: dict[str, str] | None = None, payload: str | None = None, timeout: float | None = None
+) -> subprocess.CompletedProcess[str]:
     if payload is None:
         payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
     return subprocess.run(
-        ["/bin/bash", str(HOOK)], input=payload, capture_output=True, text=True, env=env
+        ["/bin/bash", str(HOOK)], input=payload, capture_output=True, text=True, env=env, timeout=timeout
     )
 
 
@@ -222,6 +224,21 @@ def test_release_delete_is_named_beside_a_create():
     got = reason(run_hook("gh release delete v1 --yes"))
     assert got is not None
     assert labels(got) == ["gh release delete"]
+
+
+LONG = {
+    "plain": "echo " + "lorem ipsum " * 1400,
+    "quotes": "echo " + "'a' \"b\" " * 2000,
+    "continuations": "echo" + " \\\n  ab" * 2300,
+}
+
+
+@pytest.mark.parametrize("filler", LONG.values(), ids=LONG.keys())
+@pytest.mark.parametrize("tail,expected", [("", None), ("; git push", ["git push"]), ("; git \\\n push", ["git push"])])
+def test_a_long_command_is_read_to_its_end(filler: str, tail: str, expected: list[str] | None):
+    """A hook that reaches its timeout lets the command through; 16 KB takes well under a second."""
+    got = reason(run_hook(filler + tail, timeout=20))
+    assert (labels(got) if got else None) == expected
 
 
 SILENT = [

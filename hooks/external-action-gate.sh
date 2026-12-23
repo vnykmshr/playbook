@@ -18,10 +18,11 @@ uninspected() {
 }
 
 command -v jq >/dev/null || uninspected "jq missing"
-COMMAND=$(jq -er '.tool_input.command' 2>/dev/null) || uninspected "input not parsed"
+# jq and tr edit the text: bash 3.2's ${x//a/b} takes minutes on a few KB, and a hook that times out does not block.
+# The join is a space, not "": echo C:\\<nl>rm stays two words.
+COMMAND=$(jq -er '.tool_input.command | split("\\\n") | join(" ")' 2>/dev/null) || uninspected "input not parsed"
 [ -z "$COMMAND" ] && exit 0
 NL=$'\n'
-COMMAND=${COMMAND//\\$NL/ }                                         # a space, not "": echo C:\\<nl>rm stays two words
 COMMAND=$(printf '%s' "$COMMAND" | tr '[:upper:]' '[:lower:]') || uninspected "normalise failed"  # bash 3.2 has no ${x,,}
 
 S='[[:space:]]'
@@ -63,7 +64,8 @@ RULES=(
 )
 
 OPAQUE='\$\(|`|\\|>&|&>'
-sq=${COMMAND//[^$Q]/}; dq=${COMMAND//[^\"]/}
+sq=$(printf '%s' "$COMMAND" | tr -cd "$Q") || uninspected "quote count failed"
+dq=$(printf '%s' "$COMMAND" | tr -cd '"') || uninspected "quote count failed"
 opaque=0
 { [[ "$COMMAND" =~ $OPAQUE ]] || (( ${#sq} % 2 )) || (( ${#dq} % 2 )); } && opaque=1
 
