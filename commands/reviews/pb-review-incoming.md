@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review-code', 'pb-standards', 'pb-handoff', 'pb-resume', 'pb-git-hygiene']
 last_reviewed: "2026-12-23"
 version: "1.3.1"
-version_notes: "v1.3.1: Reverting an unpushed batch publishes nothing; it is not called free."
+version_notes: "v1.3.1: Reverting an unpushed batch is no longer called free."
 breaking_changes: []
 ---
 # Review Incoming Changes (Authored Elsewhere)

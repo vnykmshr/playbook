@@ -139,7 +139,7 @@ phase('Pre-Hunt Sweeps')
 
 const preHunt = await agent(
   'Run the three Pre-Hunt Sweeps on this codebase:\n' +
-  '1. govulncheck ./...: known CVEs in Go dependencies\n' +
+  '1. govulncheck ./... (known CVEs in Go dependencies)\n' +
   '2. Config drift: run the Config Drift command from references/methodology.md in the pb-threat-hunt skill, as written. ' +
   'It flags DEBUG=true, ENVIRONMENT=development, default credentials, empty keys and missing keys. Return only its output: key names from .env.example, DEBUG, ENVIRONMENT, flag words and a line count. ' +
   'Never print or return a value, a line, an error message or any other key name from .env, and do not open or search .env any other way. ' +

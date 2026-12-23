@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-pause', 'pb-resume', 'pb-secrets', 'pb-security']
 last_reviewed: "2026-12-23"
 version: "1.1.0"
-version_notes: "v1.1.0: A desk script a pending playbook release changes is copied after that release's range review; its drift line stays until then."
+version_notes: "v1.1.0: A desk script changed by a pending playbook release is copied after that release's range review; its drift line stays until then."
 breaking_changes: []
 ---
 # Desk: Private Durable State Beside a Repo
