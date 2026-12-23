@@ -7,8 +7,8 @@ model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-resume', 'pb-start', 'pb-standup', 'pb-handoff', 'pb-desk']
 last_reviewed: "2026-12-23"
-version: "1.12.0"
-version_notes: "v1.12.0: Step 3a carries an old entry's unsurfaced Session Recap into the new entry before archiving, so a second pause without a resume between does not bury it. Step 0 offers /pb-desk once when hand-written private files have no backup, saying what a desk needs; a no is recorded in todos/.desk-declined and not asked again. A project with a desk runs the desk's pause steps last. The health check sends an over-budget auto-loaded file to /pb-context-review Step 4 (Consolidate Auto-loaded Layers) and working context to its Step 3 (Archive Stale Session Data)."
+version: "1.13.0"
+version_notes: "v1.13.0: The short-break sample no longer pushes, and the Modes block says the push is offered."
 breaking_changes: []
 ---
 # Pause Development Work
@@ -24,7 +24,7 @@ Gracefully pause work. Use before stepping away for hours, days, or longer.
 ## Modes
 
 ```
-/pb-pause              → Standard (default): commit, push, pause note, health check
+/pb-pause              → Standard (default): commit, offer the push, pause note, health check
 /pb-pause deep         → Deep: standard + refresh working context + update CLAUDE.md
 ```
 
@@ -40,7 +40,6 @@ For breaks of a few hours:
 git status                          # verify what's modified
 git add <specific files>            # stage your in-flight work; never git add -A
 git commit -m "wip: [current state]"
-git push
 ```
 
 That's it. No pause notes, no health check. Use `/pb-pause` when you need to preserve context for future-you or someone else.
