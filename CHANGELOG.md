@@ -54,6 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-huddle` v1.12.0.** The brief names each auto-loaded file changed this session.
 - **`/pb-commit` v2.4.1, `/pb-forge` v1.12.0, `/pb-handcraft` v1.7.0, `/pb-plan` v2.2.2 and `/pb-review` v2.9.0.** Codex and Pi list each with a line that says its job.
 - **`/pb-pause` v1.13.0.** The pause note lists each credential by name and place, never its value.
+- **`/pb-handcraft` v1.7.0.** A draft report or email file holds only what is sent.
 
 ### Fixed
 

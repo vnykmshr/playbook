@@ -9,7 +9,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-voice', 'pb-review', 'pb-linus-agent', 'pb-commit', 'pb-llm-guidelines']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: Each lens exit asks whether the pass ran and only failing text changed, not whether it caught something. Has a summary, shown where a tool lists commands."
+version_notes: "v1.7.0: Each lens exit asks whether the pass ran and only failing text changed, not whether it caught something. Has a summary, shown where a tool lists commands. A draft report or email file holds only what is sent; the record goes elsewhere."
 breaking_changes: []
 ---
 # AI Output Quality Gate
@@ -67,7 +67,7 @@ This is ambient, not a step you invoke. It holds for every artifact (code, commi
 
 ## No AI Policy
 
-Treat ALL output as subject to manual quality review, not just projects that explicitly require it. This is deliberate practice: consistent application builds the muscle that prevents AI tells from creeping in. If we only handcraft when forced to, the muscle atrophies and the tells creep back.
+Treat ALL output as subject to manual quality review, not just projects that explicitly require it. This is deliberate practice: consistent application builds the muscle that prevents AI tells from creeping in.
 
 Some projects enforce this explicitly. Most don't but will judge it. The standard is the same either way.
 
@@ -253,6 +253,7 @@ Before any security submission (GHSA, bounty platform, email), verify these in a
 - **Timing judgment.** Don't submit known-class bugs in pre-release code the maintainer will likely catch. Hold and watch the release. Submit if it ships unfixed.
 - **Impact field isolation.** Platform triagers read Impact separately from Description. Read the Impact field with zero other context. Two tests: (a) does a triager who reads ONLY this field understand the attack? (b) can they dismiss it without reading Description? If yes to (b), rewrite until the answer is no. Name the actor, the action, the blast radius, and the preconditions in the Impact field itself.
 - **PoC code as evidence.** Run Lens 2 (AI Tell Scan) separately on all PoC code. Docstrings, argparse, class hierarchies, try/except with helpful messages, unused imports, and trailing summaries are the most common AI tells in PoC scripts. The PoC is what the triager scrutinizes most: a clean report with an over-engineered PoC gets flagged.
+- **The file is the submission.** A draft report or email file holds the submission-ready text and its operational front matter only: no review notes, scores or revision trail; the record goes in the reply or a separate file.
 - **Comparison case.** Show what the code DOES handle correctly next to what it misses. Vulnerable line vs safe alternative. Blocked path vs bypassed path. This demonstrates manual code reading and is the strongest signal that you understand the codebase.
 
 ---
