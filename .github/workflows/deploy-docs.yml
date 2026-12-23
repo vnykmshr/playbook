@@ -33,11 +33,11 @@ jobs:
 
       - name: Lint markdown files
         run: |
-          npm install -g markdownlint-cli
+          npm install -g markdownlint-cli@0.50.1
           markdownlint --config .markdownlint.json 'docs/**/*.md' 'commands/**/*.md'
 
       - name: Install Python tooling
-        run: python3 -m pip install --quiet pytest pyyaml markdown-it-py==4.0.0
+        run: python3 -m pip install --quiet pytest==9.2.0 pyyaml==6.0.3 markdown-it-py==4.0.0
 
       - name: Validate command conventions
         run: python3 scripts/validate-conventions.py
