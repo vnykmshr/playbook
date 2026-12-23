@@ -6,7 +6,7 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-start', 'pb-commit', 'pb-pr', 'pb-review-code', 'pb-testing']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "1.3.1"
 version_notes: "v1.3.1: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
 breaking_changes: []
@@ -21,7 +21,7 @@ Run this after completing a unit of work. Guides you through self-review, qualit
 
 **Resource Hint:** sonnet - iterative code review and quality gate checks
 
-**Tool-agnostic:** This command works with any development tool or peer review process. Claude Code users invoke as `/pb-cycle`. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) for adaptation examples.
+**Tool-agnostic:** This command works with any development tool or peer review process. Claude Code users invoke as `/pb-cycle`. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md).
 
 ---
 

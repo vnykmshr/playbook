@@ -6,7 +6,7 @@ difficulty: "intermediate"
 model_hint: "sonnet"
 execution_pattern: "interactive"
 related_commands: ['pb-review', 'pb-pr', 'pb-pause', 'pb-resume', 'pb-plan']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "2.3.4"
 version_notes: "v2.3.4: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
 breaking_changes: ["Replaced detailed pre-start checklist with 3-4 adaptive scope questions. Old commands pb-cycle/pb-review-code merged into /pb-review. See MIGRATION section."]
@@ -21,7 +21,7 @@ Begin work on a feature, bug fix, or enhancement. Establishes scope through adap
 
 **Resource Hint:** sonnet - Scope detection and branch setup
 
-**Tool-agnostic:** This command works with any development tool or agentic assistant. Claude Code users invoke as `/pb-start`. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) for adaptation examples.
+**Tool-agnostic:** This command works with any development tool or agentic assistant. Claude Code users invoke as `/pb-start`. See [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md).
 
 ---
 
