@@ -72,8 +72,8 @@ id_dsa
 id_ecdsa
 id_ed25519
 # SOPS-encrypted files are committed
-secrets/*
-!secrets/*.enc.env
+**/secrets/*
+!**/secrets/*.enc.env
 ```
 
 **Local secrets pattern:**

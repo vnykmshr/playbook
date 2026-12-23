@@ -47,8 +47,8 @@ Check for files that should be gitignored:
 ```bash
 # Environment and secrets: tracked now, then in any commit a ref reaches
 names='\.env$|\.env\.|credentials|secrets|\.(pem|key|p12|pfx|ppk|jks|keystore|ovpn)$|id_(rsa|dsa|ecdsa|ed25519)'
-git ls-files -z | tr '\0' '\n' | LC_ALL=C grep -iE "${names:?}"
-git log --all -m --name-only --format= -z | tr '\0' '\n' | LC_ALL=C grep -iE "${names:?}" | LC_ALL=C sort -u
+git ls-files -z | LC_ALL=C tr '\0' '\n' | LC_ALL=C grep -iE "${names:?}"
+git log --all -m --name-only --format= -z | LC_ALL=C tr '\0' '\n' | LC_ALL=C grep -iE "${names:?}" | LC_ALL=C sort -u
 
 # Generated artifacts
 git ls-files | grep -E 'node_modules/|vendor/|dist/|build/|__pycache__|\.pyc$|\.class$'
@@ -354,8 +354,8 @@ id_dsa
 id_ecdsa
 id_ed25519
 credentials.json
-secrets/*
-!secrets/*.enc.env
+**/secrets/*
+!**/secrets/*.enc.env
 
 # Generated
 node_modules/
