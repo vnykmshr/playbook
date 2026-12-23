@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-orchestration', 'pb-context', 'pb-onboarding', 'pb-greenfield']
-last_reviewed: "2026-12-01"
-version: "1.5.0"
-version_notes: "v1.5.0: A line the global file already carries is a passenger unless it narrows or extends the rule for this project; a deliberate deviation goes under Overrides from Global. Step 0 shows the author a Custom (Manual) line the global file now carries and never drops it."
+last_reviewed: "2026-12-23"
+version: "1.6.0"
+version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says."
 breaking_changes: ['Generated skeleton drops Testing, Environment and Session Quick Start (restated Commands); Tech Stack and Structure become optional', 'No per-commit state in the generated file -- the Status line and Current version are gone; the working context is linked instead']
 ---
 # Generate Project CLAUDE.md
@@ -44,6 +44,8 @@ Regeneration overwrites. Before analyzing anything, read the existing `.claude/C
 
 ```bash
 grep -n '^## ' .claude/CLAUDE.md 2>/dev/null
+ls -l AGENTS.md CLAUDE.md .claude/CLAUDE.md 2>/dev/null
+grep -n '@.*AGENTS.md' CLAUDE.md .claude/CLAUDE.md 2>/dev/null
 ```
 
 **The contract, in one line:** this command owns the structural sections; the author owns every `## Custom (Manual)` block, and those are carried across verbatim.
@@ -57,6 +59,8 @@ A `## Custom (Manual)` line the global file now carries is shown to the author, 
 1. It is derivable from the project, or the global file already carries it and it adds nothing for this project: let generation reproduce it, and drop the hand-written copy.
 2. It is knowledge analysis cannot reach (tribal conventions, gotchas, a rule that lives in someone's head): move it under `## Custom (Manual)` first, then regenerate.
 3. It is reference material rather than per-turn context: move it to `docs/` and link it. The line budget below is the forcing function.
+
+**If the project root has an `AGENTS.md`**, Claude Code stops reading it once a CLAUDE.md exists. The generated file opens with `@../AGENTS.md` (an import path resolves from the importing file) and repeats nothing `AGENTS.md` says, unless one file links to the other, it is already imported, or the existing file says why it does not import it.
 
 A file that cannot survive its own generator is a defect in one of them. Resolve which, rather than hand-editing forever.
 
@@ -79,9 +83,11 @@ If a working context exists (`todos/*working-context*.md`), link it from the gen
 
 ## Generate CLAUDE.md
 
-Create `.claude/CLAUDE.md` with this structure. Every section is optional except Commands; delete what the project does not need.
+Create `.claude/CLAUDE.md` with this structure. Every section is optional except Commands; delete what the project does not need, the `@../AGENTS.md` line included when Step 0 does not call for it.
 
 ````markdown
+@../AGENTS.md
+
 # [Project Name] Development Context
 
 > Generated: YYYY-MM-DD · Global guidelines: ~/.claude/CLAUDE.md
@@ -204,6 +210,7 @@ first) and keep it.
 - [ ] No per-commit state (version, SHA, counts, status) in the file
 - [ ] Every line passes derive-or-decide
 - [ ] **Every `## Custom (Manual)` block from Step 0 is present, verbatim**: diff against the backup and confirm nothing vanished
+- [ ] A root `AGENTS.md` is imported or linked, or the file says why not
 - [ ] No hand-written content survives *outside* that marker; if any does, it was resolved via Step 0's three outcomes rather than left to erode
 
 ---
