@@ -526,7 +526,7 @@ The escape hatch is for:
 - Any logic change
 - Any new functionality
 - Any test changes
-- Any configuration changes
+- Any configuration change beyond a minor tweak
 - Anything touching security, auth, or data
 - **Any versioned release (vX.Y.Z)**
 
