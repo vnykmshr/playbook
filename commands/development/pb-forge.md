@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs. Execute stops when the premise of a ruling changes. The project's tests means its full commit gate."
+version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs. Execute stops when the premise of a ruling changes. The project's tests means its full commit gate. A falsifier names what the owner wants and what it costs them."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -122,7 +122,7 @@ A front-arc gate that returns a verdict of *not ready* moves the tally regardles
 
 **The slice** is the smallest thing that runs against real inputs: real data, real files, the real adjacent system. Not a mock, not a skeleton returning constants. Its job is to produce artifacts a review cannot: something that fails, or passes when it should not. Prefer the path that is also the production path; a slice built on a shortcut proves the shortcut.
 
-**Every acceptance gate states its falsifier before it is run the first time.** "Done when X," where X is observable and could come out either way. A gate phrased as an open question (*could a reader who has never seen this implement it?*) has no failing condition and therefore no passing one. It returns NO for as many rounds as it is run, and each NO reads as a finding rather than as evidence the instrument is broken. If you cannot state what would end the gate, the gate is not ready to run.
+**Every acceptance gate states its falsifier before it is run the first time.** "Done when X," where X is observable, could come out either way, and names what the owner wants and what it costs them. A gate phrased as an open question (*could a reader who has never seen this implement it?*) has no failing condition and therefore no passing one. It returns NO for as many rounds as it is run, and each NO reads as a finding rather than as evidence the instrument is broken. If you cannot state what would end the gate, the gate is not ready to run.
 
 ---
 
