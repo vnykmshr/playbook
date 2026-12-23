@@ -1,6 +1,7 @@
 ---
 name: "pb-forge"
 title: "Lifecycle Step-Runner"
+summary: "Carry one deliverable from idea to release, stopping at decisions"
 category: "development"
 difficulty: "advanced"
 model_hint: "opus"
@@ -8,7 +9,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs. Execute stops when the premise of a ruling changes. The project's tests means its full commit gate. A falsifier names what the owner wants and what it costs them. A stop opens with what changes for the user. Code review runs with --include-nits."
+version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs. Execute stops when the premise of a ruling changes. The project's tests means its full commit gate. A falsifier names what the owner wants and what it costs them. A stop opens with what changes for the user. Code review runs with --include-nits. Has a summary, shown where a tool lists commands."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner

@@ -1,6 +1,7 @@
 ---
 name: "pb-commit"
 title: "Commit (Usually Automatic)"
+summary: "Split changes into atomic commits and write their messages"
 category: "development"
 difficulty: "beginner"
 model_hint: "sonnet"
@@ -8,7 +9,7 @@ execution_pattern: "automatic"
 related_commands: ['pb-review', 'pb-start', 'pb-pr']
 last_reviewed: "2026-12-23"
 version: "2.4.1"
-version_notes: "v2.4.1: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
+version_notes: "v2.4.1: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Has a summary, shown where a tool lists commands."
 breaking_changes: []
 ---
 # Commit (Usually Automatic)

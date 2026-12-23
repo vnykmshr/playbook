@@ -1,6 +1,7 @@
 ---
 name: "pb-handcraft"
 title: "AI Output Quality Gate"
+summary: "Final pass on finished prose or code before it goes out"
 category: "development"
 difficulty: "intermediate"
 model_hint: "sonnet"
@@ -8,7 +9,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-voice', 'pb-review', 'pb-linus-agent', 'pb-commit', 'pb-llm-guidelines']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: Each lens exit asks whether the pass ran and only failing text changed, not whether it caught something."
+version_notes: "v1.7.0: Each lens exit asks whether the pass ran and only failing text changed, not whether it caught something. Has a summary, shown where a tool lists commands."
 breaking_changes: []
 ---
 # AI Output Quality Gate

@@ -1,6 +1,7 @@
 ---
 name: "pb-plan"
 title: "New Focus Area Planning Prompt (Wrapper)"
+summary: "Settle open design choices, then write a step-by-step plan"
 category: "planning"
 difficulty: "advanced"
 model_hint: "opus"
@@ -8,7 +9,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-sketch', 'pb-spec', 'pb-adr', 'pb-start', 'pb-todo-implement']
 last_reviewed: "2026-12-23"
 version: "2.2.2"
-version_notes: "v2.2.2: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
+version_notes: "v2.2.2: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Has a summary, shown where a tool lists commands."
 breaking_changes:
   - "Content moved out of this file. /pb-plan no longer contains Phase 1-4 framework; it orchestrates /pb-sketch and /pb-spec. Direct readers looking for the discovery/analysis framework: see /pb-sketch. Direct readers looking for scope-lock/release-doc templates: see /pb-spec."
 ---

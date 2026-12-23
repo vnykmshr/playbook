@@ -1,6 +1,7 @@
 ---
 name: "pb-review"
 title: "Automated Quality Gate"
+summary: "Check your own finished change, then commit it"
 category: "development"
 difficulty: "beginner"
 model_hint: "sonnet"
@@ -8,7 +9,7 @@ execution_pattern: "automatic"
 related_commands: ['pb-start', 'pb-preferences', 'pb-commit', 'pb-pr']
 last_reviewed: "2026-12-23"
 version: "2.9.0"
-version_notes: "v2.9.0: The sample defers a docs gap, not untested failure paths, and its commit has a subject only. No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it."
+version_notes: "v2.9.0: The sample defers a docs gap, not untested failure paths, and its commit has a subject only. No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Has a summary, shown where a tool lists commands."
 breaking_changes: []
 ---
 # Automated Quality Gate
