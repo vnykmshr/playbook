@@ -48,6 +48,7 @@ RULES=(
   "gh repo write|${GH}repo${RO}(create|new|delete|edit|rename|archive|unarchive|sync|fork)"
   "gh label create|${GH}label${RO}create"
   "gh label/cache/project delete|${GH}(label|cache|project)${RO}delete"
+  "gh project edit|${GH}project${RO}edit"
   "gh workflow run|${GH}(workflow${RO}run|run${RO}rerun)"
   "gh workflow/run control|${GH}(workflow${RO}(enable|disable)|run${RO}(cancel|delete))"
   "gh secret write|${GH}(secret|variable)${RO}(set|delete|remove)"

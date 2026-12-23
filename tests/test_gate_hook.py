@@ -104,6 +104,7 @@ ASKS = [
     ("gh cache delete --all", "gh label/cache/project delete"),
     ("gh cache -R o/r delete 12", "gh label/cache/project delete"),
     ("gh project delete 1 --owner o", "gh label/cache/project delete"),
+    ("gh project edit 1 --visibility PUBLIC", "gh project edit"),
     ("gh auth logout", "gh auth credential"),
     ("gh extension remove x", "gh key/extension/codespace write"),
     ("gh ext uninstall x", "gh key/extension/codespace write"),
@@ -336,6 +337,10 @@ KNOWN_MISSES = [
     "git --attr-source HEAD push",
     "gh pr --title=x create",
     'gh -R "$(git remote get-url origin)" pr merge 3',
+    "gh project item-delete 1 --id x",
+    "gh label edit bug --name b",
+    "wrangler r2 bucket create b",
+    "wrangler secret --env prod put K",
 ]
 
 
