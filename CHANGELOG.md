@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`/pb-desk` v1.1.0.** A script a pending release changes is copied after that release's review.
 - **`/pb-settle` v1.3.0.** A row that arrives after the vet is vetted before the stop, or waits for the next round.
 - **`/pb-huddle` v1.12.0.** The fact-check reads a quote verbatim.
+- **`/pb-context-review` v2.4.4.** The memory index no longer lists a context diagram.
 
 ## [v2.39.0] - 2026-12-23
 

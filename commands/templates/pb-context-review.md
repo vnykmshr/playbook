@@ -7,8 +7,8 @@ model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-pause', 'pb-resume', 'pb-context', 'pb-claude-global', 'pb-evolve']
 last_reviewed: "2026-12-23"
-version: "2.4.3"
-version_notes: "v2.4.3: On-demand memory is topic files linked from the index; the duplication greps match any version number or command count, with a note on telling a copy; running it before /pb-evolve is scoped to a playbook checkout or fork."
+version: "2.4.4"
+version_notes: "v2.4.4: The memory index's Should contain list drops the context diagram and next evolution, and Step 5 no longer expects the index to name the auto-loaded layers."
 breaking_changes: ["pb-review-context merged into this command; use `--violations` mode instead"]
 ---
 # Context Layer Review & Hygiene
@@ -193,7 +193,7 @@ For each auto-loaded file over its soft target, review content. Consolidate, don
 
 ### Memory Index (memory/MEMORY.md)
 
-**Should contain:** Current state (4 lines), active patterns, context architecture diagram, verification sequence, workflow lessons, context hygiene reminders, next evolution
+**Should contain:** Current state (4 lines), active patterns, verification sequence, workflow lessons, context hygiene reminders
 **Should NOT contain:** Release histories, the full BEACON reference, templates (move each to a topic file)
 
 **Managed by:** Claude auto-memory (consolidate when over ~100 lines)
@@ -210,9 +210,6 @@ grep -c "/pb-" ~/.claude/CLAUDE.md                 # Should be 10+
 
 # Working context has current version (locate file for your project)
 head -5 todos/*working-context* 2>/dev/null
-
-# Memory index still names the auto-loaded layers
-grep -ci "auto-loaded" <memory-path>/MEMORY.md     # Should be 1+
 ```
 
 **If something critical was removed:** Check topic files (memory/*.md) and archives (todos/done/) - content was moved, not deleted.
