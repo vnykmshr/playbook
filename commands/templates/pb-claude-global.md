@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
 last_reviewed: "2026-12-23"
 version: "2.15.0"
-version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration. Naming a /pb-* command for the user to run is fine; implying one ran when it did not is not."
+version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration. Naming a /pb-* command for the user to run is fine; implying one ran when it did not is not. Drops the Preamble line its bullets repeat; a line that asks for a re-check without naming the check is a passenger."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -56,8 +56,6 @@ Create `~/.claude/CLAUDE.md` with this content:
 ---
 
 ## BEACON: How We Work (Preamble)
-
-Challenge assumptions. Prefer correctness over agreement. Think like peers, not hierarchies.
 
 - Challenge assumptions -- correctness matters more than agreement
 - Think like peers -- best ideas win regardless of source
@@ -245,7 +243,7 @@ Read the diff for content that vanished rather than changed. Anything lost that 
 - [ ] Version and date are current in the header
 - [ ] **Every `## Custom (Manual)` block from Step 0 is present, verbatim**
 - [ ] **Under 200 lines**: Anthropic's published target per CLAUDE.md file; longer files consume more context and reduce adherence
-- [ ] **Derive-or-decide:** every line is something the model could not derive from the repo or would not do by default. A line that re-teaches the harness, or tells the model to re-check work it already verifies, is a passenger
+- [ ] **Derive-or-decide:** every line is something the model could not derive from the repo or would not do by default. A line that re-teaches the harness, or asks for a re-check without naming the check, is a passenger
 - [ ] **Stable facts only:** no model versions, counts, or dates beyond the header; this file is loaded into every session and cannot be corrected mid-session. `TestTemplateCurrency` in `tests/test_command_conventions.py` enforces the model-version half
 
 ---
