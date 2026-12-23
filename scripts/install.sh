@@ -226,7 +226,7 @@ if [ -f "$hook_src" ]; then
     mkdir -p "$CLAUDE_HOME/hooks"
     if [ -f "$hook_dest" ] && [ ! -L "$hook_dest" ] && ! cmp -s "$hook_src" "$hook_dest" \
         && ! committed_hook "$hook_dest"; then
-        echo "  ⚠ Skipped: ~/.claude/hooks/external-action-gate.sh differs from hooks/ and matches no committed version (your edit: diff it, back it up with cp, not mv, then run: cp '$hook_src' ~/.claude/hooks/)"
+        echo "  ⚠ Skipped: ~/.claude/hooks/external-action-gate.sh differs from hooks/ and matches no committed version (your edit or a newer version: diff it, back it up with cp, not mv, then run: cp '$hook_src' ~/.claude/hooks/)"
     else
         # Never leave the path empty: a missing hook can block every Bash command (onFailure).
         cp "$hook_src" "$hook_dest.new"
