@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "interactive"
 related_commands: ['pb-pause', 'pb-resume', 'pb-secrets', 'pb-security']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "1.1.0"
-version_notes: "v1.1.0: A desk script changed by a pending playbook release is copied after that release's range review; its drift line stays until then."
+version_notes: "v1.1.0: A desk script changed by a pending playbook release is copied after that release's range review; its drift line stays until then. The never-list covers .ppk, .jks and .keystore files."
 breaking_changes: []
 ---
 # Desk: Private Durable State Beside a Repo
@@ -69,7 +69,7 @@ Create proposes, for a project desk: the recap archive (`todos/done/lessons.md` 
 
 **Dropping a path.** Move its line to `# excluded:` with why it was dropped, rather than delete it: a deleted line makes `pre-push` refuse an unpushed commit that added or changed the path. Delete the `# filter:` line that stores it, if any. Then remove the path from the desk before the next sync, or `check.sh` refuses it as tracked but unlisted. Sibling: `git rm -r <sub>/<path>`, then `bin/sync.sh`. Nested: the desk's copy is the live file, so move it out of the desk first, then `git rm -r --cached <path>` and `bin/check.sh`.
 
-**Never-list.** `lib.sh` fails these names whatever the list says (content is gitleaks' job): `.env` files and `.envrc`; key and certificate files (`id_*`, `.pem`, `.key`, `.p12`, `.pfx`); `credentials`; `.netrc`, `.pgpass`, `.npmrc`; shell and REPL history; `.jsonl` transcripts; logs; gitleaks configs; MCP configs (`.mcp.json`, `.claude.json`); `settings.local.json`; and private-notes paths under `todos/` (`todos/scratchpad`, `todos/*.local`).
+**Never-list.** `lib.sh` fails these names whatever the list says (content is gitleaks' job): `.env` files and `.envrc`; key and certificate files (`id_*`, `.pem`, `.key`, `.p12`, `.pfx`, `.ppk`, `.jks`, `.keystore`); `credentials`; `.netrc`, `.pgpass`, `.npmrc`; shell and REPL history; `.jsonl` transcripts; logs; gitleaks configs; MCP configs (`.mcp.json`, `.claude.json`); `settings.local.json`; and private-notes paths under `todos/` (`todos/scratchpad`, `todos/*.local`).
 
 **Unsafe:**
 

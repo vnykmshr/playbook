@@ -954,6 +954,23 @@ class TestWhenToUse:
         assert not missing, f"Missing When to Use: {missing}"
 
 
+def test_key_file_lists_agree():
+    """.ppk once reached one of these lists only, and gitleaks reports nothing for it."""
+    hygiene, secrets, desk = (
+        (REPO_ROOT / "commands" / name).read_text()
+        for name in ("utilities/pb-git-hygiene.md", "deployment/pb-secrets.md", "development/pb-desk.md")
+    )
+    never = re.search(r"\\\.\((pem\|[^)]*)\)\$", (REPO_ROOT / "scripts/desk/lib.sh").read_text())
+    assert never and never[0] in hygiene, "the audit grep and NEVER_RE differ"
+    missing = [
+        (name, ext) for ext in never[1].split("|")
+        for name, text, form in (
+            ("pb-git-hygiene", hygiene, f"\n*.{ext}\n"), ("pb-secrets", secrets, f"\n*.{ext}\n"), ("pb-desk", desk, f"`.{ext}`"))
+        if form not in text
+    ]
+    assert not missing, missing
+
+
 def test_one_ci_check_line():
     """The CI-green check lives in /pb-release Step 2.3 only: each hand copy drifted from it."""
     lines = [

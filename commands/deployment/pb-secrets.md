@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-hardening', 'pb-security', 'pb-deployment']
-last_reviewed: "2026-11-05"
-version: "1.1.0"
-version_notes: "v1.1.0: Integration section removed. Environment variables deliver secrets, never store them; SOPS files keep a .enc.env suffix so the format is detected; deploys use sops exec-env with docker compose; key rotation re-wraps with updatekeys, then sops rotate, and notes git history."
+last_reviewed: "2026-12-24"
+version: "1.1.1"
+version_notes: "v1.1.1: The .gitignore sample covers .p12, .pfx, .ppk, .jks and .keystore files."
 breaking_changes: []
 ---
 # Secrets Management
@@ -61,6 +61,11 @@ Outside local development, a secret lives in a store: a secrets manager, a SOPS-
 .env.*.local
 *.pem
 *.key
+*.p12
+*.pfx
+*.ppk
+*.jks
+*.keystore
 # SOPS-encrypted files are committed
 secrets/*
 !secrets/*.enc.env

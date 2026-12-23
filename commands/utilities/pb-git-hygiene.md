@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "1.1.2"
-version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys."
+version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks and .keystore files."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -46,7 +46,7 @@ Check for files that should be gitignored:
 
 ```bash
 # Environment and secrets
-git ls-files | grep -E '\.env$|\.env\.|credentials|secrets|\.pem$|\.key$|id_rsa'
+git ls-files | grep -iE '\.env$|\.env\.|credentials|secrets|\.(pem|key|p12|pfx|ppk|jks|keystore)$|id_(rsa|dsa|ecdsa|ed25519)'
 
 # Generated artifacts
 git ls-files | grep -E 'node_modules/|vendor/|dist/|build/|__pycache__|\.pyc$|\.class$'
@@ -340,7 +340,11 @@ Add missing patterns:
 .env.*
 *.pem
 *.key
+*.p12
+*.pfx
 *.ppk
+*.jks
+*.keystore
 credentials.json
 secrets/
 

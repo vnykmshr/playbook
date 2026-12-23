@@ -11,7 +11,7 @@
 
 # Never tracked, whatever the list says. Names only; content is gitleaks' job. The private-notes
 # rule matches paths under todos/ only, never the bare word, so a file that merely names it still syncs.
-NEVER_RE='(\.jsonl$|\.env(rc)?($|[._/-])|credentials|(^|/)[.a-z_]*history(\.[a-z]+)?$|\.mcp\.json$|\.claude\.json$|id_(rsa|dsa|ecdsa|ed25519)|\.pem$|\.key$|\.p12$|\.pfx$|(^|/)\.netrc$|(^|/)\.pgpass$|(^|/)\.npmrc$|(^|/)\.gitleaks|(^|/)todos/\.?scratch-?pad|(^|/)todos/[^/]*\.local(/|$)|(^|/)settings\.local\.json$|\.log$)'
+NEVER_RE='(\.jsonl$|\.env(rc)?($|[._/-])|credentials|(^|/)[.a-z_]*history(\.[a-z]+)?$|\.mcp\.json$|\.claude\.json$|id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12|pfx|ppk|jks|keystore)$|(^|/)\.netrc$|(^|/)\.pgpass$|(^|/)\.npmrc$|(^|/)\.gitleaks|(^|/)todos/\.?scratch-?pad|(^|/)todos/[^/]*\.local(/|$)|(^|/)settings\.local\.json$|\.log$)'
 
 # gitleaks on its built-in rules: $GITLEAKS_CONFIG would win over $GITLEAKS_CONFIG_TOML, which wins over a
 # .gitleaks.toml in the scanned dir. A .gitleaksignore at the root it scans is read whatever the flags, so
