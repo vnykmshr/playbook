@@ -46,6 +46,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-forge` v1.12.0.** Each fix commit passes the project's full commit gate.
 - **`/pb-forge` v1.12.0.** A falsifier names what the owner wants and what it costs them.
 - **`/pb-forge` v1.12.0.** A stop opens with what changes for you.
+- **`/pb-forge` v1.12.0.** Code review runs with `--include-nits`, which newer models need to report minor findings.
 
 ### Fixed
 
