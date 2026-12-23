@@ -207,10 +207,7 @@ def last_substantive_version_bump(rel_path: str) -> str | None:
 @functools.lru_cache(maxsize=None)
 def window_version_changes() -> tuple[tuple[str, frozenset[str], frozenset[str], frozenset[str]], ...]:
     """Per commit since the last tag: (sha, files touched, commands adding `version:`,
-    commands adding `version_notes:`).
-
-    One walk, shared by both release-window guards, so their detection cannot drift.
-    """
+    commands adding `version_notes:`)."""
     changes = []
     for sha in git("log", "--format=%H", f"{last_tag()}..HEAD").split():
         touched = frozenset(git("show", "--stat", "--format=", "--name-only", sha).split())
