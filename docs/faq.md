@@ -49,7 +49,7 @@ This removes the playbook's links under `~/.claude/` (commands, skills and helpe
 The gate hook copy at `~/.claude/hooks/external-action-gate.sh` and its `settings.json` entry stay. To turn the gate off, remove the entry first, then the copy. The Pi gate is a copy too: remove `~/.pi/agent/extensions/external-action-gate/` to turn it off.
 
 ### Q: Can I install the playbook in multiple locations?
-**A:** You can keep several clones, but they install to the same place: the last one installed wins.
+**A:** You can keep several clones, but install from one. To switch, run `./scripts/uninstall.sh` in the installed clone, then the install line in the other for each target you use.
 
 ---
 
