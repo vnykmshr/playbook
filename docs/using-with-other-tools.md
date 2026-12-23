@@ -19,20 +19,20 @@ The commands are plain Markdown. Claude Code is the default install; Codex, Pi a
 
 The `agents` target writes one small skill per command. Each names the command file in your clone, and the model reads that file when the skill starts, so keep the clone where it is. One install serves every tool that reads the folder.
 
-- **Update:** after `git pull`, edited commands are live. Run the same install line again for new, renamed or retired ones, and after moving the clone.
+- **Update:** after `git pull`, edited commands are live. Run the same install line again for new, renamed or retired ones, and after moving the clone. The Pi gate below is a copy: copy it again when a pull changes it.
 - **Uninstall:** `./scripts/uninstall.sh` clears both places. Folders the installer did not make are never replaced or removed.
 
 Checked in December 2026 with Codex CLI 0.180.0 and Pi 1.11.0. On Pi, commands were run with DeepSeek. On Codex, all commands are listed and loaded; running one with a Codex model is untested.
 
 ### Another tool
 
-Gemini CLI and opencode document `~/.agents/skills` as a skills folder; neither has been tested here. For a tool that reads skills from its own folder, link that folder to the shared one:
+Gemini CLI and opencode document `~/.agents/skills` as a skills folder; neither has been tested here. If a tool reads skills from its own folder and that folder does not exist yet, link it to the shared one:
 
 ```bash
 ln -s ~/.agents/skills <the tool's skills folder>
 ```
 
-If the folder already holds skills, link the `pb-*` folders into it one by one. A tool with no skills support can still be told to read a file: `commands/development/pb-start.md`.
+If the folder exists, link the `pb-*` folders into it one by one. A tool with no skills support can still be told to read a file: `commands/development/pb-start.md`.
 
 ---
 
@@ -44,7 +44,7 @@ Some commands push, publish and release. What asks you first depends on the tool
 |------|---------------------------|
 | Claude Code | Its permission prompts, plus the [gate hook](https://github.com/vnykmshr/playbook/blob/main/hooks/README.md#external-action-gate) once you wire it |
 | Pi | Nothing by default. Install the [gate extension](https://github.com/vnykmshr/playbook/blob/main/hooks/README.md#external-action-gate-for-pi) |
-| Codex | Nothing from the playbook. By default its sandbox keeps the network off and asks before a command leaves it; with the network on or full access, nothing asks |
+| Codex | Nothing from the playbook. By default its sandbox keeps the network off and asks before a command leaves it. Nothing asks with the network on, with full access, or for a command you saved an allow rule for; with auto-review on, a reviewer model answers instead of you |
 | Others | Nothing from the playbook. Check the tool's own approval settings |
 
 ---
@@ -58,7 +58,7 @@ The commands assume a few standing rules: how to review, what to ask before, how
 | Codex | `~/.codex/AGENTS.md` |
 | Pi | `~/.pi/agent/AGENTS.md` |
 
-Start from the template block in [`/pb-claude-global`](../commands/templates/pb-claude-global.md). Leave out the Model Selection table and the sentence about the PreToolUse hook, and read `~/.claude/CLAUDE.md` in a command as your tool's file.
+Start from the template block in [`/pb-claude-global`](../commands/templates/pb-claude-global.md). Leave out the Model Selection table and the sentence about the PreToolUse hook.
 
 ---
 
@@ -67,9 +67,3 @@ Start from the template block in [`/pb-claude-global`](../commands/templates/pb-
 - The commands in `commands/templates/` that generate `CLAUDE.md` files
 - The automated workflow in the `pb-threat-hunt` skill; other tools get the command of the same name
 - The context bar and context warning scripts
-
----
-
-## Without Installing
-
-Read `/pb-preamble` and `/pb-design-rules`, then pick one command, such as `/pb-plan`, and work through it by hand. The patterns hold in any tool.

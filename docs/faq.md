@@ -35,7 +35,7 @@ cd playbook
 This links the commands, skills and helper scripts into `~/.claude/`, making all commands available in Claude Code. For Codex and Pi, run `./scripts/install.sh --target agents` instead.
 
 ### Q: I ran the install script but commands aren't showing up. What do I do?
-**A:** Check that `~/.claude/commands/` exists and has the symlinks:
+**A:** For Codex and Pi, check that `ls ~/.agents/skills` lists `pb-*` folders. For Claude Code, check that `~/.claude/commands/` exists and has the symlinks:
 ```bash
 ls -la ~/.claude/commands/ | grep pb-
 ```
@@ -47,7 +47,7 @@ If the directory doesn't exist, create it and re-run the install script. If syml
 ./scripts/uninstall.sh
 ```
 This removes the playbook's links under `~/.claude/` (commands, skills and helper scripts) and its skills in `~/.agents/skills`.
-The gate hook copy at `~/.claude/hooks/external-action-gate.sh` and its `settings.json` entry stay. To turn the gate off, remove the entry first, then the copy.
+The gate hook copy at `~/.claude/hooks/external-action-gate.sh` and its `settings.json` entry stay. To turn the gate off, remove the entry first, then the copy. The Pi gate is a copy too: remove `~/.pi/agent/extensions/external-action-gate/` to turn it off.
 
 ### Q: Can I install the playbook in multiple locations?
 **A:** Yes. Each playbook installation is independent. You can have different playbook versions in different directories.
@@ -365,7 +365,7 @@ Examples: Use `/pb-testing` output in CI, `/pb-security` checks in PRs, `/pb-inc
 ```bash
 cd playbook
 git pull origin main
-./scripts/install.sh                   # Claude Code
+./scripts/install.sh                   # if you installed for Claude Code
 ./scripts/install.sh --target agents   # if you installed for Codex or Pi
 ```
 
@@ -378,10 +378,10 @@ git pull origin main
 
 ### Q: I cloned the playbook but commands aren't working. What do I do?
 **A:**
-1. Verify installation: `ls ~/.claude/commands/ | grep pb-`
-2. Check symlinks exist: `ls -la ~/.claude/commands/pb-*`
+1. Verify installation: `ls ~/.claude/commands/ | grep pb-` (Codex, Pi: `ls ~/.agents/skills`)
+2. Claude Code: check symlinks exist: `ls -la ~/.claude/commands/pb-*`
 3. Verify original files exist: `ls commands/*/*.md` in playbook directory
-4. Re-run install script: `./scripts/install.sh`
+4. Re-run install script: `./scripts/install.sh` (Codex, Pi: add `--target agents`)
 
 ### Q: A command isn't doing what I expected. How do I fix it?
 **A:**

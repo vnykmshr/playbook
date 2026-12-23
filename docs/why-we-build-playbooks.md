@@ -471,10 +471,11 @@ Commands sit in nine categories under `commands/`: core, planning, development, 
 ```bash
 git clone https://github.com/vnykmshr/playbook.git
 cd playbook
-./scripts/install.sh  # Links commands, skills and scripts into ~/.claude/
+./scripts/install.sh                   # Claude Code
+./scripts/install.sh --target agents   # Codex, Pi
 ```
 
-All commands are immediately available in Claude Code.
+All commands are immediately available in your tool.
 
 ---
 

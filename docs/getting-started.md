@@ -8,11 +8,13 @@ See [Installation & Setup](https://github.com/vnykmshr/playbook/blob/main/README
 ```bash
 git clone https://github.com/vnykmshr/playbook.git
 cd playbook
-./scripts/install.sh
+./scripts/install.sh                   # if you use Claude Code
+./scripts/install.sh --target agents   # if you use Codex or Pi
 ```
 
 With Claude Code: Commands available as skills (e.g., `/pb-start`). Run `/pb-preferences --setup` once first: it sets the decision rules `/pb-review` applies.
-With Codex or Pi: run `./scripts/install.sh --target agents` (see [Using Playbooks with Other Tools](using-with-other-tools.md)).
+
+With Codex or Pi: the same first step is `$pb-preferences --setup` or `/skill:pb-preferences --setup`. See [Using Playbooks with Other Tools](using-with-other-tools.md), which also covers what asks before a push.
 
 ---
 

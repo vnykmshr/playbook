@@ -29,15 +29,22 @@ Not a framework to adopt wholesale. Start with the preamble, pick commands that 
 ```bash
 git clone https://github.com/vnykmshr/playbook.git
 cd playbook
+```
+
+Run the line for your tool, or both if you use both:
+
+```bash
 ./scripts/install.sh                   # Claude Code
 ./scripts/install.sh --target agents   # Codex, Pi and other tools that read ~/.agents/skills
 ```
 
-For Claude Code, `install.sh` symlinks `commands/`, `skills/`, and helper scripts to `~/.claude/`. In Codex a command starts as `$pb-start`, in Pi as `/skill:pb-start`. Pi asks for no approval before a push: read [Using with other tools](docs/using-with-other-tools.md) first.
+For Claude Code, `install.sh` symlinks `commands/`, `skills/`, and helper scripts to `~/.claude/`. Pi asks for no approval before a push: read [Using with other tools](docs/using-with-other-tools.md) first.
 
 Uninstall: `./scripts/uninstall.sh`.
 
 ## Daily rhythm
+
+As typed in Claude Code; in Codex `$pb-start`, in Pi `/skill:pb-start`.
 
 ```
 /pb-preferences --setup     # one-time, 15 min

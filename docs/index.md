@@ -219,7 +219,7 @@ Follow [Scenario 2: Adopting Playbook](getting-started.md#scenario-2-adopting-pl
 
 - **Git** (for version control)
 - **Bash** (for install script)
-- *(Optional)* **Claude Code CLI** (Anthropic's AI development tool - enables skill invocation)
+- *(Optional)* **An agentic tool:** Claude Code, Codex or Pi
 
 ### Quick Install
 
@@ -228,11 +228,9 @@ Follow [Scenario 2: Adopting Playbook](getting-started.md#scenario-2-adopting-pl
 git clone https://github.com/vnykmshr/playbook.git
 cd playbook
 
-# Run installation script
-./scripts/install.sh
-
-# If using Claude Code: symlinks are created in ~/.claude/commands/
-# If using Codex or Pi: ./scripts/install.sh --target agents
+# Run the line for your tool
+./scripts/install.sh                   # Claude Code
+./scripts/install.sh --target agents   # Codex, Pi
 ```
 
 **With Claude Code:** Commands available as interactive skills (e.g., `/pb-start`)
