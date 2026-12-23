@@ -45,10 +45,10 @@ Run these checks to understand current state. No changes made.
 Check for files that should be gitignored:
 
 ```bash
-# Environment and secrets: tracked now, then in any commit this clone has
+# Environment and secrets: tracked now, then in any commit a ref reaches
 names='\.env$|\.env\.|credentials|secrets|\.(pem|key|p12|pfx|ppk|jks|keystore)$|id_(rsa|dsa|ecdsa|ed25519)'
-git -c core.quotePath=false ls-files | grep -iE "${names:?}"
-git -c core.quotePath=false log --all -m --name-only --format= | grep -iE "${names:?}" | sort -u
+git -c core.quotePath=false ls-files | LC_ALL=C grep -iE "${names:?}"
+git -c core.quotePath=false log --all -m --name-only --format= | LC_ALL=C grep -iE "${names:?}" | LC_ALL=C sort -u
 
 # Generated artifacts
 git ls-files | grep -E 'node_modules/|vendor/|dist/|build/|__pycache__|\.pyc$|\.class$'
