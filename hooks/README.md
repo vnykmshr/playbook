@@ -73,7 +73,7 @@ The install script does not wire hooks into `settings.json`. They require manual
 
 ### External action gate
 
-`external-action-gate.sh` is the one hook shipped ready to use. On a Bash command that pushes, merges, releases, publishes, deploys or deletes, it makes Claude Code show a permission prompt (auto mode included). `scripts/install.sh` copies it to `~/.claude/hooks/` (a copy, so checking out an old tag cannot remove the live gate). An existing copy that matches a committed version of the hook is replaced, so re-running install updates it. A copy that matches none is your edit and is skipped: diff it, move it aside, re-run. You wire it yourself:
+`external-action-gate.sh` is the one hook shipped ready to use. On a Bash command that pushes, merges, releases, publishes, deploys, deletes, or writes secrets or credentials, it makes Claude Code show a permission prompt (auto mode included). `scripts/install.sh` copies it to `~/.claude/hooks/` (a copy, so checking out an old tag cannot remove the live gate). An existing copy that matches a committed version of the hook is replaced, so re-running install updates it. A copy that matches none is your edit and is skipped: diff it, move it aside, re-run. You wire it yourself:
 
 ```json
 {
@@ -86,7 +86,7 @@ The install script does not wire hooks into `settings.json`. They require manual
 }
 ```
 
-It needs `jq`; without it, every Bash command asks. It catches known command shapes, not intent: quoting, `sh -c`, wrapper scripts, raw HTTP and non-Bash tools pass it. `tests/test_gate_hook.py` lists each known miss.
+It needs `jq`; without it, every Bash command asks. It catches known command shapes, not intent: quoting, `sh -c`, wrapper scripts, raw HTTP and non-Bash tools pass it. `tests/test_gate_hook.py` lists known misses.
 
 ---
 
