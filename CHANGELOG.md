@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-preflight` v1.7.0.** 4.3s also compares the live site before the deploy.
 - **`/pb-desk` v1.1.0.** A script a pending release changes is copied after that release's review.
 - **`/pb-settle` v1.3.0.** A row that arrives after the vet is vetted before the stop, or waits for the next round.
-- **`/pb-huddle` v1.12.0.** The fact-check reads a quote verbatim.
+- **`/pb-huddle` v1.12.0.** Quotes are checked verbatim against their source.
 - **`/pb-context-review` v2.4.4.** The memory index no longer lists a context diagram.
 - **`/pb-review-incoming` v1.3.1.** Reverting an unpushed batch publishes nothing; it is not called free.
 - **`/pb-threat-hunt` v1.2.2.** No em dashes in the workflow, methodology or report template.

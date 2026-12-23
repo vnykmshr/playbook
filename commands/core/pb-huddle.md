@@ -8,7 +8,7 @@ execution_pattern: "parallel-then-sequential"
 related_commands: ['pb-think', 'pb-preamble', 'pb-clara-curator', 'pb-maya-product', 'pb-adr']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: The fact-check reads a quote verbatim against its source, apart from the claim it supports."
+version_notes: "v1.12.0: The fact-check checks a quote as one string against its source, separately from the claim it supports."
 breaking_changes: []
 ---
 # Multi-Perspective Decision Session
@@ -162,7 +162,7 @@ Each persona gets the SAME brief; disagreement is expected and valuable. Name th
 - **Opposition.** When the proposal has an obvious overreach in either direction (a cut, a rewrite, minimalism winning unopposed; or a new layer, a new service, building winning unopposed), one lens is assigned the opposite position. Against a build that seat is Adam's, and it owes the smaller design, shown. A panel that agrees easily, its opposition seat included, seats another lens after the fact against what it agreed on, before synthesis.
 - **Fresh eyes.** A huddle reviewing work seats at least one panelist who did not plan it.
 
-**Fact-check before the lead.** When the panel returns, the process orchestrator checks the load-bearing claims that name no check, in the brief or in a panelist's argument, before the lead sees them; agreement among lenses is not a check. A wrong fact inside one lens reads as a position, and the other lenses argue with it instead of checking it. A check names its instrument, and the instrument must answer the claim: `git log -S` counts occurrences, so it cannot show when a line was last edited (`-G` can). A quote is checked verbatim (`grep -F` on its source), apart from the claim it supports. A run shows one path, so it cannot verify "only", "never" or "always": read every path. Evidence that lands after the panel ran goes to the lead and synthesis labelled *the panel did not see this*. A panelist who finds a live defect reports it as a finding; argued as rhetoric, the best-argued room walks past the bug. The lead gets the panelists' verbatim text, not a paraphrase.
+**Fact-check before the lead.** When the panel returns, the process orchestrator checks the load-bearing claims that name no check, in the brief or in a panelist's argument, before the lead sees them; agreement among lenses is not a check. A wrong fact inside one lens reads as a position, and the other lenses argue with it instead of checking it. A check names its instrument, and the instrument must answer the claim: `git log -S` counts occurrences, so it cannot show when a line was last edited (`-G` can). A quote is checked as one string, separately from the claim it supports: `" ".join(quote.split()) in " ".join(source.split())` in Python; `grep -F` passes a multi-line quote when any one line matches. A run shows one path, so it cannot verify "only", "never" or "always": read every path. Evidence that lands after the panel ran goes to the lead and synthesis labelled *the panel did not see this*. A panelist who finds a live defect reports it as a finding; argued as rhetoric, the best-argued room walks past the bug. The lead gets the panelists' verbatim text, not a paraphrase.
 
 **Fact-check the close too.** Agents see the state as of their spawn, so re-read disk first, then check the lead's close for its claims and for what it leaves out. A command the close rules (a filter, a conflict resolution, a script) is code: dry-run it and diff the result against the untouched base, never against the output of the same filter.
 
