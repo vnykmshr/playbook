@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-orchestration', 'pb-context', 'pb-onboarding', 'pb-greenfield']
 last_reviewed: "2026-12-23"
 version: "1.6.0"
-version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence. A Custom (Manual) line that is now false is shown old and new, and changes only on the author's yes. Regenerating keeps the AGENTS.md import, and a plain link to it does not count as one."
+version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence. A Custom (Manual) line that is now false is shown old and new, and changes only on the author's yes. Regenerating keeps the AGENTS.md import, and a plain link to it does not count as one. The checklist accepts a Custom line the author approved changing."
 breaking_changes: ['Generated skeleton drops Testing, Environment and Session Quick Start (restated Commands); Tech Stack and Structure become optional', 'No per-commit state in the generated file -- the Status line and Current version are gone; the working context is linked instead']
 ---
 # Generate Project CLAUDE.md
@@ -135,9 +135,9 @@ Create `.claude/CLAUDE.md` with this structure. Every section is optional except
 
 ## Custom (Manual)
 
-[Preserved verbatim on regeneration. Everything analysis cannot derive belongs here:
+[Preserved on regeneration. Everything analysis cannot derive belongs here:
 project conventions, known gotchas, files that must be touched together, decisions whose
-rationale lives nowhere else. Carried across from Step 0 -- never rewritten.]
+rationale lives nowhere else.]
 
 ---
 
@@ -209,7 +209,7 @@ first) and keep it.
 - [ ] Every command listed was run and works
 - [ ] No per-commit state (version, SHA, counts, status) in the file
 - [ ] Every line passes derive-or-decide
-- [ ] **Every `## Custom (Manual)` block from Step 0 is present, verbatim**: diff against the backup and confirm nothing vanished
+- [ ] **Every `## Custom (Manual)` block is present as Step 0 left it**: diff against the backup and confirm nothing vanished
 - [ ] A root `AGENTS.md` is imported or symlinked, or the file says why not
 - [ ] No hand-written content survives *outside* that marker; if any does, it was resolved via Step 0's three outcomes rather than left to erode
 
