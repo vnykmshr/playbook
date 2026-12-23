@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "automatic"
 related_commands: ['pb-start', 'pb-preferences', 'pb-commit', 'pb-pr']
-last_reviewed: "2026-11-05"
-version: "2.8.2"
-version_notes: "v2.8.2: The ritual line ends at /pb-pr, as README's does. Mindset added."
+last_reviewed: "2026-12-23"
+version: "2.9.0"
+version_notes: "v2.9.0: The sample defers a docs gap, not untested failure paths, and its commit has a subject only."
 breaking_changes: []
 ---
 # Automated Quality Gate
@@ -95,16 +95,13 @@ Issues found:
    Your preference: "Error handling must be explicit"
    → Auto-fixing: adding explicit error handler
 
-3. Failure paths untested (testing)
-   Coverage: 85%
-   Your preference: "Defer testing if coverage > 80%"
+3. README does not mention the verification email (documentation)
+   Your preference: "Defer docs gaps"
    → Auto-deferring: gap noted for later
 
 ✓ Ready to commit
 ✓ Committed: abc1234f
   feat(auth): add email verification with retry logic
-
-  Email service extracted so signup flow can reuse it.
 ```
 
 ### Ambiguous issue (asks you)
