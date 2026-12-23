@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-pause', 'pb-resume', 'pb-context', 'pb-claude-global', 'pb-evolve']
 last_reviewed: "2026-12-23"
 version: "2.4.4"
-version_notes: "v2.4.4: The memory index's Should contain list drops the context diagram and next evolution, and Step 5 no longer expects the index to name the auto-loaded layers."
+version_notes: "v2.4.4: The memory index's Should contain list drops the context diagram and next evolution, and Step 5 no longer expects the index to name the auto-loaded layers. The violations audit is marked Claude Code only: it sends past transcripts to the model's provider."
 breaking_changes: ["pb-review-context merged into this command; use `--violations` mode instead"]
 ---
 # Context Layer Review & Hygiene
@@ -248,6 +248,8 @@ Summarize the review. Use this template:
 ## Violations Audit Workflow (--violations or part of full)
 
 Analyze recent conversations to find where CLAUDE.md instructions were violated, patterns that should be added, and guidance that's gone stale. Turns context maintenance from gut-feel into data.
+
+**Claude Code only.** The transcripts hold your past sessions, and whatever reads them sends them to its model's provider: do not run this section with another provider's model.
 
 ### Step 1: Locate Conversation History
 
