@@ -47,7 +47,7 @@ If the directory doesn't exist, create it and re-run the install script. If syml
 ./scripts/uninstall.sh
 ```
 This removes the playbook's links under `~/.claude/`: commands, skills and helper scripts.
-The gate hook copy at `~/.claude/hooks/external-action-gate.sh` and its `settings.json` entry stay; remove both by hand to turn the gate off.
+The gate hook copy at `~/.claude/hooks/external-action-gate.sh` and its `settings.json` entry stay. To turn the gate off, remove the entry first, then the copy.
 
 ### Q: Can I install the playbook in multiple locations?
 **A:** Yes. Each playbook installation is independent. You can have different playbook versions in different directories.
