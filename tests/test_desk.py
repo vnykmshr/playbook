@@ -352,7 +352,7 @@ def real_gitleaks(kit: Kit) -> dict[str, str]:
 
 def token() -> str:
     # Built at run time, so this file holds no token for a repository scan to find.
-    return "ghp_" + "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(36))
+    return "ghp_" + word(36)
 
 
 @pytest.mark.skipif(shutil.which("gitleaks") is None, reason="the real gitleaks is not installed here")
@@ -400,7 +400,9 @@ exec {_need(tool)} "$@"
 
 
 def word(n: int) -> str:
-    return "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(n))
+    # No "f": gitleaks passes over any match that holds "false", in any case.
+    letters = string.ascii_letters.replace("f", "").replace("F", "")
+    return "".join(secrets.choice(letters + string.digits) for _ in range(n))
 
 
 def anthropic_shape() -> str:
