@@ -43,7 +43,7 @@ done < <(git ls-files -s -z)
 for x in "${ALLOW_PATHS[@]}"; do
     found=0
     for f in ${files[@]+"${files[@]}"}; do
-        [[ "$f" == "$AT$x" || "$f" == "$AT$x"/* ]] && { found=1; break; }
+        [[ ( "$f" == "$AT$x" || "$f" == "$AT$x"/* ) && ( -e "$f" || -L "$f" ) ]] && { found=1; break; }
     done
     [[ $found -eq 1 ]] || { echo "listed but absent from ${AT:-the desk}: $x" >&2; fail=1; }
 done

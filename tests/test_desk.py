@@ -1482,6 +1482,15 @@ def test_nested_desk_refuses_an_unlisted_file_and_reports_an_absent_one(tmp_path
     assert "listed but absent from the desk: plan.md" in r.stderr
 
 
+def test_check_refuses_a_committed_listed_file_gone_from_disk(tmp_path: Path):
+    kit = nested(tmp_path)
+    _ = kit.commit()
+    (kit.desk / "plan.md").unlink()
+    r = kit.check()
+    assert r.returncode == 1
+    assert "listed but absent from the desk: plan.md" in r.stderr
+
+
 def test_nested_desk_refuses_a_gitignored_file(tmp_path: Path):
     kit = nested(tmp_path)
     _ = (kit.desk / ".gitignore").write_text(".DS_Store\n*.png\n")
