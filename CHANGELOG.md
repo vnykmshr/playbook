@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`scripts/uninstall.sh`.** Says to remove the settings entry for the gate hook before its copy.
 - **`/pb-claude-project` v1.6.0.** Imports a root `AGENTS.md`, which Claude Code stops reading once a CLAUDE.md exists.
 - **`/pb-claude-orchestration` v1.7.0.** An omitted subagent model inherits the session's.
+- **`/pb-resume` v1.14.1.** Proposes a rebase and no longer runs it.
 
 ## [v2.39.0] - 2026-12-23
 
