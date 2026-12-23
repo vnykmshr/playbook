@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Security
 
 - **Gate hook.** `gh release delete` has its own label, and more `gh` and `wrangler` write and credential commands ask. A long command no longer times the hook out, which let it through.
+- **Gate hook sample.** `hooks/README.md` sets `onFailure: "block"`, so a hook that times out or is missing blocks the command; add it to your `settings.json` entry (Claude Code v2.1.295 or later).
 
 ### Changed
 

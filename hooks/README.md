@@ -80,11 +80,13 @@ The install script does not wire hooks into `settings.json`. They require manual
   "hooks": {
     "PreToolUse": [{
       "matcher": "Bash",
-      "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/external-action-gate.sh" }]
+      "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/external-action-gate.sh", "onFailure": "block" }]
     }]
   }
 }
 ```
+
+`onFailure` needs Claude Code v2.1.295 or later: when the hook times out or cannot start, the command is blocked; without the field it runs. To turn the gate off, remove the entry before the copy, or every Bash command is blocked.
 
 It needs `jq`; without it, every Bash command asks. It catches known command shapes, not intent: quoting, `sh -c`, wrapper scripts, raw HTTP and non-Bash tools pass it. `tests/test_gate_hook.py` lists known misses.
 
