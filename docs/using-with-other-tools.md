@@ -67,7 +67,9 @@ The commands assume a few standing rules: how to review, what to ask before, how
 | Codex | `~/.codex/AGENTS.md` |
 | Pi | `~/.pi/agent/AGENTS.md` |
 
-Start from the template block in [`/pb-claude-global`](../commands/templates/pb-claude-global.md). Leave out the Model Selection table and the sentence about the PreToolUse hook.
+Start from the template block in [`/pb-claude-global`](../commands/templates/pb-claude-global.md). Leave out the Model Selection table, the Denied commands rule and the sentence about the PreToolUse hook. Do not copy your own `~/.claude/CLAUDE.md`: this file goes to the model's provider in every session.
+
+So does every file the model opens, and nothing in the playbook limits what Pi can read. For that, run it in a container or as a separate user.
 
 ---
 
