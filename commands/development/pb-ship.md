@@ -64,7 +64,7 @@ FOUNDATION           SPECIALIZED REVIEWS    FINAL GATE        PR & PEER REVIEW  
 | Release Type | Phase 1 | Phase 2 | Phase 3 (preflight + readiness) | Phase 4-5 |
 |--------------|---------|---------|---------|-----------|
 | Versioned (vX.Y.Z) | Full + Artifacts | `/pb-review-docs` + Full Suite | Required | Required |
-| XS/S-tier versioned | Full + Artifacts | `/pb-review-docs` only; + Full Suite after a hotfix | Quick check | Required |
+| XS/S-tier versioned | Full + Artifacts | `/pb-review-docs` only; + Full Suite after a hotfix | Step 3.2's Go/No-Go | Required |
 | Hotfix or trivial (typo) | Quality gates | One relevant review | Skip | Escape Hatch; a tagged hotfix is then released by `/pb-release`'s Hotfix Release |
 
 **Key rule:** Any release that will be tagged (vX.Y.Z) requires CHANGELOG verification. Every rule on this page for a versioned or tagged release leaves out a tagged hotfix.
@@ -492,7 +492,7 @@ make lint && make typecheck && make test
 
 # Phase 2: ONE relevant review, the first that fits
 # /pb-security (if security, auth or data touched)
-# /pb-review-code (if code touched)
+# /pb-review-code (if code or config touched)
 # /pb-review-docs (if docs touched)
 
 # Phase 3: Skip
@@ -522,7 +522,7 @@ The escape hatch is for:
 - Minor config tweaks
 - Hotfixes
 
-**NOT for** (a hotfix is exempt):
+**NOT for** (a hotfix, `/pb-guide` section 0, is exempt):
 - Any logic change
 - Any new functionality
 - Any test changes
