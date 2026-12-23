@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-orchestration', 'pb-context', 'pb-onboarding', 'pb-greenfield']
 last_reviewed: "2026-12-23"
 version: "1.6.0"
-version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence."
+version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence. A Custom (Manual) line that is now false is shown old and new, and changes only on the author's yes."
 breaking_changes: ['Generated skeleton drops Testing, Environment and Session Quick Start (restated Commands); Tech Stack and Structure become optional', 'No per-commit state in the generated file -- the Status line and Current version are gone; the working context is linked instead']
 ---
 # Generate Project CLAUDE.md
@@ -52,7 +52,7 @@ grep -n '@.*AGENTS.md' CLAUDE.md .claude/CLAUDE.md 2>/dev/null
 
 Copy each `## Custom (Manual)` block out before you write, and paste it back into the generated file unchanged. Do not paraphrase, reorder, or "improve" it: it is there because analysis could not derive it.
 
-A `## Custom (Manual)` line the global file now carries is shown to the author, never dropped.
+A `## Custom (Manual)` line the global file now carries is shown to the author, never dropped. A `## Custom (Manual)` line that is now false, or that the author asks to change, is shown old and new; it changes only on the author's yes.
 
 **If the existing file has hand-written content that is *not* under that marker**, stop and resolve it before regenerating. Three outcomes, in order of preference:
 
