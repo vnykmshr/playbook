@@ -22,8 +22,8 @@ function shown(command) {
 		.replace(/\t/g, " ")
 		.replace(/(?!\n)[\p{C}\p{Zl}\p{Zp}]/gu, "?")
 		.split("\n");
-	const budget = /[\u1100-\uffff]/.test(command) ? 300 : 600; // these can be two columns wide
-	const half = Math.floor(budget / Math.min(lines.length, 6) / 2);
+	const budget = /[\u1100-\uffff]/.test(command) ? 225 : 450; // these can be two columns wide
+	const half = Math.floor(budget / (lines.length > 4 ? 6 : lines.length) / 2);
 	const cut = lines.map((line) =>
 		line.length > 2 * half ? `${line.slice(0, half)} [${line.length - 2 * half} characters not shown] ${line.slice(-half)}` : line,
 	);

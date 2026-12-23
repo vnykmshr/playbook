@@ -147,7 +147,7 @@ def test_the_dialog_stays_short_and_says_what_it_leaves_out(gate: Path):
     assert len(lines) == 6 and lines[0] == "echo start" and lines[-1] == "echo end"
     assert "[116 lines not shown" in lines[4]
     _, asked = call(gate, "echo " + "x" * 5000 + "; git push")
-    assert len(asked["message"]) < 700 and "[4415 characters not shown]" in asked["message"]
+    assert len(asked["message"]) < 700 and "[4565 characters not shown]" in asked["message"]
 
 
 @pytest.mark.parametrize("size", [90, 700, 5000])
@@ -155,6 +155,11 @@ def test_the_dialog_shows_a_push_at_the_end_of_a_long_line(gate: Path, size: int
     push = "&& git push --force origin main"
     _, asked = call(gate, f"git commit -m '{'x' * size}' {push}")
     assert asked["message"].endswith(push)
+
+
+def test_long_words_that_wrap_early_are_cut_too(gate: Path):
+    _, asked = call(gate, "\n".join(["git push " + "x" * 71 + " " + "y" * 18] * 6))
+    assert asked["message"].count("characters not shown") == 6
 
 
 def test_wide_characters_get_half_the_room(gate: Path):
