@@ -105,6 +105,7 @@ def test_every_command_gets_a_stub_both_readers_accept(home: Path):
         assert text.strip(), f"{name}: a skill without a description is not loaded"
         assert Path(source(home, name)) == command
         assert "Read that file in full, then follow it. Words after the command name are its arguments." in stub.read_text()
+        assert "do not open a file for them" in stub.read_text(), "a stub must not send the model to another tool's private file"
 
 
 def test_agents_target_writes_only_the_shared_folder(repo: Path, home: Path):

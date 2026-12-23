@@ -86,7 +86,7 @@ description: $text$hide
 
 $STUB_MARK$src
 
-Read that file in full, then follow it. Words after the command name are its arguments. In it, \`/pb-y\` means the skill \`pb-y\` in this same skills folder. Where it reads \`~/.claude/CLAUDE.md\`, read your own global instructions file. If the file is missing, say the playbook moved and \`scripts/install.sh --target agents\` must be re-run, then stop.
+Read that file in full, then follow it. Words after the command name are its arguments. In it, \`/pb-y\` means the skill \`pb-y\` in this same skills folder. Where it names \`~/.claude/CLAUDE.md\`, it means your own global instructions, which are already in your context if you have any: do not open a file for them. If you have none, carry on, but ask the user before any push, publish or other action that leaves this machine. If the file is missing, say the playbook moved and \`scripts/install.sh --target agents\` must be re-run, then stop.
 STUB
     chmod 644 "$tmp"
     mv -f "$tmp" "$dir/SKILL.md"
