@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred."
+version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands."
 breaking_changes: []
 ---
 # Release to Production
@@ -44,7 +44,7 @@ Phase 1: READINESS GATE          Phase 2: VERSION & TAG         Phase 3: DEPLOY 
                                                                 └─ 3.5 Release retention
 ```
 
-Run from `/pb-ship`: the reviews ship ran satisfy the matching Phase 1 gates; run the rest.
+Run from `/pb-ship`: the reviews its release type calls for satisfy the sign-off's review lines; run the rest.
 
 **No service** (a library, a CLI, a docs corpus): the tag or the publish is the deploy, so skip `make deploy`, the health check, metrics and logs. Step 3.2 is installing or opening the released version from where users get it, and Step 3.3 ends when that passes.
 
@@ -67,7 +67,7 @@ make test        # All tests pass
 
 ### Step 1.2: CI Verification
 
-CI on this commit: `/pb-release` Step 2.3's CI check; no output is not green.
+CI on this commit: Step 2.3's CI check; no output is not green.
 
 ```bash
 # All checks must be green
@@ -127,10 +127,10 @@ Review with senior engineer perspective:
 ### Verification
 - [ ] Quality gates pass
 - [ ] CI green
-- [ ] Code quality reviewed
-- [ ] Security reviewed
-- [ ] Tests adequate
-- [ ] Docs accurate
+- [ ] Code quality reviewed (`/pb-review-hygiene`)
+- [ ] Security reviewed (`/pb-security`)
+- [ ] Tests adequate (`/pb-review-tests`)
+- [ ] Docs accurate (`/pb-review-docs`)
 - [ ] Rollback plan ready
 
 ### Known Issues (if any)
