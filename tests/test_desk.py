@@ -400,8 +400,8 @@ exec {_need(tool)} "$@"
 
 
 def word(n: int) -> str:
-    # No "f": gitleaks passes over any match that holds "false", in any case.
-    letters = string.ascii_letters.replace("f", "").replace("F", "")
+    # No "f" or "u": gitleaks passes over a match that holds "false" or ends in "null", in any case.
+    letters = "".join(c for c in string.ascii_letters if c not in "fFuU")
     return "".join(secrets.choice(letters + string.digits) for _ in range(n))
 
 
