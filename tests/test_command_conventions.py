@@ -960,15 +960,15 @@ def test_key_file_lists_agree():
         (REPO_ROOT / "commands" / name).read_text()
         for name in ("utilities/pb-git-hygiene.md", "deployment/pb-secrets.md", "development/pb-desk.md")
     )
-    never = re.search(r"\\\.\((pem\|[^)]*)\)\$", (REPO_ROOT / "scripts/desk/lib.sh").read_text())
-    assert never and never[0] in hygiene, "the audit grep and NEVER_RE differ"
-    missing = [
-        (name, ext) for ext in never[1].split("|")
-        for name, text, form in (
-            ("pb-git-hygiene", hygiene, f"\n*.{ext}\n"), ("pb-secrets", secrets, f"\n*.{ext}\n"), ("pb-desk", desk, f"`.{ext}`"))
-        if form not in text
-    ]
-    assert not missing, missing
+    never = re.search(r"id_\(([^)]*)\)\|(\\\.\((pem\|[^)]*)\)\$)", (REPO_ROOT / "scripts/desk/lib.sh").read_text())
+    assert never and never[2] in hygiene and f"id_({never[1]})" in hygiene, "the audit grep and NEVER_RE differ"
+    exts, ids = never[3].split("|"), never[1].split("|")
+    ignored = {f"*.{ext}" for ext in exts} | {f"id_{kind}" for kind in ids}
+    for name, text, start in (("pb-git-hygiene", hygiene, "# Secrets\n"), ("pb-secrets", secrets, "# .gitignore - MUST include\n")):
+        sample = re.split(r"\n\n|```", text.split(start)[1])[0]
+        assert set(re.findall(r"^(?:\*\.|id_).+$", sample, re.M)) == ignored, name
+    prose = re.search(r"key and certificate files \(([^)]*)\)", desk)
+    assert prose and set(re.findall(r"`([^`]+)`", prose[1])) == {f".{ext}" for ext in exts} | {"id_*"}, "pb-desk"
 
 
 def test_one_ci_check_line():

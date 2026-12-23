@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-hardening', 'pb-security', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.1.1"
-version_notes: "v1.1.1: The .gitignore sample covers .p12, .pfx, .ppk, .jks and .keystore files."
+version_notes: "v1.1.1: The .gitignore sample covers .p12, .pfx, .ppk, .jks and .keystore files, and SSH private keys."
 breaking_changes: []
 ---
 # Secrets Management
@@ -66,6 +66,10 @@ Outside local development, a secret lives in a store: a secrets manager, a SOPS-
 *.ppk
 *.jks
 *.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
 # SOPS-encrypted files are committed
 secrets/*
 !secrets/*.enc.env
