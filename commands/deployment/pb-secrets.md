@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-hardening', 'pb-security', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.1.1"
-version_notes: "v1.1.1: The .gitignore sample covers .p12, .pfx, .ppk, .jks, .keystore and .ovpn files, and id_rsa, id_dsa, id_ecdsa and id_ed25519."
+version_notes: "v1.1.1: The .gitignore sample covers .p12, .pfx, .ppk, .jks, .keystore, .ovpn and every .env.* file but .env.example, and id_rsa, id_dsa, id_ecdsa and id_ed25519."
 breaking_changes: []
 ---
 # Secrets Management
@@ -57,8 +57,8 @@ Outside local development, a secret lives in a store: a secrets manager, a SOPS-
 ```bash
 # .gitignore - MUST include
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.pem
 *.key
 *.p12
