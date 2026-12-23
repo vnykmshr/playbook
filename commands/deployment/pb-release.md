@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
 last_reviewed: "2026-12-24"
 version: "1.7.0"
-version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands; one ship skipped is marked skipped. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5. Step 2.3's CI check also reads CI outside GitHub Actions, and runs before the deploy dispatch."
+version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands; one ship skipped is marked skipped. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5. Step 2.3's CI check also reads CI outside GitHub Actions, and runs before the deploy dispatch. A skipped run no longer stands in for an earlier one, and a deploy alone is not green. If main moves, CI is read again."
 breaking_changes: []
 ---
 # Release to Production
@@ -192,7 +192,7 @@ npm version X.Y.Z --no-git-tag-version
 
 ### Step 2.3: Create Git Tag
 
-If a deploy workflow can be dispatched by hand, the block runs it on main after the CI check and checks its run before tagging: the tag then publishes a build already seen working. `--ref` takes a branch, not a SHA, so the check filters by `--commit`: wait until it prints `success`. It prints an empty line while the run is queued or running, and keeps doing so if main moved past your pull: pull again and start over from the CI check, where a deploy's `success` is not CI.
+If a deploy workflow can be dispatched by hand, the block runs it on main after the CI check and checks its run before tagging: the tag then publishes a build already seen working. `--ref` takes a branch, not a SHA, so the check filters by `--commit`: wait until it prints `success`. It prints an empty line while the run is queued or running, and keeps doing so if main moved past your pull: pull again and start over from the CI check.
 
 ```bash
 # Ensure on main branch with latest
@@ -205,8 +205,8 @@ git status  # Should be clean
 # CI check on this exact commit, pushed first (full SHA: a short one lists nothing). Read it by the table below.
 sha=$(git rev-parse HEAD)
 gh run list --commit "${sha:?}" --limit 1000 --json workflowDatabaseId,workflowName,event,createdAt,status,conclusion -q 'group_by([.workflowDatabaseId, .event]) | map(max_by([.conclusion != "skipped", .createdAt])) | .[] | "\(if .conclusion == "" then .status else .conclusion end) \(.workflowName)"'
-gh api --paginate "repos/{owner}/{repo}/commits/$sha/check-runs?per_page=100" -q '.check_runs[] | select(.app.slug != "github-actions") | "\(.conclusion // .status) \(.name)"'
-gh api --paginate "repos/{owner}/{repo}/commits/$sha/status?per_page=100" -q '.statuses[] | "\(.state) \(.context)"'
+gh api --paginate "repos/{owner}/{repo}/commits/${sha:?}/check-runs?per_page=100" -q '.check_runs[] | select(.app.slug != "github-actions") | "\(.conclusion // .status) \(.name)"'
+gh api --paginate "repos/{owner}/{repo}/commits/${sha:?}/status?per_page=100" -q '.statuses[] | "\(.state) \(.context)"'
 
 # Deploy dispatch, if the workflow takes one (deploy.yml stands for its file name)
 gh workflow run deploy.yml --ref main
@@ -223,7 +223,7 @@ The CI check prints each workflow's newest run per event, a skipped one only if 
 
 | Prints | Do |
 |---|---|
-| At least one `success`, the rest `success`, `skipped` or `neutral` | Green: go on |
+| At least one `success` from a run that tests, the rest `success`, `skipped` or `neutral` | Green: go on |
 | `queued`, `in_progress`, `pending`, `requested` | Wait, then read again |
 | `action_required` | A workflow run: a maintainer approves it. Another app's check: open it and do what it asks |
 | `waiting` | A job needs an environment approval; if it deploys, only once every other line passes |
