@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Gate hook.** `gh release delete` has its own label, and more `gh` and `wrangler` write and credential commands ask.
 
+### Changed
+
+- **`/pb-preflight` v1.7.0.** 4.3s also compares the live site before the deploy.
+
 ## [v2.39.0] - 2026-12-23
 
 v2.39.0 adds `/pb-desk`, stops three commands from printing secrets, and closes a gap in the gate hook.
