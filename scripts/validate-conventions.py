@@ -18,16 +18,11 @@ import sys
 from pathlib import Path
 
 import md_read
-from playbook_utils import setup_logger
+from playbook_utils import HUB_COMMANDS, HUB_RELATED_LIMIT, RELATED_LIMIT, setup_logger
 
 COMMANDS_DIR = Path(__file__).parent.parent / "commands"
 EXPECTED_COUNT = 115
 CHANGELOG_PATH = Path(__file__).parent.parent / "CHANGELOG.md"
-
-# Hub commands allowed to exceed the 5-link limit
-HUB_COMMANDS = {"pb-patterns.md"}
-RELATED_LIMIT = 5
-HUB_RELATED_LIMIT = 10
 
 VALID_MODELS = {"opus", "sonnet", "haiku"}
 

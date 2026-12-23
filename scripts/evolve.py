@@ -25,7 +25,7 @@ from datetime import datetime
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
 
-from playbook_utils import VALID_CATEGORIES
+from playbook_utils import HUB_COMMANDS, HUB_RELATED_LIMIT, RELATED_LIMIT, VALID_CATEGORIES
 
 try:
     import yaml
@@ -144,9 +144,10 @@ class PlaybookEvolutionEngine:
                 if not isinstance(related, list):
                     issues[filename].append("INVALID: related_commands must be a list")
                 else:
-                    if len(related) > 5:
+                    limit = HUB_RELATED_LIMIT if filename in HUB_COMMANDS else RELATED_LIMIT
+                    if len(related) > limit:
                         issues[filename].append(
-                            f"TOO_MANY: related_commands has {len(related)} items (max 5)"
+                            f"TOO_MANY: related_commands has {len(related)} items (max {limit})"
                         )
                     # Self-reference check only inside the list branch: on a null
                     # value `name in None` raises, and on a string it would

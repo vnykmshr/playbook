@@ -108,6 +108,11 @@ def validate_command_reference(
 
 
 # Constants for validation
+# Hub commands allowed to exceed the 5-link limit
+HUB_COMMANDS = {"pb-patterns.md"}
+RELATED_LIMIT = 5
+HUB_RELATED_LIMIT = 10
+
 VALID_TIERS = {"XS", "S", "M", "L"}
 VALID_FREQUENCIES = {
     "daily",
