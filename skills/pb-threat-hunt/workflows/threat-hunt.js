@@ -67,7 +67,6 @@ var PRE_HUNT_SCHEMA = {
 var SEARCH_HIT_SCHEMA = {
   type: 'object',
   properties: {
-    passName: { type: 'string' },
     file: { type: 'string' },
     line: { type: 'number' },
     match: { type: 'string' },
@@ -76,7 +75,7 @@ var SEARCH_HIT_SCHEMA = {
       enum: ['needs-review', 'likely-safe', 'unknown'],
     },
   },
-  required: ['passName', 'file', 'line', 'match', 'initialAssessment'],
+  required: ['file', 'line', 'match', 'initialAssessment'],
 }
 
 var DEEP_AUDIT_FINDING = {
@@ -217,7 +216,9 @@ const searchResults = await parallel(
 )
 
 // Batch all hits for deep audit
-const allHits = searchResults.filter(Boolean).flatMap(r => r.hits)
+const allHits = searchResults.flatMap((r, i) =>
+  r ? r.hits.map(h => ({ ...h, passName: SEARCH_PASSES[i].name })) : []
+)
 const reviewHits = allHits.filter(h => h.initialAssessment !== 'likely-safe')
 
 log(`${allHits.length} total hits, ${reviewHits.length} flagged for deep audit`)
@@ -225,7 +226,9 @@ log(`${allHits.length} total hits, ${reviewHits.length} flagged for deep audit`)
 // Step-completion enforcement: reject shallow passes
 for (let i = 0; i < searchResults.length; i++) {
   const r = searchResults[i]
-  if (r && r.hits.length < 3) {
+  if (!r) {
+    log(`WARN: search pass NOT RUN: ${SEARCH_PASSES[i].label}`)
+  } else if (r.hits.length < 3) {
     log(`WARN: ${SEARCH_PASSES[i].label} returned only ${r.hits.length} hits, may be incomplete`)
   }
 }
@@ -285,6 +288,9 @@ const allFindings = auditResults.filter(Boolean).flatMap(r => r.findings)
 log(`${allFindings.length} findings from deep audit`)
 
 // Step-completion enforcement
+auditResults.forEach((r, i) => {
+  if (!r) log(`WARN: deep audit NOT RUN: ${AUDIT_GROUPS[i].label}`)
+})
 if (allFindings.length === 0 && reviewHits.length > 0) {
   log('WARN: deep audit produced zero findings from non-zero review hits: possible completeness gap')
 }
@@ -310,7 +316,7 @@ if (allFindings.length > 0) {
   log(`Scope Sweep: ${preFiltered.size} findings pre-filtered (already accepted risks), ${verifyFindings.length} remaining for verification`)
 
   // 3-vote adversarial verify per finding
-  const verified = await pipeline(
+  const votes = await pipeline(
     verifyFindings,
     finding => {
       const findingText = `[${finding.severity}] ${finding.title}\n` +
@@ -339,35 +345,38 @@ if (allFindings.length > 0) {
           { label: `verify:fix`, schema: VERDICT_SCHEMA }
         ),
       ])
-    },
-    // Kill if ≥2 refute
-    votes => {
-      const validVotes = votes.filter(Boolean)
-      const refuteCount = validVotes.filter(v => !v.isReal).length
-      const survived = refuteCount < 2
-      return {
-        finding: validVotes[0]?.finding,
-        votes: validVotes.map(v => ({ outcome: v.outcome, reasoning: v.reasoning, isReal: v.isReal })),
-        survived,
-        refuteCount,
-      }
     }
   )
 
-  const confirmed = verified.filter(Boolean).filter(v => v.survived)
-  const killed = verified.filter(Boolean).filter(v => !v.survived)
+  // Two votes decide; a missing vote counts for neither side
+  const verified = verifyFindings.map((f, i) => {
+    const cast = (votes[i] || []).filter(Boolean)
+    const realCount = cast.filter(v => v.isReal).length
+    return { title: `${f.title} (${f.location})`, realCount, refuteCount: cast.length - realCount }
+  })
 
-  log(`Verification complete: ${confirmed.length} survived, ${killed.length} killed (≥2 refute)`)
+  const confirmed = verified.filter(v => v.realCount >= 2)
+  const killed = verified.filter(v => v.refuteCount >= 2)
+  const unverified = verified.filter(v => v.realCount < 2 && v.refuteCount < 2)
+
+  log(`Verification complete: ${confirmed.length} confirmed, ${killed.length} killed (≥2 refute), ${unverified.length} unverified`)
   log('')
   log('=== CONFIRMED FINDINGS ===')
   for (const c of confirmed) {
-    log(`  ${c.finding} (${c.votes.filter(v => v.isReal).length}/3 confirmed)`)
+    log(`  ${c.title} (${c.realCount}/3 confirmed)`)
   }
   if (killed.length > 0) {
     log('')
     log('=== KILLED FINDINGS (≥2 refute) ===')
     for (const k of killed) {
-      log(`  ${k.finding} (${k.refuteCount}/3 refuted)`)
+      log(`  ${k.title} (${k.refuteCount}/3 refuted)`)
+    }
+  }
+  if (unverified.length > 0) {
+    log('')
+    log('=== UNVERIFIED FINDINGS (verifiers failed: check by hand) ===')
+    for (const u of unverified) {
+      log(`  ${u.title} (${u.realCount} confirmed, ${u.refuteCount} refuted, ${3 - u.realCount - u.refuteCount} missing)`)
     }
   }
   log('')

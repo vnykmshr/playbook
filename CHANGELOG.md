@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Versioning guide.** Playbook releases have no fixed schedule.
 - **Changelog and FAQ.** The playbook release number is no longer described as SemVer.
 
+### Fixed
+
+- **Threat-hunt workflow.** Search hits reach their audit group, failed passes are named, and a finding is confirmed only on two votes.
+
 ## [v2.39.0] - 2026-12-23
 
 v2.39.0 adds `/pb-desk`, stops three commands from printing secrets, and closes a gap in the gate hook.
