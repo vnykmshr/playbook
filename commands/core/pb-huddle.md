@@ -8,7 +8,7 @@ execution_pattern: "parallel-then-sequential"
 related_commands: ['pb-think', 'pb-preamble', 'pb-clara-curator', 'pb-maya-product', 'pb-adr']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: The fact-check checks a quote as one string against its source, separately from the claim it supports. The opposition seat is assigned whenever the proposal is the orchestrator's own lean, and it attacks the premise. Each persona path is resolved with find before the brief."
+version_notes: "v1.12.0: The fact-check checks a quote as one string against its source, separately from the claim it supports. The opposition seat is assigned whenever the proposal is the orchestrator's own lean, and it attacks the premise. Each persona path is resolved with find before the brief. The brief names each auto-loaded file changed this session."
 breaking_changes: []
 ---
 # Multi-Perspective Decision Session
@@ -115,6 +115,7 @@ The brief you write is a claim too. Each fact in it names how it was checked: th
 - the hard constraints (visibility, host, budget, identity or privacy, and on a shared machine what a seat may write and that it stops no process it did not start), gathered from the user and the project's instructions before any option: constraints that arrive one at a time void the options built before them. For a move in visibility or hosting, include what the public may see while it changes (pushes, tags, DNS);
 - for a change to an interface, its callers (one grep);
 - your own list of what you suspect you missed;
+- any auto-loaded file (CLAUDE.md, a memory index) changed this session, with the instruction to `cat` it: a fresh agent can hold the session-start copy;
 - the question as coverage ("does it handle all N things it was built for?"), naming every item the ask names, not go/no-go and not a ranking by cost (a brief that asks for the cheapest change gets the cheapest option from every seat); and that the answer may sit outside the options offered.
 
 Write the brief to disk, and each round's findings to a file beside it, so the panel can be re-briefed from files rather than memory.
