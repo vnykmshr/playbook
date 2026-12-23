@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-23"
 version: "1.3.2"
-version_notes: "v1.3.2: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate."
+version_notes: "v1.3.2: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -99,7 +99,6 @@ gh pr checks [PR-NUMBER]
 **CI Verification Checklist:**
 - [ ] CI on this commit is passing, or has no run before the PR
 - [ ] No flaky test failures (if failures, investigate root cause)
-- [ ] All required checks are green
 
 **Non-negotiable:** If CI is configured for the project, it MUST pass before shipping. Do not proceed with "it was passing yesterday" or "it's just a flaky test." Fix the CI first.
 
@@ -385,18 +384,15 @@ Commit messages here follow the global rule (see `~/.claude/CLAUDE.md` § GitHub
 **Approval criteria:**
 - All blocking items addressed
 - Reviewer explicitly approves
-- **CI passes on final commit** (non-negotiable if CI is configured)
+- The CI gate below passes on the final commit
 
 ```bash
-# Check PR status and CI checks
+# Every check passed or was skipped - DO NOT merge with failing CI
 gh pr checks [PR-NUMBER]
 gh pr status
-
-# Ensure all checks pass - DO NOT merge with failing CI
-gh pr checks [PR-NUMBER] --required
 ```
 
-**CI Gate:** If CI is configured, all required checks must be green before merge, and `no checks reported` is not green. No exceptions. If CI is red:
+**CI Gate:** Every check must have passed or been skipped before merge, and `no checks reported` is not a pass. Only where no workflow runs on a PR is the gate `/pb-release` Step 2.3's CI check on the merge commit, before the tag. If CI is red:
 1. Investigate the failure
 2. Fix the issue (don't dismiss as flaky)
 3. Push the fix
@@ -434,19 +430,9 @@ For changes touching >3 files across >1 concern, split into bisectable commits b
 
 Skip this step for single-concern changes or small (<50 LOC) changes.
 
-### Step 5.1: Final CI Check & Merge PR
+### Step 5.1: Merge PR
 
-**Before merging, verify CI one final time:**
-
-```bash
-# Verify all checks pass
-gh pr checks [PR-NUMBER]
-
-# If any checks are failing, DO NOT proceed
-# Fix the issue first, then return here
-```
-
-**Only when all checks are green:**
+Run Step 4.5's CI gate once more, then merge:
 
 ```bash
 # Squash merge (recommended for clean history)
@@ -625,7 +611,7 @@ gh release edit vX.Y.Z --notes "..."
 ```
 PHASE 1: FOUNDATION
 [ ] Quality gates pass (lint, typecheck, test)
-[ ] CI passes (if configured) ← REQUIRED
+[ ] CI passes (if configured), or has no run before the PR
 [ ] Basic self-review complete (/pb-cycle)
 [ ] Release artifacts verified (CHANGELOG, version)
 
@@ -648,10 +634,10 @@ PHASE 4: PR & PEER REVIEW
 [ ] Peer review complete
 [ ] Feedback addressed
 [ ] Approved sign-off received
-[ ] CI passes on final commit ← REQUIRED
+[ ] CI gate passes on final commit (Step 4.5) ← REQUIRED
 
 PHASE 5: MERGE & RELEASE
-[ ] Final CI verification (all checks green)
+[ ] CI gate passes once more (Step 4.5)
 [ ] PR merged
 [ ] /pb-release Phase 2-3 - version, tag, GitHub release, deploy, verify
 [ ] Summary documented

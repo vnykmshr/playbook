@@ -206,7 +206,7 @@ git status  # Should be clean
 gh workflow run deploy.yml --ref main
 gh run list --workflow deploy.yml --event workflow_dispatch --commit "$(git rev-parse HEAD)" --json conclusion -q '.[0].conclusion'
 
-# CI check: tag only after CI is green on this exact commit (full SHA: a short one lists nothing)
+# CI check: tag only after CI is green on this exact commit, pushed first (full SHA: a short one lists nothing)
 gh run list --commit "$(git rev-parse HEAD)" --json workflowName,createdAt,conclusion -q 'group_by(.workflowName) | map(max_by(.createdAt)) | .[].conclusion'
 
 # Create annotated tag
@@ -216,7 +216,7 @@ git tag -a vX.Y.Z -m "vX.Y.Z - <name>"   # the release title, or vX.Y.Z when unn
 git push origin vX.Y.Z
 ```
 
-The CI check reads each workflow's newest run for this commit, so a cancelled run that a re-run replaced does not block. It passes when it prints at least one line and every line is `success`. An empty line is a run still going and no output is a run not registered yet: wait. A commit that is not pushed has no run: push it first. Skip it only when no workflow runs on a push to this branch.
+The CI check reads each workflow's newest run for this commit, so a cancelled run that a re-run replaced does not block. It passes when it prints at least one line and every line is `success`. An empty line is a run still going and no output is a run not registered yet: wait. A commit that is not pushed has no run. Skip it only when no workflow runs on a push to this branch.
 
 ### Step 2.4: Create GitHub Release
 
