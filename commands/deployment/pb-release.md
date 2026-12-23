@@ -382,6 +382,7 @@ After step 2, show the user what the diff holds and ask which to ship before any
 |---|---|
 | Only the fix, or nothing | Tag main: skip step 3 |
 | More than the fix | The fix alone, by step 3 (recommended), or all of main as a regular release, from Phase 1 |
+| Something live removed, because main never got it | Step 3, which keeps it, then a PR that brings it to main, if main needs it, before the next release |
 
 If the cherry-pick conflicts, or main no longer has the bug, make the fix on the hotfix branch and get that diff reviewed and approved before the tag. The next release runs `/pb-ship`'s Full Suite.
 
