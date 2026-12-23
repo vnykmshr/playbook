@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-orchestration', 'pb-context', 'pb-onboarding', 'pb-greenfield']
 last_reviewed: "2026-12-24"
 version: "1.6.0"
-version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence. A Custom (Manual) line that is now false is shown old and new, and changes only on the author's yes. Regenerating keeps the AGENTS.md import, and a plain link to it does not count as one. The checklist accepts a Custom line the author approved changing. Commands is left out when AGENTS.md holds them all, and a .claude/CLAUDE.md that links to AGENTS.md is a stop."
+version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence. A Custom (Manual) line that is now false is shown old and new, and changes only on the author's yes. Regenerating keeps the AGENTS.md import, and a plain link to it does not count as one. The checklist accepts a Custom line the author approved changing. Commands is left out when an imported or symlinked AGENTS.md holds them all, and a .claude/CLAUDE.md that links to AGENTS.md is a stop."
 breaking_changes: ['Generated skeleton drops Testing, Environment and Session Quick Start (restated Commands); Tech Stack and Structure become optional', 'No per-commit state in the generated file -- the Status line and Current version are gone; the working context is linked instead']
 ---
 # Generate Project CLAUDE.md
@@ -83,7 +83,7 @@ If a working context exists (`todos/*working-context*.md`), link it from the gen
 
 ## Generate CLAUDE.md
 
-Create `.claude/CLAUDE.md` with this structure. Every section is optional except Commands, which goes too when `AGENTS.md` holds them all; delete what the project does not need, the `@../AGENTS.md` line included when Step 0 does not call for it.
+Create `.claude/CLAUDE.md` with this structure. Every section is optional except Commands, which goes too when an imported or symlinked `AGENTS.md` holds them all; delete what the project does not need, the `@../AGENTS.md` line included when Step 0 does not call for it.
 
 ````markdown
 @../AGENTS.md
