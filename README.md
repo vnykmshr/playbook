@@ -31,11 +31,16 @@ git clone https://github.com/vnykmshr/playbook.git
 cd playbook
 ```
 
-Run the line for your tool, or both if you use both:
+For Claude Code:
 
 ```bash
-./scripts/install.sh                   # Claude Code
-./scripts/install.sh --target agents   # Codex, Pi and other tools that read ~/.agents/skills
+./scripts/install.sh
+```
+
+For Codex, Pi and other tools that read `~/.agents/skills`:
+
+```bash
+./scripts/install.sh --target agents
 ```
 
 For Claude Code, `install.sh` symlinks `commands/`, `skills/`, and helper scripts to `~/.claude/`. Pi asks for no approval before a push: read [Using with other tools](docs/using-with-other-tools.md) first.

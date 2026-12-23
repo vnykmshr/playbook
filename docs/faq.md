@@ -26,13 +26,12 @@ Common questions about the Engineering Playbook.
 ## Installation & Setup
 
 ### Q: How do I install the playbook?
-**A:** Clone the repository and run the install script:
+**A:** Clone the repository:
 ```bash
 git clone https://github.com/vnykmshr/playbook.git
 cd playbook
-./scripts/install.sh
 ```
-This links the commands, skills and helper scripts into `~/.claude/`, making all commands available in Claude Code. For Codex and Pi, run `./scripts/install.sh --target agents` instead.
+For Claude Code, run `./scripts/install.sh`: it links the commands, skills and helper scripts into `~/.claude/`. For Codex and Pi, run `./scripts/install.sh --target agents`: it adds the commands as skills in `~/.agents/skills`.
 
 ### Q: I ran the install script but commands aren't showing up. What do I do?
 **A:** For Codex and Pi, check that `ls ~/.agents/skills` lists `pb-*` folders. For Claude Code, check that `~/.claude/commands/` exists and has the symlinks:
@@ -50,7 +49,7 @@ This removes the playbook's links under `~/.claude/` (commands, skills and helpe
 The gate hook copy at `~/.claude/hooks/external-action-gate.sh` and its `settings.json` entry stay. To turn the gate off, remove the entry first, then the copy. The Pi gate is a copy too: remove `~/.pi/agent/extensions/external-action-gate/` to turn it off.
 
 ### Q: Can I install the playbook in multiple locations?
-**A:** Yes. Each playbook installation is independent. You can have different playbook versions in different directories.
+**A:** You can keep several clones, but they install to the same place: the last one installed wins.
 
 ---
 
@@ -365,9 +364,8 @@ Examples: Use `/pb-testing` output in CI, `/pb-security` checks in PRs, `/pb-inc
 ```bash
 cd playbook
 git pull origin main
-./scripts/install.sh                   # if you installed for Claude Code
-./scripts/install.sh --target agents   # if you installed for Codex or Pi
 ```
+Then run the install line you used before: `./scripts/install.sh` for Claude Code, `./scripts/install.sh --target agents` for Codex and Pi.
 
 ### Q: Will updates break my existing workflows?
 **A:** Not silently. Commands are versioned independently, and a change that alters a command's contract is recorded in its `breaking_changes` field and listed under **Breaking** at the top of the release notes, whatever the release number.

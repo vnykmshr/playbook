@@ -227,10 +227,18 @@ Follow [Scenario 2: Adopting Playbook](getting-started.md#scenario-2-adopting-pl
 # Clone the repository
 git clone https://github.com/vnykmshr/playbook.git
 cd playbook
+```
 
-# Run the line for your tool
-./scripts/install.sh                   # Claude Code
-./scripts/install.sh --target agents   # Codex, Pi
+Claude Code:
+
+```bash
+./scripts/install.sh
+```
+
+Codex or Pi:
+
+```bash
+./scripts/install.sh --target agents
 ```
 
 **With Claude Code:** Commands available as interactive skills (e.g., `/pb-start`)

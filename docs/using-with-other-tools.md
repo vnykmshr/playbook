@@ -6,9 +6,16 @@ The commands are plain Markdown. Claude Code is the default install; Codex, Pi a
 
 ## Install
 
+Claude Code, in `~/.claude`:
+
 ```bash
-./scripts/install.sh                   # Claude Code, in ~/.claude
-./scripts/install.sh --target agents   # tools that read ~/.agents/skills
+./scripts/install.sh
+```
+
+Codex, Pi and other tools that read `~/.agents/skills`:
+
+```bash
+./scripts/install.sh --target agents
 ```
 
 | Tool | Start a command | Reads |

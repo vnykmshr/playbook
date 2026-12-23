@@ -471,8 +471,18 @@ Commands sit in nine categories under `commands/`: core, planning, development, 
 ```bash
 git clone https://github.com/vnykmshr/playbook.git
 cd playbook
-./scripts/install.sh                   # Claude Code
-./scripts/install.sh --target agents   # Codex, Pi
+```
+
+Claude Code:
+
+```bash
+./scripts/install.sh
+```
+
+Codex or Pi:
+
+```bash
+./scripts/install.sh --target agents
 ```
 
 All commands are immediately available in your tool.
