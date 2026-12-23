@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
 last_reviewed: "2026-12-24"
 version: "1.1.2"
-version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks and .keystore files, and the sample covers id_rsa, id_dsa, id_ecdsa and id_ed25519. The audit also lists such files in history, non-ASCII paths included."
+version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks, .keystore and .ovpn files, and the sample covers id_rsa, id_dsa, id_ecdsa and id_ed25519. The audit also lists such files in history, non-ASCII paths included."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -46,7 +46,7 @@ Check for files that should be gitignored:
 
 ```bash
 # Environment and secrets: tracked now, then in any commit a ref reaches
-names='\.env$|\.env\.|credentials|secrets|\.(pem|key|p12|pfx|ppk|jks|keystore)$|id_(rsa|dsa|ecdsa|ed25519)'
+names='\.env$|\.env\.|credentials|secrets|\.(pem|key|p12|pfx|ppk|jks|keystore|ovpn)$|id_(rsa|dsa|ecdsa|ed25519)'
 git -c core.quotePath=false ls-files | LC_ALL=C grep -iE "${names:?}"
 git -c core.quotePath=false log --all -m --name-only --format= | LC_ALL=C grep -iE "${names:?}" | LC_ALL=C sort -u
 
@@ -347,6 +347,7 @@ Add missing patterns:
 *.ppk
 *.jks
 *.keystore
+*.ovpn
 id_rsa
 id_dsa
 id_ecdsa
