@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "1.7.0"
-version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands; one ship skipped is marked skipped. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5."
+version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands; one ship skipped is marked skipped. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5. Step 2.3's CI check also reads CI outside GitHub Actions, and runs before the deploy dispatch."
 breaking_changes: []
 ---
 # Release to Production
@@ -192,7 +192,7 @@ npm version X.Y.Z --no-git-tag-version
 
 ### Step 2.3: Create Git Tag
 
-If a deploy workflow can be dispatched by hand, the block runs it on main after the pull and checks the run before tagging: the tag then publishes a build already seen working. `--ref` takes a branch, not a SHA, so the check filters by `--commit`: wait until it prints `success`. It prints an empty line while the run is queued or running, and keeps doing so if main moved past your pull: pull again.
+If a deploy workflow can be dispatched by hand, the block runs it on main after the CI check and checks its run before tagging: the tag then publishes a build already seen working. `--ref` takes a branch, not a SHA, so the check filters by `--commit`: wait until it prints `success`. It prints an empty line while the run is queued or running, and keeps doing so if main moved past your pull: pull again.
 
 ```bash
 # Ensure on main branch with latest
@@ -202,12 +202,15 @@ git pull origin main
 # Verify clean state
 git status  # Should be clean
 
+# CI check on this exact commit, pushed first (full SHA: a short one lists nothing). Read it by the table below.
+sha=$(git rev-parse HEAD)
+gh run list --commit "$sha" --limit 1000 --json workflowDatabaseId,workflowName,event,createdAt,status,conclusion -q 'group_by([.workflowDatabaseId, .event]) | map(max_by(.createdAt)) | .[] | "\(if .conclusion == "" then .status else .conclusion end) \(.workflowName)"'
+gh api --paginate "repos/{owner}/{repo}/commits/$sha/check-runs?per_page=100" -q '.check_runs[] | select(.app.slug != "github-actions") | "\(.conclusion // .status) \(.name)"'
+gh api --paginate "repos/{owner}/{repo}/commits/$sha/status?per_page=100" -q '.statuses[] | "\(.state) \(.context)"'
+
 # Deploy dispatch, if the workflow takes one (deploy.yml stands for its file name)
 gh workflow run deploy.yml --ref main
 gh run list --workflow deploy.yml --event workflow_dispatch --commit "$(git rev-parse HEAD)" --json conclusion -q '.[0].conclusion'
-
-# CI check: tag only after CI is green on this exact commit, pushed first (full SHA: a short one lists nothing)
-gh run list --commit "$(git rev-parse HEAD)" --json workflowName,createdAt,conclusion -q 'group_by(.workflowName) | map(max_by(.createdAt)) | .[].conclusion'
 
 # Create annotated tag
 git tag -a vX.Y.Z -m "vX.Y.Z - <name>"   # the release title, or vX.Y.Z when unnamed
@@ -216,7 +219,17 @@ git tag -a vX.Y.Z -m "vX.Y.Z - <name>"   # the release title, or vX.Y.Z when unn
 git push origin vX.Y.Z
 ```
 
-The CI check reads each workflow's newest run for this commit, so a cancelled run that a re-run replaced does not block. It passes when it prints at least one line and every line is `success`. An empty line is a run still going and no output is a run not registered yet: wait. A commit that is not pushed has no run. Skip it only when no workflow runs on a push to this branch.
+The CI check prints each workflow's newest run per event, then the checks and statuses of CI outside GitHub Actions. Every line counts:
+
+| Prints | Do |
+|---|---|
+| At least one `success`, the rest `success`, `skipped` or `neutral` | Green: go on |
+| `queued`, `in_progress`, `pending`, `requested` | Wait, then read again |
+| `action_required` | A maintainer approves the run |
+| `waiting` | A job needs an environment approval; if it deploys, only once every other line passes |
+| `No commit found` | Push the commit: waiting will not help |
+| Nothing, or only `skipped` and `neutral` | Not green. Just pushed: wait. CI that does not report to GitHub: read it there. No CI covers this commit: run Step 1.1's gates on it and record that in the sign-off |
+| Anything else, or a command error | Red: tag and deploy nothing. Re-run a cancelled run or a failed dispatch; otherwise fix it in a new PR, or revert |
 
 ### Step 2.4: Create GitHub Release
 
@@ -356,7 +369,7 @@ curl -s [PROD_URL]/health | jq
 
 **Hotfix rules:**
 - Still requires passing tests
-- Still requires CI green
+- Still requires Step 2.3's CI check
 - Streamlined review (skip full /pb-review-* suite)
 - Must document in CHANGELOG after the fact
 - Schedule full review for next regular release
@@ -406,6 +419,7 @@ PHASE 1: READINESS GATE
 PHASE 2: VERSION & TAG
 [ ] CHANGELOG updated with version entry
 [ ] Version bumped in package files
+[ ] CI check read on the commit to tag (Step 2.3)
 [ ] Deploy workflow dispatched on main, run headSha = HEAD
 [ ] Git tag created (vX.Y.Z)
 [ ] GitHub release created
