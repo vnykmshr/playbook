@@ -70,7 +70,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-release` v1.7.0.** With no service, the watch ends when `/pb-preflight` 6.2 says.
 - **`/pb-ship` v1.4.0.** Every versioned release but XS/S-tier runs the full review suite.
 - **`/pb-release` v1.7.0 and `/pb-ship` v1.4.0.** A tagged hotfix is cut from the last tag and ships only the fix.
-- **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** Every hotfix gets one relevant review and an approved PR, and the next release runs the full suite.
+- **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** Every hotfix gets one relevant review and an approved PR (working alone, your own review stands in for the approval), and the next release runs the full suite.
 
 ### Fixed
 

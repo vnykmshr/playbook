@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.4.0"
-version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out, and needs one that tests. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A hotfix runs one relevant review in an approved PR, and the next release runs the Full Suite; a tagged one follows /pb-release's Hotfix Release, on a branch from the last tag."
+version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out, and needs one that tests. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A hotfix runs one relevant review in an approved PR (working alone, your own review stands in for the approval), and the next release runs the Full Suite; a tagged one follows /pb-release's Hotfix Release, on a branch from the last tag."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -499,7 +499,7 @@ make lint && make typecheck && make test
 
 # Phase 4: PR (streamlined)
 /pb-pr
-# Quick peer review and approval
+# Quick peer review and approval (working alone: your own review stands in)
 # CI gate: Step 4.5
 
 # Phase 5: Ship (a tagged hotfix: go back to the Hotfix Release, which tags before it merges)
