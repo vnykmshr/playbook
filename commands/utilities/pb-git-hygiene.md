@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
-last_reviewed: "2026-12-22"
-version: "1.1.1"
-version_notes: "v1.1.1: The secret-scan samples do not print what they find; the git-secrets sample is removed."
+last_reviewed: "2026-12-23"
+version: "1.1.2"
+version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -363,7 +363,7 @@ Thumbs.db
 
 ### Pre-Commit Hooks
 
-Install hooks to catch issues before commit:
+A secret hook scans the added lines of the staged diff, not whole files: alarms on old lines teach people to use `--no-verify`. The CI scan stays the authority. If `git config core.hooksPath` prints a path, git runs hooks from there and ignores `.git/hooks`.
 
 ```bash
 # Using pre-commit framework
