@@ -66,6 +66,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-evolve` v2.2.0.** Adds a prompt audit, and a full second read for notes rejected as a group.
 - **`/pb-think` v2.2.0 and `/pb-llm-guidelines` v1.4.2.** Refine mode is a checklist, not three scripted passes, and ideation has no option quota.
 - **`/pb-claude-project` v1.6.0.** A `## Custom (Manual)` line that is now false changes only on your yes.
+- **`/pb-release` v1.7.0.** With no service, the watch ends when `/pb-preflight` 6.2 says.
 
 ### Fixed
 
