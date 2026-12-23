@@ -104,6 +104,7 @@ skip_foreign() {
     echo "  ⚠ Skipped: $1 (links to $(readlink "$1"), outside this repo; remove the link to install)"
 }
 
+other_clone=
 commands_phys=$(cd "$COMMANDS_DIR" && pwd -P)
 
 # Find all .md files in commands/ and symlink them
@@ -115,6 +116,8 @@ while IFS= read -r file; do
     if [ -e "$target" ] || [ -L "$target" ]; then
         if foreign_link "$target" "$commands_phys" 2; then
             skip_foreign "$target"
+            root=$(dirname "$(dirname "$(dirname "$(readlink "$target")")")")
+            ! grep -qs "Engineering Playbook Uninstaller" "$root/scripts/uninstall.sh" || other_clone=$root
             failed=$((failed + 1))
             continue
         elif [ -L "$target" ]; then
@@ -146,6 +149,11 @@ echo "  Installed: $installed"
 echo "  Replaced:  $replaced"
 echo "  Pruned:    $pruned"
 echo "  Failed:    $failed"
+if [ -n "$other_clone" ]; then
+    echo ""
+    echo "Another playbook clone is installed. To switch to this one, run its uninstaller, which clears ~/.agents/skills too, then this script again for each target you use:"
+    echo "  bash '$other_clone/scripts/uninstall.sh'"
+fi
 echo ""
 echo "Commands available in: $TARGET_DIR"
 

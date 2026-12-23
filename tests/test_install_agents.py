@@ -342,6 +342,28 @@ def test_default_run_replaces_its_own_or_a_dangling_link_only(repo: Path, home: 
     assert "Skipped" not in ok("install.sh", repo, home), "our own link is replaced"
 
 
+def test_a_second_clone_is_told_once_how_to_switch(repo: Path, home: Path, tmp_path: Path):
+    switch = "Another playbook clone is installed"
+    other = make_repo(tmp_path / "other clone")
+    assert switch not in ok("install.sh", other, home)
+    out = ok("install.sh", repo, home)
+    assert out.count(switch) == 1 and f"bash '{other}/scripts/uninstall.sh'" in out
+
+    _ = ok("uninstall.sh", other, home)
+    assert "Skipped" not in ok("install.sh", repo, home)
+    assert (home / ".claude/commands/pb-a.md").readlink() == repo / "commands/core/pb-a.md"
+
+
+def test_a_link_into_a_plain_folder_names_no_uninstaller(repo: Path, home: Path, tmp_path: Path):
+    mine = tmp_path / "pb-a.md"
+    _ = mine.write_text("mine\n")
+    link = home / ".claude/commands/pb-a.md"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(mine)
+    out = ok("install.sh", repo, home)
+    assert "Skipped" in out and "uninstall" not in out
+
+
 def test_target_claude_is_the_default(repo: Path, tmp_path: Path):
     one, two = tmp_path / "one", tmp_path / "two"
     _ = ok("install.sh", repo, one)
