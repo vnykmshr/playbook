@@ -7,38 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **`/pb-git-hygiene` v1.1.1 and `/pb-threat-hunt` v1.2.1.** The secret-scan samples and the config-drift sweep no longer print secret values; rotate any they printed. The scan samples need `jq`, and their exit status does not report a finding.
+- **Gate hook.** Asks when `-R` follows the group in a gated `gh` command (`gh pr -R o/r merge`), which passed silently, and on more `gh` and `wrangler` write and credential commands.
+
 ### Added
 
 - **`/pb-desk` v1.0.0.** A private GitHub repo for hand-written state a project's repo does not keep, with guard and drill scripts in `scripts/desk/`.
 
 ### Changed
 
-- **`/pb-context-review` v2.4.3.** Running it before `/pb-evolve` is scoped to a playbook checkout or fork.
-- **`/pb-evolve` v2.1.2.** Purpose says the cycle runs in a checkout of this playbook or a fork; each rule is stated without the dated cycle behind it; the memory source is read where its root exists.
-- **`/pb-llm-guidelines` v1.4.1.** Rules are stated without the incidents behind them.
-- **`/pb-documentation` v1.2.1.** The Definition of Done rule covers any multi-step command or procedure.
-- **`/pb-todo-implement` v1.4.1.** Approved-plan mode names the user.
-- **`/pb-clara-curator` v1.1.2.** The `/pb-evolve` link says what Clara's complexity budget gives a cycle.
-- **`/pb-standards` v1.4.1.** The command-quality rule is left to `/pb-documentation`, and the non-negotiables are stated in place. The goal names no project's stack. A project's own register wins where it conflicts with this one; where it is silent, this one holds.
-- **`/pb-review-hygiene` v2.2.1.** Spaced double hyphens replaced. The review owes a twice-kept guard its recorded reason.
-- **`/pb-plan` v2.2.1.** Spaced double hyphens replaced. The gitignore note applies to any planning artifacts.
-- **`/pb-threat-hunt` v1.2.1.** The config-drift sweep no longer prints secret values, and flags empty and missing keys.
-- **`/pb-review-comprehensive` v3.0.2.** The coverage record drops its attribution to another tool.
-- **`/pb-review-playbook` v1.1.1.** Systemic patterns are recorded where the project keeps its notes.
-- **`/pb-review-code` v2.4.2.** The decision tree's unreachable-author branch no longer says where the change was authored.
-- **`/pb-claude-orchestration` v1.6.0.** A long or failure-prone pass writes each item's result to disk as it lands; a delegated run expected to take more than about 20 minutes gives the user its estimate at launch. The second-model rule for deep audits names no model. A subagent's brief names what the subagent may create besides its result, and the subagent removes each before it returns or lists what it leaves. A background run is waited for, or stopped by its recorded id, before its tree is removed; one left going is reported and its tree stays.
-- **`/pb-pause` v1.12.0.** Carries an unsurfaced recap forward; offers `/pb-desk` when private files have no backup, and runs a desk's steps last.
 - **`/pb-forge` v1.11.0.** Fixes are committed before re-review, with no hold for signoff; code review runs from a fresh agent; a release is reviewed over its whole range.
-- **Gate hook asks on gh and wrangler writes it passed silently:** secrets and variables, auth tokens, SSH, GPG and deploy keys, extensions, codespace deletes, deletes, rollbacks, remote D1, KV and R2 writes, gist writes, and workflow and run control. Re-run `scripts/install.sh` to replace an unedited installed copy.
-- **`/pb-huddle` v1.11.0.** The brief carries the user's ask and any ruling that bears on the question verbatim, sets none against another unless the user did, and on a shared machine states what a seat may write and that it stops no process it did not start; the close quotes each seat's fix verbatim and rules on it. Seats are resumed across the rounds of one huddle or forge arc, and spawned fresh when independence is the point or a seat's reported tokens pass about 150k.
+- **`/pb-claude-global` v2.14.0.** New rules on evidence, independent review, cleanup, one track at a time and prose format; a project's own register wins where it conflicts.
+- **`/pb-claude-project` v1.5.0.** Drops lines the global file already carries that add nothing for the project; a `## Custom (Manual)` line is shown, never dropped.
+- **`/pb-claude-orchestration` v1.6.0.** Long runs save each item as it lands; a subagent's brief names what it may create.
+- **`/pb-huddle` v1.11.0.** Seats resume across rounds; the brief carries the user's rulings verbatim.
 - **`/pb-settle` v1.2.0.** A ruling given with the request stops only on a gap. A release gets forge's finders on its whole range.
-- **`/pb-resume` v1.14.0.** Step 5 names `/pb-settle` when items need a ruling, not by item count; mechanical leftovers are one batch approved with a single go. Inbox notes are notes left for this project; commits to ratify include those authored elsewhere. The Q3-candidate disposition becomes a later-cycle candidate.
-- **`/pb-claude-project` v1.5.0.** A line the global file already carries is a passenger unless it narrows or extends the rule for this project; a deliberate deviation goes under Overrides from Global. Step 0 shows the author a Custom (Manual) line the global file now carries and never drops it.
-- **`/pb-claude-global` v2.14.0.** Register: no em dashes or hard-wrapped prose in authored text, internal notes and drafts included; a project's own register wins where it conflicts with these rules, and where it is silent, these hold. Non-Negotiables: a claim of done names a command that checks the outcome the user meets, and a check is trusted only after it has gone red. Operational Guardrails: one track at a time, leave the machine as found and clean up after the task (what a task creates besides its deliverable is removed by the agent running it, by exact name or run id once its evidence is saved, or named in the hand-off or pause notes with why it stays), a lean per item where the user rules, quoted heredoc delimiters, absolute paths in a handed-over `!` command where permission settings deny a command, a note for another project in its `todos/inbox/`, moved to `todos/done/` once taken in; a pending gated action is named once and held for pause; the user is asked only for what depends on them; the gate hook is described as the playbook's, where installed. Code Quality Essentials: a review finding or bug diagnosis is confirmed on the code before it is acted on; a review counts as independent only from a context that wrote none of the change, and runs again on the fix diff once its findings are fixed. Quick Reference: a decision with real tension goes to `/pb-huddle`.
-- **`/pb-preflight` v1.6.0.** The post-deploy watch lasts while there is a signal; 3.1 warns against config checks that print secrets.
-- **`/pb-git-hygiene` v1.1.1.** The secret-scan samples do not print what they find; the git-secrets sample is removed.
-- **`/pb-ship` v1.3.1.** Step 1.2 waits for a run, then reads its status and conclusion; a watcher's exit code is not the result.
-- **`/pb-release` v1.6.0.** Step 3.3 watches for as long as `/pb-preflight` 6.2 says. Step 1.3 checks that a Go module path's `/vN` matches the tag's major. Step 2.1 checks each CHANGELOG entry, and Step 2.4 each claim in the notes, against the diff from the last tag; Step 2.4 publishes an existing draft with the release's own title and notes and links the CHANGELOG at the tag. Step 3.1 counts a tag-triggered deploy done only when its run is completed and the deploy job succeeded, not skipped.
+- **`/pb-resume` v1.14.0.** Names `/pb-settle` when items need a ruling, not by count.
+- **`/pb-pause` v1.12.0.** Carries an unsurfaced recap forward; offers `/pb-desk` when private files have no backup, and runs a desk's steps last.
+- **`/pb-preflight` v1.6.0.** The post-deploy watch lasts while there is a signal; 3.1 no longer diffs config, which could print secrets: rotate any it printed.
+- **`/pb-release` v1.6.0.** Checks the CHANGELOG and notes against the diff, and a Go module path's major against the tag.
+- **`/pb-ship` v1.3.1.** Reads CI's status and conclusion, not a watcher's exit code.
+- **`/pb-standards` v1.4.1.** A project's own register wins only where it conflicts.
+- **`/pb-evolve` v2.1.2 and `/pb-context-review` v2.4.3.** The evolve cycle is scoped to a playbook checkout or fork.
+- **`/pb-review-hygiene` v2.2.1.** The review owes a twice-kept guard its recorded reason.
+- **`/pb-documentation` v1.2.1.** The Definition of Done rule covers any multi-step procedure, not only commands.
+- **`/pb-review-playbook` v1.1.1.** Systemic patterns are recorded where the project keeps its notes.
+- **`/pb-clara-curator` v1.1.2, `/pb-llm-guidelines` v1.4.1, `/pb-plan` v2.2.1, `/pb-review-code` v2.4.2, `/pb-review-comprehensive` v3.0.2 and `/pb-todo-implement` v1.4.1.** Wording.
 
 ## [v2.38.0] - 2026-11-20
 
