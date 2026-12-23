@@ -230,7 +230,7 @@ Continue    Record learning in auto-memory
 | Context approaching limit mid-task | Proactively compact, checkpoint state in files |
 | Playbook command produces unexpected output | Note in memory, suggest playbook update |
 | Model produces shallow reasoning | Raise effort first, then change tier; record the task type |
-| Lesson that recurs across sessions | Make it a rule in CLAUDE.md, not MEMORY.md |
+| Lesson that recurs across sessions | Make it a rule under `## Custom (Manual)` in CLAUDE.md, not MEMORY.md |
 | Stale information in MEMORY.md | Prune during session start, keep only current learnings |
 
 ### Suggesting Playbook Improvements
