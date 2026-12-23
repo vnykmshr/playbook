@@ -89,6 +89,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-git-hygiene` v1.1.2.** The pre-commit sample no longer blocks on a private key already in the file.
 - **`/pb-think` v2.2.0.** The ideation sample no longer asks for 15 options.
 - **`/pb-ship` v1.3.2 and `/pb-release` v1.7.0.** Where CI runs only on the PR, shipping no longer stops before the PR is open.
+- **`/pb-claude-global` v2.15.0.** Stops in any tool but Claude Code.
 
 ## [v2.39.0] - 2026-12-23
 

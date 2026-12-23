@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
 last_reviewed: "2026-12-23"
 version: "2.15.0"
-version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration. Naming a /pb-* command for the user to run is fine; implying one ran when it did not is not. Drops the Preamble line its bullets repeat; a line that asks for a re-check without naming the check is a passenger. The checklist accepts a Custom line the author approved changing."
+version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration. Naming a /pb-* command for the user to run is fine; implying one ran when it did not is not. Drops the Preamble line its bullets repeat; a line that asks for a re-check without naming the check is a passenger. The checklist accepts a Custom line the author approved changing. Marked Claude Code only: another tool stops before Step 0."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -34,6 +34,8 @@ Generate or regenerate the global `~/.claude/CLAUDE.md` file from Engineering Pl
 ---
 
 ## Generation Process
+
+**Claude Code only.** In another tool, stop here and write nothing: [`/docs/using-with-other-tools.md`](../../docs/using-with-other-tools.md) says where its global file goes and what to put in it.
 
 ### Step 0: Read the File You Are About to Replace
 
