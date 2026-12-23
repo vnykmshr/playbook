@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-23"
 version: "1.3.2"
-version_notes: "v1.3.2: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs."
+version_notes: "v1.3.2: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -89,7 +89,7 @@ make test        # or: npm test / pytest
 
 ### Step 1.2: Verify CI Status (If Configured)
 
-If the project has CI configured, verify it passes before proceeding. CI on this commit: `/pb-release` Step 2.3's CI check; no output is not green.
+If the project has CI configured, verify it passes before proceeding. CI on this commit: `/pb-release` Step 2.3's CI check; no output is not green. With no PR open yet there may be no run: say so and go on, and Step 4.5 is the gate.
 
 ```bash
 # Check PR-specific CI status (if PR already exists)
@@ -97,7 +97,7 @@ gh pr checks [PR-NUMBER]
 ```
 
 **CI Verification Checklist:**
-- [ ] CI on this commit is passing
+- [ ] CI on this commit is passing, or has no run before the PR
 - [ ] No flaky test failures (if failures, investigate root cause)
 - [ ] All required checks are green
 
@@ -283,7 +283,7 @@ This is the senior engineer final gate. Review with fresh eyes:
 **Go/No-Go Checklist:**
 
 - [ ] All quality gates pass
-- [ ] **CI passes** (if configured) ← REQUIRED
+- [ ] **CI passes** (if configured; at Step 4.5 when nothing runs before the PR) ← REQUIRED
 - [ ] All CRITICAL issues fixed
 - [ ] All HIGH issues fixed (or explicitly deferred with approval)
 - [ ] **CHANGELOG.md updated with this version's entry** ← REQUIRED
@@ -396,7 +396,7 @@ gh pr status
 gh pr checks [PR-NUMBER] --required
 ```
 
-**CI Gate:** If CI is configured, all required checks must be green before merge. No exceptions. If CI is red:
+**CI Gate:** If CI is configured, all required checks must be green before merge, and `no checks reported` is not green. No exceptions. If CI is red:
 1. Investigate the failure
 2. Fix the issue (don't dismiss as flaky)
 3. Push the fix

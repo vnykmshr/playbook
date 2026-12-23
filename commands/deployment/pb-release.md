@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands. With no service, Step 3.3 ends when /pb-preflight 6.2 says."
+version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5."
 breaking_changes: []
 ---
 # Release to Production
@@ -44,7 +44,7 @@ Phase 1: READINESS GATE          Phase 2: VERSION & TAG         Phase 3: DEPLOY 
                                                                 └─ 3.5 Release retention
 ```
 
-Run from `/pb-ship`: the reviews its release type calls for satisfy the sign-off's review lines; run the rest.
+Run from `/pb-ship`: the reviews its release type calls for satisfy the sign-off's review lines; run the rest. With no PR open and no run yet, CI waits for ship's Step 4.5.
 
 **No service** (a library, a CLI, a docs corpus): the tag or the publish is the deploy, so skip `make deploy`, the health check, metrics and logs. Step 3.2 is installing or opening the released version from where users get it.
 
@@ -216,7 +216,7 @@ git tag -a vX.Y.Z -m "vX.Y.Z - <name>"   # the release title, or vX.Y.Z when unn
 git push origin vX.Y.Z
 ```
 
-The CI check reads each workflow's newest run for this commit, so a cancelled run that a re-run replaced does not block. It passes when it prints at least one line and every line is `success`. An empty line is a run still going and no output is a run not registered yet: wait. Skip it only when no workflow runs on a push to this branch.
+The CI check reads each workflow's newest run for this commit, so a cancelled run that a re-run replaced does not block. It passes when it prints at least one line and every line is `success`. An empty line is a run still going and no output is a run not registered yet: wait. A commit that is not pushed has no run: push it first. Skip it only when no workflow runs on a push to this branch.
 
 ### Step 2.4: Create GitHub Release
 
