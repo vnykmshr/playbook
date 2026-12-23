@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-threat-hunt` v1.2.2.** No em dashes in the workflow, methodology or report template.
 - **Versioning guide.** Playbook releases have no fixed schedule.
 - **Changelog and FAQ.** The playbook release number is no longer described as SemVer.
+- **`/pb-preflight` v1.7.0.** The comparison before a deploy no longer fills a caching host with the old content.
 
 ### Fixed
 

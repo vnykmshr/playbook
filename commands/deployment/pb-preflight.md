@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-ship', 'pb-security', 'pb-hardening', 'pb-deployment', 'pb-release']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: 4.3s also runs once before the deploy, against the build already live, and records what differs."
+version_notes: "v1.7.0: 4.3s also runs once before the deploy, against the build already live, and records what differs. On a caching host, the comparison before the deploy skips URLs the deploy changes or reads an uncached origin."
 breaking_changes: ['Bullets are numbered N.M and referenced by number', 'N/A is no longer a valid outcome -- a bullet is in your profile or it is not rendered']
 ---
 # Pre-Ship Readiness Gate
@@ -60,7 +60,7 @@ One question, asked once per project: **what are you shipping?**
 
 Nine you own, twelve delegated, nine out of surface. Referenced by number against The Gate below, which is always printed in full.
 
-- **You own (execute these):** 1.1 secrets in history · 2.3 a clean checkout rebuilds and redeploys the live site (this is the restore test) · 3.1 build and CI config match the expected schema · 3.5 rollback rehearsed · 4.3s (in place of 4.3, which needs a health endpoint) every file in the deployed build (or a rebuild with the deploy's pinned toolchain), fetched from its public URL with redirects followed, matches byte for byte; host control files such as `.nojekyll` are not served. Capture the deploy's artifact during the run (it is deleted after). Where the host edits responses (an injected bot-detection script), strip the known injection before comparing, or compare a non-HTML asset. Where a build is already live, run the comparison once before the deploy too, against that build, and record what differs · 4.5 dependency audit · 6.1 smoke test on a real page and a real link · 6.2 watched after the flip until 4.3s and 6.1 pass · 6.5 read like an attacker: for a published corpus, what did you publish that you did not mean to
+- **You own (execute these):** 1.1 secrets in history · 2.3 a clean checkout rebuilds and redeploys the live site (this is the restore test) · 3.1 build and CI config match the expected schema · 3.5 rollback rehearsed · 4.3s (in place of 4.3, which needs a health endpoint) every file in the deployed build (or a rebuild with the deploy's pinned toolchain), fetched from its public URL with redirects followed, matches byte for byte; host control files such as `.nojekyll` are not served. Capture the deploy's artifact during the run (it is deleted after). Where the host edits responses (an injected bot-detection script), strip the known injection before comparing, or compare a non-HTML asset. Where a build is already live, run the comparison once before the deploy too, against that build, and record what differs. On a caching host a fetch is a write: before the deploy, skip any URL whose content the deploy changes, or fetch from an uncached origin · 4.5 dependency audit · 6.1 smoke test on a real page and a real link · 6.2 watched after the flip until 4.3s and 6.1 pass · 6.5 read like an attacker: for a published corpus, what did you publish that you did not mean to
 - **Delegated (name the provider and the date you last verified):** 1.2 · 3.2 · 3.3 · 3.4 · 4.1 · 4.2 · 4.4 · 5.1-5.5
 - **Out of surface (no database, no sessions, no uploads):** 1.3 · 1.4 · 1.5 · 2.1 · 2.2 · 2.4 · 2.5 · 6.3 · 6.4
 
