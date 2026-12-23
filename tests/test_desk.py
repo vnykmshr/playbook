@@ -595,6 +595,8 @@ def test_push_skips_history_of_a_path_moved_to_excluded(kit: Kit):
     "git@gitlab.com:o/desk.git",
     "https://github.com/o/desk/extra",
     "/srv/git/desk.git",
+    "o/desk.git",
+    "x/git@github.com:o/desk.git",
     "",
 ])
 def test_push_refuses_a_remote_that_is_not_github(kit: Kit, url: str):
