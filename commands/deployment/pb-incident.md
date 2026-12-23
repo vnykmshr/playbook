@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-observability', 'pb-sre-practices', 'pb-dr', 'pb-logging', 'pb-maintenance']
-last_reviewed: "2026-11-05"
-version: "1.1.0"
-version_notes: "v1.1.0: VP Engineering is told at SEV-1 declaration only; the postmortem checklist follows the per-severity timing; disk alerts use the /pb-sre-practices thresholds; unsourced root-cause percentages dropped; Integration with Playbook section removed."
+last_reviewed: "2026-12-24"
+version: "1.1.1"
+version_notes: "v1.1.1: A config file fix ships through /pb-ship's Escape Hatch, like any hotfix."
 breaking_changes: []
 ---
 # Incident Response & Recovery
@@ -345,9 +345,7 @@ If checkout broken but other features OK:
 kubectl set env deployment api ENV_VAR=correct_value
 kubectl rollout restart deployment api
 
-# or if config file
-git commit -am "fix: correct environment variable"
-make deploy
+# or if config file: a hotfix, through /pb-ship's Escape Hatch
 ```
 
 ---

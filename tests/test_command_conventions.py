@@ -761,7 +761,7 @@ LINE_BUDGET_BASELINE = {
     "pb-git-signals.md": 910,
     "pb-guide.md": 646,
     "pb-hardening.md": 689,
-    "pb-incident.md": 681,
+    "pb-incident.md": 679,
     "pb-knowledge-transfer.md": 750,
     "pb-observability.md": 683,
     "pb-performance.md": 638,
