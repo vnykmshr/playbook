@@ -358,12 +358,7 @@ Examples: Use `/pb-testing` output in CI, `/pb-security` checks in PRs, `/pb-inc
 ## Version & Updates
 
 ### Q: How often is the playbook updated?
-**A:** The playbook follows semantic versioning:
-- **Patch** (v1.2.1): Bug fixes, clarifications
-- **Minor** (v1.3.0): New commands, workflow improvements
-- **Major** (v2.0.0): Breaking changes to existing commands
-
-See [version history in README](https://github.com/vnykmshr/playbook/blob/main/README.md#version-history).
+**A:** There is no fixed schedule. The [CHANGELOG](https://github.com/vnykmshr/playbook/blob/main/CHANGELOG.md) lists each release.
 
 ### Q: How do I update to a new version?
 **A:**
