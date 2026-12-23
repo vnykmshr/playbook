@@ -37,6 +37,9 @@ jobs:
           npm install -g markdownlint-cli@0.50.1
           markdownlint --config .markdownlint.json 'docs/**/*.md' 'commands/**/*.md'
 
+      - name: Lint shell scripts
+        run: git ls-files -z '*.sh' scripts/desk/pre-push | xargs -0 shellcheck -x -S warning
+
       - name: Install Python tooling
         run: python3 -m pip install --quiet pytest==9.2.0 pyyaml==6.0.3 markdown-it-py==4.0.0
 
