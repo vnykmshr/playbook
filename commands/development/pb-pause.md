@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-resume', 'pb-start', 'pb-standup', 'pb-handoff', 'pb-desk']
 last_reviewed: "2026-12-23"
 version: "1.13.0"
-version_notes: "v1.13.0: The short-break sample no longer pushes, and the Modes block says the push is offered. The pause template has a credentials line."
+version_notes: "v1.13.0: The short-break sample no longer pushes, and the Modes block says the push is offered. The pause template has a credentials line. Deep mode refreshes a memory index's current-state block."
 breaking_changes: []
 ---
 # Pause Development Work
@@ -208,6 +208,8 @@ Update in working context:
 - Active development section
 - Session checklist commands still work
 
+If the memory index keeps a current-state block, refresh it too; version and release lines stay in the working context.
+
 ---
 
 ### Step 6: Update Project CLAUDE.md
@@ -219,8 +221,6 @@ Run `/pb-claude-project` if the session introduced:
 - Tech stack additions
 - New commands or scripts
 - Workflow changes
-
-**When to skip:** Minor bug fixes, small features, no structural changes.
 
 Follow `/pb-claude-project` Step 0 and Output Location.
 
