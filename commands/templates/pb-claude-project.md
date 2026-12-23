@@ -257,7 +257,6 @@ Project CLAUDE.md complements global:
 ## Overrides from Global
 
 - **Commits:** `[JIRA-123]` prefix on every commit, replacing the global `<type>(<scope>):` format
-- **Testing:** Skip E2E tests locally; CI handles them
 ```
 
 ---
