@@ -7,8 +7,8 @@ model_hint: "sonnet"
 execution_pattern: "interactive"
 related_commands: ['pb-pause', 'pb-resume', 'pb-secrets', 'pb-security']
 last_reviewed: "2026-12-23"
-version: "1.0.0"
-version_notes: "v1.0.0: A private GitHub repo that keeps an allowlisted copy of hand-written state a project's repo does not, beside the project or nested under its ignored todos/, with guards that refuse before anything lands or leaves and an offline drill. Scripts in scripts/desk/. A watch glob that matches a dir holding a listed path reports it at every sync. The sync and push guards give gitleaks names and every file type; the push guard also gives it commit messages, identities and the remote ref name."
+version: "1.1.0"
+version_notes: "v1.1.0: A desk script a pending playbook release changes is copied after that release's range review; its drift line stays until then."
 breaking_changes: []
 ---
 # Desk: Private Durable State Beside a Repo
@@ -120,7 +120,7 @@ If the loop prints nothing, read the remote branch name, then each file name and
 
 ## Pause and Resume
 
-At each pause, for every desk: run `bin/sync.sh`, or `bin/check.sh` for a nested desk (it has nothing to sync); a `drift:` line names a desk script that differs from the playbook's copy, so copy the playbook's file over it and run that step again until no drift line is left, and after any copy `bin/drill.sh` exits 0; read `git status --short`, where a `D` line is a loss to check; commit; after `git fetch`, `git rev-list HEAD..@{u}` prints nothing (a commit you did not make is an incident, not a merge); push, confirmed. On resume, after a fetch, `git rev-list --count @{u}..HEAD` is 0, or push.
+At each pause, for every desk: run `bin/sync.sh`, or `bin/check.sh` for a nested desk (it has nothing to sync); a `drift:` line names a desk script that differs from the playbook's copy, so copy the playbook's file over it and run that step again until no drift line is left, and after any copy `bin/drill.sh` exits 0 (a desk script changed by a playbook release about to ship is copied after that release's range review, and its drift line stays until then); read `git status --short`, where a `D` line is a loss to check; commit; after `git fetch`, `git rev-list HEAD..@{u}` prints nothing (a commit you did not make is an incident, not a merge); push, confirmed. On resume, after a fetch, `git rev-list --count @{u}..HEAD` is 0, or push.
 
 ---
 
