@@ -10,7 +10,7 @@ Solo-curated playbook. PRs welcome -- open an issue first, it saves rework.
 
 ## Local checks (all must pass)
 
-Python 3.11, as CI: `python3 -m pip install pytest pyyaml markdown-it-py==4.0.0`. If a result differs from CI's, use the versions pinned in `.github/workflows/deploy-docs.yml`.
+Python 3.11, as CI: `python3 -m pip install pytest pyyaml markdown-it-py==4.0.0`. If a result differs from CI's, use the versions pinned in `.github/workflows/deploy-docs.yml`. The shell lint needs `shellcheck`; CI uses the one on its runner.
 
 ```bash
 python3 -m pytest tests/ -q
