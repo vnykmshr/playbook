@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-orchestration', 'pb-context', 'pb-onboarding', 'pb-greenfield']
 last_reviewed: "2026-12-23"
 version: "1.6.0"
-version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence. A Custom (Manual) line that is now false is shown old and new, and changes only on the author's yes."
+version_notes: "v1.6.0: A root AGENTS.md is imported by the generated file, which repeats nothing it says. An override is worded as replacing the global rule: nothing enforces precedence. A Custom (Manual) line that is now false is shown old and new, and changes only on the author's yes. Regenerating keeps the AGENTS.md import, and a plain link to it does not count as one."
 breaking_changes: ['Generated skeleton drops Testing, Environment and Session Quick Start (restated Commands); Tech Stack and Structure become optional', 'No per-commit state in the generated file -- the Status line and Current version are gone; the working context is linked instead']
 ---
 # Generate Project CLAUDE.md
@@ -45,7 +45,7 @@ Regeneration overwrites. Before analyzing anything, read the existing `.claude/C
 ```bash
 grep -n '^## ' .claude/CLAUDE.md 2>/dev/null
 ls -l AGENTS.md CLAUDE.md .claude/CLAUDE.md 2>/dev/null
-grep -n '@.*AGENTS.md' CLAUDE.md .claude/CLAUDE.md 2>/dev/null
+grep -n '@.*AGENTS.md' CLAUDE.md 2>/dev/null
 ```
 
 **The contract, in one line:** this command owns the structural sections; the author owns every `## Custom (Manual)` block, and those are carried across verbatim.
@@ -60,7 +60,7 @@ A `## Custom (Manual)` line the global file now carries is shown to the author, 
 2. It is knowledge analysis cannot reach (tribal conventions, gotchas, a rule that lives in someone's head): move it under `## Custom (Manual)` first, then regenerate.
 3. It is reference material rather than per-turn context: move it to `docs/` and link it. The line budget below is the forcing function.
 
-**If the project root has an `AGENTS.md`**, Claude Code stops reading it once a CLAUDE.md exists. The generated file opens with `@../AGENTS.md` (an import path resolves from the importing file) and repeats nothing `AGENTS.md` says, unless one file links to the other, it is already imported, or the existing file says why it does not import it.
+**If the project root has an `AGENTS.md`**, Claude Code stops reading it once a CLAUDE.md exists. The generated file opens with `@../AGENTS.md` (an import path resolves from the importing file) and repeats nothing `AGENTS.md` says, unless a root `CLAUDE.md` already imports it, a symlink makes the two one file, or the existing file says why it does not import it.
 
 A file that cannot survive its own generator is a defect in one of them. Resolve which, rather than hand-editing forever.
 
@@ -210,7 +210,7 @@ first) and keep it.
 - [ ] No per-commit state (version, SHA, counts, status) in the file
 - [ ] Every line passes derive-or-decide
 - [ ] **Every `## Custom (Manual)` block from Step 0 is present, verbatim**: diff against the backup and confirm nothing vanished
-- [ ] A root `AGENTS.md` is imported or linked, or the file says why not
+- [ ] A root `AGENTS.md` is imported or symlinked, or the file says why not
 - [ ] No hand-written content survives *outside* that marker; if any does, it was resolved via Step 0's three outcomes rather than left to erode
 
 ---

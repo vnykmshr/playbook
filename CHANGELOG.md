@@ -84,6 +84,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`scripts/install.sh`.** The message about a differing gate hook says it may be your edit or a newer version.
 - **`/pb-release` v1.7.0.** The flow diagram names the steps the command has.
 - **`/pb-release` v1.7.0.** The sign-off names the review command behind each line.
+- **`/pb-claude-project` v1.6.0.** Regenerating keeps the `AGENTS.md` import.
 
 ## [v2.39.0] - 2026-12-23
 
