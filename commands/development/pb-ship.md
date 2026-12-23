@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.4.0"
-version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A hotfix runs one relevant review in an approved PR, and the next release runs the Full Suite; a tagged one is released by /pb-release's Hotfix Release."
+version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out, and needs one that tests. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A hotfix runs one relevant review in an approved PR, and the next release runs the Full Suite; a tagged one is released by /pb-release's Hotfix Release."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -392,9 +392,9 @@ gh pr status
 ```
 
 **CI Gate:** Read `gh pr checks` and `/pb-release` Step 2.3's CI check, there with `sha=$(gh pr view [PR-NUMBER] --json headRefOid -q .headRefOid)`. Each lists failures the other leaves out.
-- **Both green** (at least one passed, the rest passed or skipped): the gate passes.
+- **Both green** (at least one that tests passed, the rest passed or skipped): the gate passes.
 - **Pending, or waiting for approval:** do what Step 2.3's table says, then read both again. **Any failure:** fix it, push, read both again; re-run a cancelled run. Never dismiss it as flaky.
-- **Nothing ran, or all skipped:** just pushed: wait. CI that does not report to GitHub: read it there. No CI runs on this PR: the gate moves to Step 2.3's check on the merge commit, before any tag or deploy. If the merge itself deploys, run Step 1.1's gates on the PR head first.
+- **Nothing that tests ran, or all skipped:** just pushed: wait. CI that does not report to GitHub: read it there. No CI tests this PR: the gate moves to Step 2.3's check on the merge commit, before any tag or deploy. If the merge itself deploys, run Step 1.1's gates on the PR head first.
 
 **Approval comment template:**
 

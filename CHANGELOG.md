@@ -96,6 +96,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** The CI check reads CI outside GitHub Actions and runs that failed to start or wait for approval, before the merge, the deploy dispatch and the tag.
 - **`/pb-release` v1.7.0.** In the CI check a skipped run no longer stands in for an earlier one, and a deploy alone is not green.
 - **`/pb-ship` v1.4.0.** The Escape Hatch also runs the type check.
+- **`/pb-ship` v1.4.0.** The merge gate needs a check that tests, not only one that passed.
 - **`/pb-claude-global` v2.15.0.** Stops in any tool but Claude Code.
 - **`/pb-huddle` v1.12.0.** Quick mode says to read each persona file.
 
