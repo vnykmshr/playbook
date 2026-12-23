@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check."
+version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has."
 breaking_changes: []
 ---
 # Release to Production
@@ -37,22 +37,11 @@ Don't hide issues to seem "ready." Surface risks directly. A delayed release bea
 ```
 Phase 1: READINESS GATE          Phase 2: VERSION & TAG         Phase 3: DEPLOY & VERIFY
 │                                │                              │
-├─ Code quality verified         ├─ Version bumped              ├─ /pb-deployment
-│  (via /pb-review-hygiene)      │                              │  (execute deployment)
-│                                ├─ CHANGELOG updated           │
-├─ CI passing                    │                              ├─ Health check
-│                                ├─ Git tag created             │
-├─ Security reviewed             │                              ├─ Smoke tests
-│  (via /pb-security)            ├─ GitHub release created      │
-│                                │                              ├─ Monitor metrics
-├─ Tests adequate                │                              │
-│  (via /pb-review-tests)        │                              └─ Release summary
-│                                │
-├─ Docs accurate                 │
-│  (via /pb-review-docs)         │
-│                                │
-└─ Senior sign-off               │
-   (final gate)                  │
+├─ 1.1 Quality gates             ├─ 2.1 CHANGELOG verified      ├─ 3.1 Deploy (/pb-deployment)
+├─ 1.2 CI on this commit         ├─ 2.2 Version bumped          ├─ 3.2 Verification
+├─ 1.3 Readiness checklist       ├─ 2.3 CI check, then the tag  ├─ 3.3 Monitor period
+└─ 1.4 Final sign-off            └─ 2.4 GitHub release          ├─ 3.4 Release summary
+                                                                └─ 3.5 Release retention
 ```
 
 Run from `/pb-ship`: the reviews ship ran satisfy the matching Phase 1 gates; run the rest.
