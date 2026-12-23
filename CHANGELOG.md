@@ -47,6 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-forge` v1.12.0.** A falsifier names what the owner wants and what it costs them.
 - **`/pb-forge` v1.12.0.** A stop opens with what changes for you.
 - **`/pb-forge` v1.12.0.** Code review runs with `--include-nits`, which newer models need to report minor findings.
+- **`/pb-huddle` v1.12.0.** One seat always opposes the orchestrator's own proposal, starting with its premise.
 
 ### Fixed
 
