@@ -1671,6 +1671,16 @@ def test_drill_passes_on_a_sibling_desk_and_writes_nothing(kit: Kit):
     assert snapshot(kit.desk) == before
 
 
+def test_drill_refuses_a_linked_worktree(kit: Kit, tmp_path: Path):
+    _ = kit.synced()
+    linked = tmp_path / "linked"
+    _ = kit.git("worktree", "add", "-q", "--detach", str(linked))
+    r = subprocess.run([BASH, str(linked / "bin" / "drill.sh")], capture_output=True, text=True, env=kit.env, cwd=linked)
+    assert r.returncode == 3
+    assert "run the drill in a full clone" in r.stderr
+    assert kit.git("status", "--porcelain", at=linked) == ""
+
+
 def test_drill_passes_on_a_nested_desk(tmp_path: Path):
     kit = nested(tmp_path)
     _ = kit.commit()
