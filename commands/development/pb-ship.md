@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.4.0"
-version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A tagged hotfix follows /pb-release's Hotfix Release; an untagged one runs one relevant review."
+version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but XS/S-tier runs the Full Suite. The Escape Hatch also runs the type check. A hotfix runs one relevant review in an approved PR, and the next release runs the Full Suite; a tagged one is released by /pb-release's Hotfix Release."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -64,9 +64,8 @@ FOUNDATION           SPECIALIZED REVIEWS    FINAL GATE        PR & PEER REVIEW  
 | Release Type | Phase 1 | Phase 2 | Phase 3 (preflight + readiness) | Phase 4-5 |
 |--------------|---------|---------|---------|-----------|
 | Versioned (vX.Y.Z) | Full + Artifacts | `/pb-review-docs` + Full Suite | Required | Required |
-| XS/S-tier versioned | Full + Artifacts | `/pb-review-docs` only | Quick check | Required |
-| Hotfix (tagged) | `/pb-release`'s Hotfix Release, in place of this workflow | - | - | - |
-| Hotfix (no tag) or trivial (typo) | Quality gates | One relevant review | Skip | Streamlined (Escape Hatch) |
+| XS/S-tier versioned | Full + Artifacts | `/pb-review-docs` only; + Full Suite after a hotfix | Quick check | Required |
+| Hotfix or trivial (typo) | Quality gates | One relevant review | Skip | Escape Hatch; a tagged hotfix is then released by `/pb-release`'s Hotfix Release |
 
 **Key rule:** Any release that will be tagged (vX.Y.Z) requires CHANGELOG verification. Every rule on this page for a versioned or tagged release leaves out a tagged hotfix.
 
@@ -138,7 +137,7 @@ git tag -l "vX.Y.Z"
 - [ ] Version number updated in package files (if applicable)
 - [ ] Release notes drafted (can use CHANGELOG entry)
 
-**This check is NOT optional for versioned releases. No exceptions.**
+**This check is NOT optional for versioned releases.**
 
 ---
 
@@ -160,7 +159,7 @@ Run `/pb-review-docs`:
 
 **Do not proceed without completing this review for versioned releases.**
 
-### Full Suite (every versioned release but XS/S-tier)
+### Full Suite (when the Release Type table names it)
 
 **Step 2.2: Code Quality Review**
 
@@ -483,15 +482,16 @@ Update `todos/ship-review-YYYY-MM-DD.md`:
 
 ---
 
-## Escape Hatch: Trivial Changes Only
+## Escape Hatch: Trivial Changes and Hotfixes
 
-For genuinely trivial changes (typo fix, comment update, README tweak):
+For genuinely trivial changes (typo fix, comment update, README tweak) and every hotfix:
 
 ```bash
 # Phase 1: Foundation (still required)
 make lint && make typecheck && make test
 
-# Phase 2: Pick ONE relevant review
+# Phase 2: ONE relevant review, the first that fits
+# /pb-security (if security, auth or data touched)
 # /pb-review-code (if code touched)
 # /pb-review-docs (if docs touched)
 
@@ -506,12 +506,12 @@ make lint && make typecheck && make test
 gh pr merge --squash --delete-branch
 git checkout main && git pull
 # CI green on the merge commit: /pb-release Step 2.3's CI check
-make deploy
+make deploy   # a tagged hotfix: /pb-release's Hotfix Release
 ```
 
-**IMPORTANT: This escape hatch is NOT for versioned releases.**
+**IMPORTANT: Apart from a hotfix, this escape hatch is NOT for versioned releases.**
 
-Any release that will be tagged (vX.Y.Z) requires:
+Any other release that will be tagged (vX.Y.Z) requires:
 1. Phase 1 **including Release Artifacts Check**
 2. The Phase 2 reviews and the Phase 3 check its row in the Release Type table names
 3. Full Phase 4-5
@@ -520,9 +520,9 @@ The escape hatch is for:
 - Fixing a typo in documentation
 - Updating a comment
 - Minor config tweaks
-- Hotfixes that don't warrant a version bump
+- Hotfixes
 
-**NOT for** (a hotfix with no tag may change logic, tests or configuration):
+**NOT for** (a hotfix is exempt):
 - Any logic change
 - Any new functionality
 - Any test changes

@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
 last_reviewed: "2026-12-24"
 version: "1.7.0"
-version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands; one ship skipped is marked skipped. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5. Step 2.3's CI check also reads CI outside GitHub Actions, and runs before the deploy dispatch. A skipped run no longer stands in for an earlier one, and a deploy alone is not green. If main moves, CI is read again."
+version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands; one ship skipped is marked skipped. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5. Step 2.3's CI check also reads CI outside GitHub Actions, and runs before the deploy dispatch. A skipped run no longer stands in for an earlier one, and a deploy alone is not green. If main moves, CI is read again. A hotfix goes through /pb-ship's Escape Hatch before its tag."
 breaking_changes: []
 ---
 # Release to Production
@@ -348,8 +348,7 @@ Ask for each delete on its own, never in the same step as the release. Skip a re
 For urgent fixes that don't warrant full ceremony:
 
 ```bash
-# 1. Quick quality check
-make lint && make test
+# 1. Quality gates, one review, an approved PR and the merge: /pb-ship's Escape Hatch, up to its deploy
 
 # 2. CI green on this commit: Step 2.3's CI check
 
@@ -370,7 +369,7 @@ curl -s [PROD_URL]/health | jq
 **Hotfix rules:**
 - Still requires passing tests
 - Still requires Step 2.3's CI check
-- Streamlined review (skip `/pb-ship`'s Phase 2 reviews)
+- Streamlined review (one, in the Escape Hatch, not `/pb-ship`'s Full Suite)
 - Must document in CHANGELOG after the fact
 - Schedule full review for next regular release
 
