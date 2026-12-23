@@ -7,8 +7,8 @@ model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-24"
-version: "1.3.2"
-version_notes: "v1.3.2: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but S-tier runs the Full Suite."
+version: "1.4.0"
+version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but XS/S-tier runs the Full Suite."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -64,7 +64,7 @@ FOUNDATION           SPECIALIZED REVIEWS    FINAL GATE        PR & PEER REVIEW  
 | Release Type | Phase 1 | Phase 2 | Phase 3 (preflight + readiness) | Phase 4-5 |
 |--------------|---------|---------|---------|-----------|
 | Versioned (vX.Y.Z) | Full + Artifacts | `/pb-review-docs` + Full Suite | Required | Required |
-| S-tier versioned | Full + Artifacts | `/pb-review-docs` only | Quick check | Required |
+| XS/S-tier versioned | Full + Artifacts | `/pb-review-docs` only | Quick check | Required |
 | Hotfix (no tag) | Quality gates | Optional | Skip | Streamlined |
 | Trivial (typo) | Lint only | Skip | Skip | Quick merge |
 
@@ -160,7 +160,7 @@ Run `/pb-review-docs`:
 
 **Do not proceed without completing this review for versioned releases.**
 
-### Full Suite (M/L tier releases, recommended for all)
+### Full Suite (every versioned release but XS/S-tier)
 
 **Step 2.2: Code Quality Review**
 
@@ -513,7 +513,7 @@ make deploy
 
 Any release that will be tagged (vX.Y.Z) requires:
 1. Phase 1 **including Release Artifacts Check**
-2. `/pb-review-docs` from Phase 2 (CHANGELOG verification) - **MANDATORY**
+2. The Phase 2 reviews its row in the Release Type table names - **MANDATORY**
 3. Phase 3 Go/No-Go checklist
 4. Full Phase 4-5
 
@@ -613,7 +613,7 @@ PHASE 1: FOUNDATION
 [ ] Basic self-review complete (/pb-cycle)
 [ ] Release artifacts verified (CHANGELOG, version)
 
-PHASE 2: SPECIALIZED REVIEWS
+PHASE 2: SPECIALIZED REVIEWS (mark skipped what the release type skips)
 [ ] /pb-review-docs - REQUIRED for versioned releases
 [ ] /pb-review-hygiene - code quality
 [ ] /pb-review-hygiene - project health

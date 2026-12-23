@@ -67,6 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-think` v2.2.0 and `/pb-llm-guidelines` v1.4.2.** Refine mode is a checklist, not three scripted passes, and ideation has no option quota.
 - **`/pb-claude-project` v1.6.0.** A `## Custom (Manual)` line that is now false changes only on your yes.
 - **`/pb-release` v1.7.0.** With no service, the watch ends when `/pb-preflight` 6.2 says.
+- **`/pb-ship` v1.4.0.** Every versioned release but XS/S-tier runs the full review suite.
 
 ### Fixed
 
@@ -79,7 +80,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-pause` v1.13.0.** The short-break sample no longer pushes.
 - **`/pb-review` v2.9.0.** The sample no longer defers untested failure paths.
 - **`/pb-claude-project` v1.6.0.** An override is worded as replacing the global rule, because nothing enforces precedence.
-- **`/pb-ship` v1.3.2, `/pb-release` v1.7.0, `/pb-deployment` v1.1.1, `/pb-resume` v1.14.1 and `/pb-context` v1.1.1.** CI is read for this commit, not from the newest runs.
+- **`/pb-ship` v1.4.0, `/pb-release` v1.7.0, `/pb-deployment` v1.1.1, `/pb-resume` v1.14.1 and `/pb-context` v1.1.1.** CI is read for this commit, not from the newest runs.
 - **`scripts/install.sh`.** Leaves a same-named link into another folder or clone alone and says where it points, and how to switch clones; a dangling link is still replaced.
 - **`scripts/install.sh`.** The message about a differing gate hook gives a command to compare the two copies and says when to keep yours.
 - **`/pb-release` v1.7.0.** The flow diagram names the steps the command has.
@@ -90,9 +91,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-git-hygiene` v1.1.2.** The audit finds key and secret files that were committed and later deleted.
 - **`/pb-desk` v1.1.0, `/pb-git-hygiene` v1.1.2 and `/pb-secrets` v1.1.1.** The key-file lists cover `.p12`, `.pfx`, `.ppk`, `.jks` and `.keystore`, and the `.gitignore` samples cover SSH private keys.
 - **`/pb-think` v2.2.0.** The ideation sample no longer asks for 15 options.
-- **`/pb-ship` v1.3.2 and `/pb-release` v1.7.0.** Shipping no longer stops for CI that runs only on the PR, or only after the merge.
-- **`/pb-ship` v1.3.2 and `/pb-release` v1.7.0.** The CI check reads CI outside GitHub Actions and runs that failed to start or wait for approval, before the merge, the deploy dispatch and the tag.
-- **`/pb-ship` v1.3.2.** Every versioned release but S-tier runs the full review suite.
+- **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** Shipping no longer stops for CI that runs only on the PR, or only after the merge.
+- **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** The CI check reads CI outside GitHub Actions and runs that failed to start or wait for approval, before the merge, the deploy dispatch and the tag.
 - **`/pb-claude-global` v2.15.0.** Stops in any tool but Claude Code.
 - **`/pb-huddle` v1.12.0.** Quick mode says to read each persona file.
 
