@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
 last_reviewed: "2026-12-23"
 version: "2.15.0"
-version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration."
+version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration. Naming a /pb-* command for the user to run is fine; implying one ran when it did not is not."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -176,7 +176,7 @@ For strategy: `/pb-claude-orchestration`
 - **Heredocs** -- quote the delimiter (`<<'EOF'`), in subagent briefs too; unquote only when the body needs expansion and holds no fetched or generated text
 - **Denied commands** -- where permission settings deny `rm` or chained commands, plan around the denial from the start (move to `todos/done/`, `git rm`, split the chain, or hand the user `! <command>` with absolute paths), and say up front when a plan ends in a delete. A denied call may still have done part of its work: check the state before reporting. Order durable writes before cleanup that needs permission
 - **Inbox hand-off** -- a note for another project goes in that project's `todos/inbox/` (create it if absent); the receiver moves it to `todos/done/` once its items are taken in, never on read
-- **Skill invocation discipline** -- `/pb-*` notation in assistant output is reserved for actual Skill-tool invocations. For conceptual references, use plain language ("a multi-lens review", "structured thinking", "huddle-style synthesis") without the slash. Paraphrasing under slash-form breaks the sigil users rely on to verify a skill ran.
+- **Skill invocation discipline** -- Never write `/pb-*` in a way that implies a command ran when it did not. Naming one for the user to run is fine.
 - **External action gate** -- STOP before any externally-visible action (git push, issue/PR create, comments, email, publish). Present what you are about to do, then wait for an explicit "go ahead" in a **new user message**. One message may approve a numbered list of exact commands; the approval covers those commands and the exact text approved, nothing else. A tag carried by `push.followTags`, a push inside a script or an edited draft is not covered: name it or stop on it. Run each approved item as its own Bash call, never chained with another gated action. Name a pending gated action once and hold it for pause, where it is offered again with its current text; do not re-ask each turn. Holding is not approval. Ask for each of these on its own unless the user's message you are answering asks to list them together; even then each is its own item, never folded into another: merge, tag, release, publish, deploy, and any push to the default branch or with tag flags. The playbook's PreToolUse gate hook, where installed, is a speed bump on known Bash shapes, not a boundary: it does not stop injected instructions and does not see non-Bash tools (MCP, Artifact).
 
 ---
