@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-what-next', 'pb-review', 'pb-huddle', 'pb-preflight', 'pb-ship']
 last_reviewed: "2026-12-23"
 version: "1.12.0"
-version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs."
+version_notes: "v1.12.0: No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Resumption is part of The Arc Cursor. The Vet item is a short rule plus a list; a TAKE no available machine can run goes to the user marked unrun; the vet brief lists set members and the ruling a narrowing touches. At the cap a fresh agent reads the last fix diff before the stop. Signoff is by a seat that wrote none of the text it signs. Execute stops when the premise of a ruling changes."
 breaking_changes: []
 ---
 # Lifecycle Step-Runner
@@ -130,7 +130,7 @@ A front-arc gate that returns a verdict of *not ready* moves the tally regardles
 
 Execute is where forge gets out of the way. It invokes `/pb-start` (or `/pb-todo-implement` when a plan exists), records the branch and plan path in the arc cursor, and releases control. From there the inner loop and `/pb-pause` / `/pb-resume` own session continuity exactly as they do today; forge does not wrap or micromanage your coding.
 
-A plan whose steps carry falsifiers is Execute's scope: the execute command takes it as given. Forge treats execute as complete when you say so. Hints it offers but never acts on alone: the plan's tasks are all checked, or the tree is clean and ahead of main. When execute is done, put anything the commits do not show (deviations, open findings) in the cursor, compact the context or start fresh, then re-invoke `/pb-forge` to pick the arc back up at the next stage.
+A plan whose steps carry falsifiers is Execute's scope: the execute command takes it as given. Execute stops when the premise of a ruling changes, and the ruling goes back to the user with what changed. Forge treats execute as complete when you say so. Hints it offers but never acts on alone: the plan's tasks are all checked, or the tree is clean and ahead of main. When execute is done, put anything the commits do not show (deviations, open findings) in the cursor, compact the context or start fresh, then re-invoke `/pb-forge` to pick the arc back up at the next stage.
 
 ---
 
