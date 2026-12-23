@@ -6,105 +6,50 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-### Added
-
-- **`scripts/install.sh --target agents`.** Installs every command as a skill in `~/.agents/skills`, which Codex and Pi read; `scripts/uninstall.sh` removes them.
-- **Gate extension for Pi.** `hooks/pi-gate.js` asks before the commands the gate hook covers; Pi asks for nothing on its own. Copy it in by hand (`hooks/README.md`).
-- **Shorter command list on Pi.** Pi shows the model 21 commands; the rest start with `/skill:pb-x`. Re-run `scripts/install.sh --target agents` if you installed it from main.
-- **`/pb-release` v1.7.0.** Says what to run for a project with no service.
-
 ### Security
 
-- **Gate hook.** `gh release delete` has its own label, and more `gh` and `wrangler` write and credential commands ask. A long command no longer times the hook out, which let it through.
+- **Gate hook.** A long command no longer times the hook out, which let it through, and more `gh` and `wrangler` write and credential commands ask.
 - **Gate hook sample.** `hooks/README.md` sets `onFailure: "block"`, so a hook that times out or is missing blocks the command; add it to your `settings.json` entry (Claude Code v2.1.295 or later).
-- **Codex and Pi skills.** They no longer send the model looking for a global instructions file, which on Pi led it to open `~/.claude/CLAUDE.md` and send it to the model's provider. If you installed from main, re-run `scripts/install.sh --target agents`.
-- **`/pb-context-review` v2.4.4.** The violations audit is marked Claude Code only, because it sends past transcripts to the model's provider.
+- **`/pb-context-review` v2.4.4.** The violations audit is marked Claude Code only, because it sends past transcripts to the model's provider. The memory index is no longer expected to hold a context diagram, and a direct edit goes under `## Custom (Manual)`.
+- **`/pb-git-hygiene` v1.1.2.** The audit also finds key and secret files deleted since, or whose path git quotes, and more key types. The pre-commit sample scans added lines only and no longer catches PuTTY or OpenVPN static keys; the `.gitignore` sample keeps SOPS files and `.env.example`.
+- **`/pb-secrets` v1.1.1.** The `.gitignore` sample covers more key types, nested `secrets/` folders and every `.env.*` file but `.env.example`.
+- **`/pb-desk` v1.1.0.** The never-list covers more key types. A desk script changed by a pending release is copied after that release's review.
+
+### Added
+
+- **`scripts/install.sh --target agents`.** Installs every command as a skill in `~/.agents/skills`, which Codex and Pi read; `scripts/uninstall.sh` removes them. Pi shows the model 21 of them; the rest start with `/skill:pb-x`.
+- **Gate extension for Pi.** `hooks/pi-gate.js` asks before the commands the gate hook covers; copy it in by hand (`hooks/README.md`).
 
 ### Changed
 
-- **`/pb-preflight` v1.7.0.** 4.3s also compares the live site before the deploy.
-- **`/pb-desk` v1.1.0.** A script changed by a pending release is copied after that release's review.
+- **`/pb-ship` v1.4.0.** Every versioned release but XS/S-tier runs the full review suite. A hotfix gets the type check, one relevant review and an approved PR (working alone, your own review stands in for the approval), and the release after it runs the full suite. The merge gate needs a check that tests and reads the runs `gh pr checks` leaves out; CI that runs only on the PR, or only after the merge, no longer stops a ship.
+- **`/pb-release` v1.7.0.** CI is read for this commit, CI outside GitHub Actions included, before the deploy dispatch and the tag; a commit no CI covers runs the local gates. A tagged hotfix ships what production runs plus the fix, and asks first when main holds more. Says what to run with no service.
+- **`/pb-forge` v1.12.0.** Signoff is by a reviewer who wrote none of the text, a fresh agent reads the last fix at the re-review cap, each fix commit passes the full gate, and a stop opens with what changes for you.
+- **`/pb-huddle` v1.12.0.** One seat always opposes the orchestrator's own proposal, quotes are checked verbatim, and quick mode reads each persona file.
+- **`/pb-review` v2.9.0.** A finding that names a class is searched for elsewhere, and new tests run once without CI's marker filter.
+- **`/pb-preflight` v1.7.0.** 4.3s also compares the live site before the deploy. Covers a canary a pre-commit hook refuses and GitHub's 30-day limit on re-runs.
+- **`/pb-claude-global` v2.15.0.** Suggesting a `/pb-*` command is allowed; implying one ran is not. The tag rule asks for green CI on the commit you tag. No monthly regeneration; stops in any tool but Claude Code.
+- **`/pb-claude-project` v1.6.0.** Imports a root `AGENTS.md`, which Claude Code stops reading once a CLAUDE.md exists, leaves out Commands when that file holds them, and stops when `.claude/CLAUDE.md` is a link to it. A `## Custom (Manual)` line that is now false changes only on your yes.
+- **`/pb-claude-orchestration` v1.7.0.** Raise effort before changing model tier; an omitted subagent model is inherited, not opus; work given to a cheaper model comes back with the command it ran, and a subagent's findings are confirmed on the code.
+- **`/pb-think` v2.2.0 and `/pb-llm-guidelines` v1.4.2.** Refine mode is a checklist, not three scripted passes, and ideation has no option quota.
+- **`/pb-evolve` v2.2.0.** Adds a prompt audit, and a full second read for notes rejected as a group.
 - **`/pb-settle` v1.3.0.** A row that arrives between the vet and the stop is vetted first; a later one waits for the next round.
-- **`/pb-huddle` v1.12.0.** Quotes are checked verbatim against their source.
-- **`/pb-context-review` v2.4.4.** The memory index is no longer expected to hold a context diagram.
+- **`/pb-handcraft` v1.7.0.** A lens exit asks whether the check ran, not whether it caught something. A draft report or email file holds only what is sent.
+- **`/pb-pause` v1.13.0.** Lists each credential by name and place, never its value. The short-break sample no longer pushes.
+- **`/pb-resume` v1.14.1.** Proposes a rebase and no longer runs it, and reads CI for this commit.
+- **`/pb-incident` v1.1.1.** A config file fix ships as a hotfix, through `/pb-ship`'s Escape Hatch.
+- **`/pb-deployment` v1.1.1 and `/pb-context` v1.1.1.** CI is read for this commit, not from the newest runs.
 - **`/pb-review-incoming` v1.3.1.** Reverting an unpushed batch is no longer called free.
 - **`/pb-threat-hunt` v1.2.2.** No em dashes in the workflow, methodology or report template.
-- **Versioning guide.** Playbook releases have no fixed schedule.
-- **Versioning guide.** A later change in the same release can raise a command's unreleased version.
-- **Changelog and FAQ.** The playbook release number is no longer described as SemVer.
-- **`/pb-preflight` v1.7.0.** The comparison before a deploy no longer fills a caching host with the old content.
-- **`/pb-claude-orchestration` v1.7.0.** Work given to a cheaper model comes back with the command it ran and its result.
-- **`/pb-claude-orchestration` v1.7.0.** Raise effort before changing model tier.
-- **`/pb-claude-orchestration` v1.7.0.** A lesson that recurs becomes a rule in CLAUDE.md, not MEMORY.md.
-- **`/pb-claude-orchestration` v1.7.0.** A subagent's finding is confirmed on the code before it is acted on.
-- **`/pb-claude-global` v2.15.0 and `/pb-claude-orchestration` v1.7.0.** The Haiku tier covers classification and extraction.
-- **`/pb-claude-global` v2.15.0.** The tag rule asks for green CI on the commit you tag, not on the merge commit.
-- **`/pb-claude-global` v2.15.0.** No longer asks for a monthly regeneration.
-- **`/pb-handcraft` v1.7.0.** A lens exit asks whether the check ran, not whether it caught something.
-- **Nine commands** (`/pb-commit` v2.4.1, `/pb-cycle` v1.3.1, `/pb-forge` v1.12.0, `/pb-plan` v2.2.2, `/pb-review` v2.9.0, `/pb-settle` v1.3.0, `/pb-sketch` v1.1.2, `/pb-spec` v1.2.3, `/pb-start` v2.3.4). Advice for other tools lives in `docs/using-with-other-tools.md` only.
-- **`/pb-claude-global` v2.15.0.** Suggesting a `/pb-*` command is allowed; implying that one ran is not.
-- **`/pb-claude-global` v2.15.0.** Drops the Preamble line its bullets repeat.
-- **`/pb-forge` v1.12.0.** Four explanatory paragraphs removed; Resumption moved into The Arc Cursor.
-- **`/pb-forge` v1.12.0.** A fix no available machine can test goes to you marked unrun and lands on your yes.
-- **`/pb-forge` v1.12.0.** At the re-review cap, a fresh agent reads the last fix before the stop.
-- **`/pb-forge` v1.12.0.** Signoff is by a reviewer who wrote none of the text.
-- **`/pb-forge` v1.12.0.** Execute stops when the premise of a ruling changes.
-- **`/pb-forge` v1.12.0.** Each fix commit passes the project's full commit gate.
-- **`/pb-forge` v1.12.0.** A falsifier names what the owner wants and what it costs them.
-- **`/pb-forge` v1.12.0.** A stop opens with what changes for you.
-- **`/pb-forge` v1.12.0.** Code review runs with `--include-nits`, which newer models need to report minor findings.
-- **`/pb-huddle` v1.12.0.** One seat always opposes the orchestrator's own proposal, starting with its premise.
-- **`/pb-huddle` v1.12.0.** Persona file paths are looked up before the brief is written.
-- **`/pb-huddle` v1.12.0.** The brief names each auto-loaded file changed this session.
-- **`/pb-commit` v2.4.1, `/pb-forge` v1.12.0, `/pb-handcraft` v1.7.0, `/pb-plan` v2.2.2 and `/pb-review` v2.9.0.** Codex and Pi list each with a line that says its job.
-- **`/pb-pause` v1.13.0.** The pause note lists each credential by name and place, never its value.
-- **`/pb-handcraft` v1.7.0.** A draft report or email file holds only what is sent.
-- **`/pb-pause` v1.13.0.** Deep mode refreshes the memory index's current-state block.
-- **`/pb-preflight` v1.7.0.** Covers a canary a pre-commit hook refuses and a rollback older than GitHub's 30-day re-run limit.
-- **`/pb-release` v1.7.0.** A security line in release notes says what is enforced, never what is deferred.
-- **`/pb-review` v2.9.0.** A finding that names a class is searched for elsewhere, and new tests run once without CI's marker filter.
-- **`/pb-git-hygiene` v1.1.2.** A secret hook scans added lines only, and `core.hooksPath` can shadow installed hooks. Names two key formats gitleaks does not match.
-- **`/pb-evolve` v2.2.0.** Adds a prompt audit, and a full second read for notes rejected as a group.
-- **`/pb-think` v2.2.0 and `/pb-llm-guidelines` v1.4.2.** Refine mode is a checklist, not three scripted passes, and ideation has no option quota.
-- **`/pb-claude-project` v1.6.0.** A `## Custom (Manual)` line that is now false changes only on your yes.
-- **`/pb-release` v1.7.0.** With no service, the watch ends when `/pb-preflight` 6.2 says.
-- **`/pb-ship` v1.4.0.** Every versioned release but XS/S-tier runs the full review suite.
-- **`/pb-release` v1.7.0, `/pb-ship` v1.4.0 and `/pb-deployment` v1.1.1.** A tagged hotfix ships what production runs plus the fix, and asks first when main holds more.
-- **`/pb-incident` v1.1.1.** A config file fix ships as a hotfix, through `/pb-ship`'s Escape Hatch.
-- **`/pb-context-review` v2.4.4.** A direct edit to a CLAUDE.md goes under `## Custom (Manual)`.
-- **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** Every hotfix gets one relevant review and an approved PR (working alone, your own review stands in for the approval), and the next release runs the full suite.
+- **`/pb-commit` v2.4.1, `/pb-cycle` v1.3.1, `/pb-plan` v2.2.2, `/pb-sketch` v1.1.2, `/pb-spec` v1.2.3 and `/pb-start` v2.3.4.** Advice for other tools lives in `docs/using-with-other-tools.md` only.
+- **`docs/using-with-other-tools.md`.** Covers the Codex and Pi install, what stops a push and the global file; the adaptation checklist and examples are gone.
+- **Versioning guide and FAQ.** Releases have no fixed schedule, and the FAQ and changelog no longer call the release number SemVer.
 
 ### Fixed
 
 - **Threat-hunt workflow.** Search hits reach their audit group, failed passes are named, and a finding is confirmed only on two votes.
-- **`scripts/install.sh`.** A failed or interrupted update keeps the installed gate hook, and the skip message for an edited copy no longer says to move it aside.
+- **`scripts/install.sh`.** A failed or interrupted update keeps the installed gate hook, a differing hook gets a command to compare the two copies, and a same-named link into another folder or clone is left alone.
 - **`scripts/uninstall.sh`.** Says to remove the settings entry for the gate hook before its copy.
-- **`/pb-claude-project` v1.6.0.** Imports a root `AGENTS.md`, which Claude Code stops reading once a CLAUDE.md exists.
-- **`/pb-claude-orchestration` v1.7.0.** An omitted subagent model is inherited, not opus.
-- **`/pb-resume` v1.14.1.** Proposes a rebase and no longer runs it.
-- **`/pb-pause` v1.13.0.** The short-break sample no longer pushes.
-- **`/pb-review` v2.9.0.** The sample no longer defers untested failure paths.
-- **`/pb-claude-project` v1.6.0.** An override is worded as replacing the global rule, because nothing enforces precedence.
-- **`/pb-ship` v1.4.0, `/pb-release` v1.7.0, `/pb-deployment` v1.1.1, `/pb-resume` v1.14.1 and `/pb-context` v1.1.1.** CI is read for this commit, not from the newest runs.
-- **`scripts/install.sh`.** Leaves a same-named link into another folder or clone alone and says where it points, and how to switch clones; a dangling link is still replaced.
-- **`scripts/install.sh`.** The message about a differing gate hook gives a command to compare the two copies and says when to keep yours.
-- **`/pb-release` v1.7.0.** The flow diagram names the steps the command has.
-- **`/pb-release` v1.7.0.** The sign-off names the review command behind each line, and a skipped review is marked skipped.
-- **`/pb-claude-project` v1.6.0.** Regenerating keeps the `AGENTS.md` import.
-- **`/pb-claude-project` v1.6.0.** Stops when `.claude/CLAUDE.md` is a link to `AGENTS.md`, and leaves out Commands when an imported or symlinked `AGENTS.md` holds them.
-- **`/pb-claude-project` v1.6.0 and `/pb-claude-global` v2.15.0.** The checklist accepts a `## Custom (Manual)` line you approved changing.
-- **`/pb-git-hygiene` v1.1.2.** The pre-commit sample no longer blocks on a private key already in the file, and the `.gitignore` sample covers PuTTY keys.
-- **`/pb-git-hygiene` v1.1.2.** The audit finds key and secret files that were committed and later deleted, or whose path git quotes. The `.gitignore` sample no longer ignores SOPS files or `.env.example`.
-- **`/pb-secrets` v1.1.1.** The `.gitignore` sample covers every `.env.*` file but `.env.example`.
-- **`/pb-desk` v1.1.0, `/pb-git-hygiene` v1.1.2 and `/pb-secrets` v1.1.1.** The key-file lists cover `.p12`, `.pfx`, `.ppk`, `.jks`, `.keystore` and `.ovpn`, and the `.gitignore` samples cover `id_rsa`, `id_dsa`, `id_ecdsa` and `id_ed25519`.
-- **`/pb-think` v2.2.0.** The ideation sample no longer asks for 15 options.
-- **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** Shipping no longer stops for CI that runs only on the PR, or only after the merge.
-- **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** The CI check reads CI outside GitHub Actions and runs that failed to start or wait for approval, before the merge, the deploy dispatch and the tag.
-- **`/pb-release` v1.7.0.** In the CI check a skipped run no longer stands in for an earlier one, and a deploy alone is not green.
-- **`/pb-ship` v1.4.0.** The Escape Hatch also runs the type check.
-- **`/pb-ship` v1.4.0.** The merge gate needs a check that tests, not only one that passed.
-- **`/pb-claude-global` v2.15.0.** Stops in any tool but Claude Code.
-- **`/pb-huddle` v1.12.0.** Quick mode says to read each persona file.
 
 ## [v2.39.0] - 2026-12-23
 
