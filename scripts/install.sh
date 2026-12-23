@@ -99,6 +99,13 @@ prune_orphans() {
     done < <(find "$dir" -maxdepth 1 -type l)
 }
 
+# skip_foreign <link>: says which live link was left alone, and where it points.
+skip_foreign() {
+    echo "  ⚠ Skipped: $1 (links to $(readlink "$1"), outside this repo; remove the link to install)"
+}
+
+commands_phys=$(cd "$COMMANDS_DIR" && pwd -P)
+
 # Find all .md files in commands/ and symlink them
 while IFS= read -r file; do
     filename=$(basename "$file")
@@ -106,7 +113,11 @@ while IFS= read -r file; do
 
     # Check if file/symlink already exists
     if [ -e "$target" ] || [ -L "$target" ]; then
-        if [ -L "$target" ]; then
+        if foreign_link "$target" "$commands_phys" 2; then
+            skip_foreign "$target"
+            failed=$((failed + 1))
+            continue
+        elif [ -L "$target" ]; then
             echo "  → Replaced: $filename"
             replaced=$((replaced + 1))
         else
@@ -151,8 +162,11 @@ if [ -d "$SKILLS_DIR" ]; then
         skill_name=$(basename "$(dirname "$skill_md")")
         target_dir="$SKILLS_TARGET/$skill_name"
 
-        # Replace a link; a real directory is the user's own, never removed
-        if [ -L "$target_dir" ]; then
+        # Replace our link or a dangling one; a real directory or another's link is never removed
+        if foreign_link "$target_dir" "$(cd "$SKILLS_DIR" && pwd -P)" 1; then
+            skip_foreign "$target_dir"
+            continue
+        elif [ -L "$target_dir" ]; then
             rm -f "$target_dir"
         elif [ -e "$target_dir" ]; then
             echo "  ⚠ Skipped: ~/.claude/skills/$skill_name (existing directory, not a link; move it aside to install)"
@@ -184,6 +198,9 @@ for script in context-bar.sh check-context.sh; do
     if [ -f "$src" ]; then
         if [ -e "$dest" ] && [ ! -L "$dest" ]; then
             echo "  ⚠ Skipped: ~/.claude/$script (existing file, not a link; move it aside to install)"
+            continue
+        elif foreign_link "$dest" "$(cd "$SCRIPTS_DIR" && pwd -P)" 1; then
+            skip_foreign "$dest"
             continue
         fi
         ln -sf "$src" "$dest"
@@ -225,7 +242,7 @@ echo "  /pb-start    - Begin development work"
 echo "  /pb-review   - Automatic quality gate"
 echo "  /pb-pr       - Create a pull request"
 echo "  /pb-release  - Prepare and deploy release"
-if has_agent_stubs "$(cd "$COMMANDS_DIR" && pwd -P)"; then
+if has_agent_stubs "$commands_phys"; then
     echo ""
     echo "Also installed in ~/.agents/skills; refresh with: install.sh --target agents"
 fi

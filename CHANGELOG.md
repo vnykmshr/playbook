@@ -66,6 +66,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-review` v2.9.0.** The sample no longer defers untested failure paths.
 - **`/pb-claude-project` v1.6.0.** An override is worded as replacing the global rule, because nothing enforces precedence.
 - **`/pb-ship` v1.3.2, `/pb-release` v1.7.0, `/pb-deployment` v1.1.1, `/pb-resume` v1.14.1 and `/pb-context` v1.1.1.** CI is read for this commit, not from the newest runs.
+- **`scripts/install.sh`.** Leaves a same-named link into another folder or clone alone and says where it points; a dangling link is still replaced.
 
 ## [v2.39.0] - 2026-12-23
 

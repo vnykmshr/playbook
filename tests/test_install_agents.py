@@ -317,6 +317,30 @@ def test_default_run_points_at_this_repos_stubs_only(repo: Path, home: Path, tmp
     assert tree(home / ".agents") == before
 
 
+@pytest.mark.parametrize("dest, made", [
+    ("commands/pb-a.md", "commands/core/pb-a.md"),
+    ("skills/pb-s", "skills/pb-s"),
+    ("context-bar.sh", "scripts/context-bar.sh"),
+])
+def test_default_run_replaces_its_own_or_a_dangling_link_only(repo: Path, home: Path, tmp_path: Path, dest: str, made: str):
+    (repo / "skills" / "pb-s").mkdir(parents=True)
+    _ = (repo / "skills" / "pb-s" / "SKILL.md").write_text("x\n")
+    _ = (repo / "scripts" / "context-bar.sh").write_text("x\n")
+    other = shutil.copytree(repo, tmp_path / "other")
+    link = home / ".claude" / dest
+    link.parent.mkdir(parents=True)
+    link.symlink_to(other / made)
+
+    out = ok("install.sh", repo, home)
+    assert link.readlink() == other / made
+    assert f"links to {other / made}, outside this repo" in out
+
+    _ = other.rename(tmp_path / "moved")
+    _ = ok("install.sh", repo, home)
+    assert link.readlink() == repo / made, "a dangling link is replaced"
+    assert "Skipped" not in ok("install.sh", repo, home), "our own link is replaced"
+
+
 def test_target_claude_is_the_default(repo: Path, tmp_path: Path):
     one, two = tmp_path / "one", tmp_path / "two"
     _ = ok("install.sh", repo, one)

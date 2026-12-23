@@ -17,3 +17,9 @@ link_owned_by() {
     up=$(cd "$up" 2>/dev/null && pwd -P) || return 1
     [ "$up" = "$owner" ]
 }
+
+# foreign_link <link> <owner_dir_physical> <depth>: a live link into something other than
+# the owner dir, so not ours to replace. A dangling one is free.
+foreign_link() {
+    [ -L "$1" ] && [ -e "$1" ] && ! link_owned_by "$1" "$2" "$3"
+}
