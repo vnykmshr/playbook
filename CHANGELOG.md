@@ -59,6 +59,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-pause` v1.13.0.** Deep mode refreshes the memory index's current-state block.
 - **`/pb-preflight` v1.7.0.** Covers a canary a pre-commit hook refuses and a rollback older than GitHub's 30-day re-run limit.
 - **`/pb-release` v1.7.0.** A security line in release notes says what is enforced, never what is deferred.
+- **`/pb-review` v2.9.0.** A finding that names a class is searched for elsewhere, and new tests run once without CI's marker filter.
 
 ### Fixed
 

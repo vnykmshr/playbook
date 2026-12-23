@@ -9,7 +9,7 @@ execution_pattern: "automatic"
 related_commands: ['pb-start', 'pb-preferences', 'pb-commit', 'pb-pr']
 last_reviewed: "2026-12-23"
 version: "2.9.0"
-version_notes: "v2.9.0: The sample defers a docs gap, not untested failure paths, and its commit has a subject only. No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Has a summary, shown where a tool lists commands."
+version_notes: "v2.9.0: The sample defers a docs gap, not untested failure paths, and its commit has a subject only. No advice to read the file by hand in another tool; docs/using-with-other-tools.md covers it. Has a summary, shown where a tool lists commands. A finding that names a class sends a search for its siblings, and new tests run once without CI's marker filter."
 breaking_changes: []
 ---
 # Automated Quality Gate
@@ -50,11 +50,13 @@ System analyzes your change (LOC, files, domains, complexity, criticality), dete
 3. **Ambiguous** - Issue doesn't fit your preferences, or new issue type. Asks you. Remembers your answer for next time.
 4. **Loop detected** - Same issue flagged 3+ times across fix-review cycles. Stop auto-fixing. Surface to user: "This issue has come back 3 times. It may be a design problem, not a code problem. [describe the recurring issue]. Continuing to auto-fix risks masking the root cause." Escalate as a design question, not a code fix.
 
-Most reviews hit outcome 1 or 2. You only get involved for genuinely ambiguous cases or loop detection.
-
 **Report-only (`--report-only`).** Run the same checks and report every finding, including the fixes outcome 2 would apply, but apply nothing and commit nothing. The validation gate below still runs, so a finding that fails its recheck is dropped, not reported. Nothing is asked or remembered: an ambiguous issue is listed for the caller, and critical findings come first rather than blocking. For a caller that rules on findings before any edit: `/pb-forge`'s Self-gate vet.
 
 **Validation gate (before auto-fix).** Before auto-applying a code-mutating fix, re-read the cited code as a deliberate second look and confirm the issue actually holds. A false positive that reaches the auto-fix branch becomes an auto-committed wrong change; findings that fail the recheck are dropped, not fixed. This is a self-check, not independent verification - same context, so treat it as a first filter. Auto-defer and auto-accept need no gate; only code-mutating fixes do.
+
+**Sweep the class.** When a finding names a class (a printed secret, a swallowed error, a status that is not the real state), search for its siblings before fixing the one found.
+
+**New tests past the filter.** Where CI selects tests by marker, run the new ones once without the filter: an unmarked test drops out silently.
 
 **Independent second pass (recommended).** The gate above is a self-check within one review; true independence comes from a separate reviewer that re-derives findings from scratch - Claude Code's `/code-review`, or a tool like `alibaba/open-code-review`. That's the adversarial-verification bet (find, then refute independently), and it catches what a same-context recheck can't. Run it after `/pb-review` commits. Distinct from `/pb-pr`, which is human peer review.
 
