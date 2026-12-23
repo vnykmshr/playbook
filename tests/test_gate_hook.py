@@ -115,6 +115,7 @@ ASKS = [
     ("gh extension install o/r", "gh key/extension/codespace write"),
     ("gh ssh-key add k.pub", "gh key/extension/codespace write"),
     ("gh repo deploy-key add k.pub", "gh key/extension/codespace write"),
+    ("gh repo deploy-key -R o/r add k.pub", "gh key/extension/codespace write"),
     ("gh codespace delete -c x", "gh key/extension/codespace write"),
     ("wrangler kv:key put k v --binding=B", "wrangler write"),
     ("wrangler secret:bulk s.json", "wrangler write"),
