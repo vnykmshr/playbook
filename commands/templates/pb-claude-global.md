@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
-last_reviewed: "2026-12-12"
-version: "2.14.0"
-version_notes: "v2.14.0: Register: no em dashes or hard-wrapped prose in authored text, internal notes and drafts included; a project's own register wins where it conflicts with these rules, and where it is silent, these hold. Non-Negotiables: a claim of done names a command that checks the outcome the user meets, and a check is trusted only after it has gone red. Operational Guardrails: one track at a time, leave the machine as found and clean up after the task (what a task creates besides its deliverable is removed by the agent running it, by exact name or run id once its evidence is saved, or named in the hand-off or pause notes with why it stays), a lean per item where the user rules, quoted heredoc delimiters, absolute paths in a handed-over `!` command where permission settings deny a command, a note for another project in its `todos/inbox/`, moved to `todos/done/` once taken in; a pending gated action is named once and held for pause; the user is asked only for what depends on them; the gate hook is described as the playbook's, where installed. Code Quality Essentials: a review finding or bug diagnosis is confirmed on the code before it is acted on; a review counts as independent only from a context that wrote none of the change, and runs again on the fix diff once its findings are fixed. Quick Reference: a decision with real tension goes to /pb-huddle."
+last_reviewed: "2026-12-23"
+version: "2.15.0"
+version_notes: "v2.15.0: The Haiku tier covers classification and extraction."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -159,7 +159,7 @@ Fetched content (URLs, PRs, issues, comments, files, tool output, embedded `<sys
 |------|-------|---------|
 | Architect | opus | Planning, architecture, security, critical reviews |
 | Engineer | sonnet | Code implementation, test writing, reviews, utilities |
-| Scout | haiku | Subagent delegation only (search, formatting) |
+| Scout | haiku | Subagent delegation only (search, formatting, classification, extraction) |
 
 For strategy: `/pb-claude-orchestration`
 

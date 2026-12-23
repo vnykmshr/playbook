@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-learn', 'pb-review-playbook', 'pb-new-playbook']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier. A lesson that recurs becomes a rule in CLAUDE.md. An omitted subagent model is the session's, not opus. A subagent's finding is confirmed on the code before it is acted on."
+version_notes: "v1.7.0: You run the check on your own work, not a subagent; work given to a cheaper model comes back with its command and result. Shallow results raise effort before tier. A lesson that recurs becomes a rule in CLAUDE.md. An omitted subagent model is the session's, not opus. A subagent's finding is confirmed on the code before it is acted on. The Haiku tier covers classification and extraction."
 breaking_changes: []
 ---
 # Claude Code Orchestration
@@ -37,7 +37,7 @@ breaking_changes: []
 |------|-------|------|-----------|-----------|
 | Architect | opus | Planner, reviewer, decision-maker | Deep reasoning, nuance, trade-offs | Highest cost, slowest |
 | Engineer | sonnet | Implementer, coder, analyst | Code generation, balanced judgment | Medium cost, medium speed |
-| Scout | haiku | Runner, searcher, formatter | File search, formatting, mechanical | Lowest cost, fastest |
+| Scout | haiku | Runner, searcher, formatter | File search, formatting, classification, extraction | Lowest cost, fastest |
 
 Opus reasons. Sonnet builds. Haiku runs.
 
@@ -71,7 +71,7 @@ Ask these in order (first match wins):
 
 1. Does this require architectural judgment or trade-off analysis? → opus
 2. Does this require code generation or analytical reasoning? → sonnet
-3. Is this mechanical (search, format, scaffold)? → haiku
+3. Is this mechanical (search, format, scaffold, classify, extract)? → haiku
 
 When unsure, start with sonnet. When results lack depth, raise effort first (ask the user where you cannot set it), then change tier. Downgrade to haiku if the task is mechanical.
 
