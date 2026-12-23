@@ -96,7 +96,7 @@ INCIDENT DECLARED     ASSESSMENT               MITIGATION            RECOVERY   
 
 3. **Mitigation Phase** (5-30 minutes, depending on strategy)
    - **Rollback** (fastest, 5-10 min) - Revert last deployment
-   - **Hotfix** (targeted, 15-30 min) - Emergency fix, test, deploy
+   - **Hotfix** (targeted, 15-30 min) - Emergency fix through `/pb-ship`'s Escape Hatch
    - **Feature Disable** (safest, 5-15 min) - Kill feature flag, keep code
 
 4. **Recovery & Monitoring** (30+ minutes)

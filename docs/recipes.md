@@ -210,7 +210,7 @@ Pre-built command sequences for common development scenarios. Each recipe links 
    └─ Find root cause
 
 3. /pb-start (expedited)
-   └─ Create hotfix/incident-123 branch
+   └─ Create hotfix/incident-123 branch; it ships through /pb-ship's Escape Hatch
 
 4. Fix + test critical path, then /pb-review
    └─ Quick gate; commits on pass: fix(scope): hotfix for incident-123
