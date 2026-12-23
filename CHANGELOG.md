@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`/pb-preflight` v1.7.0.** 4.3s also compares the live site before the deploy.
 - **`/pb-desk` v1.1.0.** A script a pending release changes is copied after that release's review.
+- **`/pb-settle` v1.3.0.** A row that arrives after the vet is vetted before the stop, or waits for the next round.
 
 ## [v2.39.0] - 2026-12-23
 

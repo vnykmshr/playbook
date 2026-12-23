@@ -7,8 +7,8 @@ model_hint: "opus"
 execution_pattern: "interactive"
 related_commands: ['pb-resume', 'pb-forge', 'pb-huddle', 'pb-evolve', 'pb-review-hygiene']
 last_reviewed: "2026-12-23"
-version: "1.2.0"
-version_notes: "v1.2.0: A row the user ruled on in the opening request carries that ruling as its lean and comes to the stop only if the vet finds a gap. Skip the round when nothing needs a ruling, not by item count. Inbox notes are notes left for this project; every DONE row names the commit or release read and its date. A lean toward a tag runs forge's finders on the release range."
+version: "1.3.0"
+version_notes: "v1.3.0: A row that arrives after the vet is vetted before the stop; one that arrives after the stop goes to the next round, listed in the pause notes."
 breaking_changes: []
 ---
 # Settle Leftovers to a Clean Baseline
@@ -65,7 +65,7 @@ A deferral nobody will read is a rejection with a delay: reject it. Rows that ac
 
 ### 4. Vet, then stop
 
-The lead for the round's main lane vets the leans, as forge does at every stop, convening lenses only for disputed or cross-lane rows (see `/pb-huddle`). Each TAKE carries its exact change, so the vetted rulings are the plan. Stop once with them, and with every question only the user can answer (a preference, a constraint, a landing route with no precedent, a row that needs their hands), each carrying a lean. Execution starts when the user has confirmed or overridden each one, except a row the user already ruled on in the request that opened the round: that ruling, quoted, is its lean, the vet still reads it, and it comes to the stop only when the vet finds a gap in it.
+The lead for the round's main lane vets the leans, as forge does at every stop, convening lenses only for disputed or cross-lane rows (see `/pb-huddle`). Each TAKE carries its exact change, so the vetted rulings are the plan. Stop once with them, and with every question only the user can answer (a preference, a constraint, a landing route with no precedent, a row that needs their hands), each carrying a lean. A row that arrives after the vet but before the stop is vetted before the stop. One that arrives after the stop goes to the next round, listed in the pause notes. Execution starts when the user has confirmed or overridden each one, except a row the user already ruled on in the request that opened the round: that ruling, quoted, is its lean, the vet still reads it, and it comes to the stop only when the vet finds a gap in it.
 
 ### 5. Land the TAKEs
 
