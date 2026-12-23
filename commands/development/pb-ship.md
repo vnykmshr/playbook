@@ -6,9 +6,9 @@ difficulty: "advanced"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "1.3.2"
-version_notes: "v1.3.2: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is."
+version_notes: "v1.3.2: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -384,7 +384,7 @@ Commit messages here follow the global rule (see `~/.claude/CLAUDE.md` § GitHub
 **Approval criteria:**
 - All blocking items addressed
 - Reviewer explicitly approves
-- The CI gate below passes on the final commit
+- The CI gate below passes on the final commit, or moves to the merge commit
 
 ```bash
 # Every check passed or was skipped - DO NOT merge with failing CI
@@ -392,12 +392,10 @@ gh pr checks [PR-NUMBER]
 gh pr status
 ```
 
-**CI Gate:** Every check must have passed or been skipped before merge, and `no checks reported` is not a pass. Only where no workflow runs on a PR is the gate `/pb-release` Step 2.3's CI check on the merge commit, before the tag. If CI is red:
-1. Investigate the failure
-2. Fix the issue (don't dismiss as flaky)
-3. Push the fix
-4. Wait for CI to pass
-5. Then proceed with approval
+**CI Gate:** Read `gh pr checks` and `/pb-release` Step 2.3's CI check, there with `sha=$(gh pr view [PR-NUMBER] --json headRefOid -q .headRefOid)`. Each lists failures the other leaves out.
+- **Both green** (at least one passed, the rest passed or skipped): the gate passes.
+- **Pending, or waiting for approval:** do what Step 2.3's table says, then read both again. **Any failure:** fix it, push, read both again; re-run a cancelled run. Never dismiss it as flaky.
+- **Nothing ran, or all skipped:** just pushed: wait. CI that does not report to GitHub: read it there. No CI runs on this PR: the gate moves to Step 2.3's check on the merge commit, before any tag or deploy. If the merge itself deploys, run Step 1.1's gates on the PR head first.
 
 **Approval comment template:**
 
@@ -446,7 +444,7 @@ gh pr merge [PR-NUMBER] --merge --delete-branch
 
 ### Step 5.2: Release and Verify
 
-Run `/pb-release` Phase 2-3: it tags only after CI is green on the merge commit, creates the release, deploys (its Step 3.1 runs `/pb-deployment`) and verifies.
+Run `/pb-release` Phase 2-3: it tags only after its Step 2.3 CI check on the merge commit, creates the release, deploys (its Step 3.1 runs `/pb-deployment`) and verifies.
 
 ### Step 5.3: Release Summary
 
@@ -501,8 +499,8 @@ make lint && make test
 
 # Phase 4: PR (streamlined)
 /pb-pr
-# Quick peer review
-# Get approval
+# Quick peer review and approval
+# CI gate: Step 4.5
 
 # Phase 5: Ship
 gh pr merge --squash --delete-branch
@@ -634,10 +632,10 @@ PHASE 4: PR & PEER REVIEW
 [ ] Peer review complete
 [ ] Feedback addressed
 [ ] Approved sign-off received
-[ ] CI gate passes on final commit (Step 4.5) ← REQUIRED
+[ ] CI gate passes on final commit, or moves to the merge commit (Step 4.5) ← REQUIRED
 
 PHASE 5: MERGE & RELEASE
-[ ] CI gate passes once more (Step 4.5)
+[ ] CI gate read once more (Step 4.5)
 [ ] PR merged
 [ ] /pb-release Phase 2-3 - version, tag, GitHub release, deploy, verify
 [ ] Summary documented
