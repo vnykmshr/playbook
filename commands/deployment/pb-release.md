@@ -350,7 +350,7 @@ For an urgent fix that gets its own tag. The tag holds what production runs plus
 ```bash
 # 1. Merge the fix, with any package version bump, into main: /pb-ship's Escape Hatch, up to and including its merge
 
-# 2. Read what main would ship. <live> is the commit production runs, by the deploy's own record (no service: the newest release tag)
+# 2. Read what main would ship. <live> is the commit production runs, by the deploy's own record (no service: the newest release tag, which git describe on main can miss)
 git fetch origin --tags
 git switch main && git pull origin main
 git diff <live> HEAD
