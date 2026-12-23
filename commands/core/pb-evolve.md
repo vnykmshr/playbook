@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "opus"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-global', 'pb-claude-project', 'pb-standards', 'pb-preamble', 'pb-design-rules']
-last_reviewed: "2026-12-10"
-version: "2.1.2"
-version_notes: "v2.1.2: Purpose says the cycle runs in a checkout of this playbook or a fork; each rule is stated without the dated cycle behind it; the memory source is read where its root exists."
+last_reviewed: "2026-12-23"
+version: "2.2.0"
+version_notes: "v2.2.0: A prompt audit feeds Step 3; a class rejected together gets a full second read; a note with two items is ruled on in both halves; a taken row is checked against main first."
 breaking_changes: ['Quarterly calendar dates, Evolution Manager, review meeting and pre-evolution checklist removed', 'Steps 1.5 and 4-11 replaced: no evolution-snapshot.py, evolution-log.py or evolution-diff.py step; rollback is a redeploy of the previous tag', 'Report, dashboard, log-structure and rollback-report templates removed', 'Step 0 Intake added: the cycle closes only when scripts/feedback-harvest.py exits 0']
 ---
 
@@ -51,6 +51,8 @@ Keys seen in more repos rank first; memory items come last. Cluster near-duplica
 - `rejected`: the reason goes in the cycle record
 - `deferred`: version names the quarter it comes due, as `2027-q1`. From that quarter's first day the row counts as undisposed until you re-rule it: taken, rejected, or deferred to a later quarter. The first run in a quarter exits 1 on every group deferred to it at once
 - `dup-of:<key>`: the cluster's representative carries the disposition
+
+Before leaning `taken`, check the row against main: some are already there. Rule on both halves of a note that holds two items. A class of rows rejected together gets a full second read by someone who did not close it, because a sample misses the ones still open.
 
 `text` is the note as the digest shows it. A row whose text does not hash to its key is exit 2: a hand edit, or a normaliser change, which recomputes every key from this column. The ledger is untracked, so losing it re-presents every key. `--today YYYY-MM-DD` runs the due check against another date.
 
@@ -108,6 +110,8 @@ It constrains when it:
 
 **Scope:** this review changes what commands say. It does not retire commands; retirement stays a single human decision.
 
+**Input: a prompt audit.** One reader checks the auto-loaded surfaces and the most-run commands, line by line, against the vendor's prompting guidance in the ground-truth file. Each hit goes to the huddle as a claim.
+
 **Run it as a huddle** (`/pb-huddle`): same brief to every panelist, ground-truth file attached, this question alongside the cycle's own. Record a trend row in the cycle record (generated global and project CLAUDE.md lines, verify-instructions in auto-loaded files, model-version strings in generator templates, structure added and cut), so the next cycle compares against the previous record rather than re-derives.
 
 ## Step 4: Propose and Run
@@ -146,13 +150,6 @@ gh workflow run deploy-book.yml --ref <prev-tag>
 | A larger context window or a new tier | Keep context hygiene for the default; name the workflows that justify the larger tier |
 | A key recurs across repos | Read the sources, not only the digest line; fix the step sessions keep working around; mark it `taken` with the release |
 | A new capability or harness feature | Ground-truth it first; add or cut structure on documentation or observed sessions |
-
-## What Doesn't Change
-
-- **Preamble thinking** (challenge assumptions, peer collaboration)
-- **Design rules** (clarity, simplicity, robustness)
-- **Atomic commits and quality gates**
-- **Test-first discipline**
 
 ---
 

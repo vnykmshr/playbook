@@ -61,6 +61,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-release` v1.7.0.** A security line in release notes says what is enforced, never what is deferred.
 - **`/pb-review` v2.9.0.** A finding that names a class is searched for elsewhere, and new tests run once without CI's marker filter.
 - **`/pb-git-hygiene` v1.1.2.** A secret hook scans added lines only, and `core.hooksPath` can shadow installed hooks.
+- **`/pb-evolve` v2.2.0.** Adds a prompt audit, and a full second read for notes rejected as a group.
 
 ### Fixed
 
