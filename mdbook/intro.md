@@ -23,7 +23,7 @@ Most commands build on both.
 
 **Adopting for your team?** See the [Adoption Guide](docs/adoption-guide.md) for team-size-specific paths.
 
-**Not using Claude Code?** See [Using With Other Tools](docs/using-with-other-tools.md) for adaptation guides.
+**Not using Claude Code?** See [Using With Other Tools](docs/using-with-other-tools.md) for Codex, Pi and others.
 
 ---
 

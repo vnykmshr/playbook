@@ -1,309 +1,75 @@
-# Using Playbooks with Other Agentic Tools
+# Using Playbooks with Other Tools
 
-These playbooks were designed for Claude Code. They're portable.
-
-The underlying patterns work with **any agentic development tool** - different framework, same thinking.
+The commands are plain Markdown. Claude Code is the default install; Codex, Pi and other tools that read `~/.agents/skills` have their own install target.
 
 ---
 
-## The Three Layers
-
-### Layer 1: Principles (100% Portable)
-
-**What it is:** How you think together and what you build
-
-- **Preamble:** Challenge assumptions. Prefer correctness over agreement. Think like peers.
-- **Design Rules:** Clarity, Simplicity, Resilience, Extensibility. 18 rules: 17 classical principles in these 4 clusters, plus Attention.
-- **BEACONs:** Guiding principles for code quality, decision-making, team dynamics
-
-**Portability:** Works in **any tool, any language, any team**. These are universal.
-
-**Usage:** Read `/pb-preamble` and `/pb-design-rules`. Apply them in your workflow, whatever tool you use.
-
----
-
-### Layer 2: Commands (95% Portable)
-
-**What it is:** structured prompts covering the full SDLC (planning → dev → review → ship)
-
-- **Command content:** Universal. Patterns, questions, checklists don't care about your tool.
-- **Invocation:** Tool-specific. Claude Code users type `/pb-start`. You adapt to your tool.
-- **Metadata:** Structured (Resource Hint, When to Use, Related Commands, etc.) - same everywhere.
-
-**Portability:** Copy the Markdown files. Reference them however your tool surfaces prompts.
-
-**How to use:**
-1. Clone the repo: `git clone https://github.com/vnykmshr/playbook.git`
-2. Read commands as Markdown: `cat commands/development/pb-start.md`
-3. Apply the pattern to your workflow
-4. Adapt the invocation to your tool
-
-**Example:**
-
-Claude Code user:
-```bash
-/pb-start "add user authentication"
-```
-
-You (with another tool):
-- Open `commands/development/pb-start.md` in your editor
-- Copy the questions from "Phase 1: Scope"
-- Ask your tool to answer them
-- Proceed with the ritual
-
----
-
-### Layer 3: Integration (Tool-Specific)
-
-**What it is:** How commands surface and integrate with your development environment
-
-**Claude Code features:**
-- Skills: `/pb-start` invokes directly in conversation
-- Context management: Automatic pause/resume, working context snapshots
-- Hooks: Advisory warnings when context gets large
-- Status line: Token usage visibility
-
-**You (with another tool):** Adapt this layer to your tool's capabilities.
-
-**Examples:**
-
-| Tool Feature | Claude Code | Your Tool |
-|--------------|-------------|-----------|
-| **Invocation** | Skill (`/pb-start`) | Shell alias, CLI subcommand, web form |
-| **Context** | CLAUDE.md, working-context.md | Config files, environment vars, database |
-| **Preferences** | `~/.playbook-preferences.yaml` | `~/.config/yourtool/config`, CLI flags |
-| **Integration** | Git hooks, status line | Whatever makes sense for your platform |
-
----
-
-## Adaptation Checklist
-
-### 1. Adopt Principles (Zero Work)
-
-Read and internalize:
-- [ ] `/pb-preamble` - How your team thinks together
-- [ ] `/pb-design-rules` - What you build
-- [ ] Apply them to: planning, code review, decision-making, incident response
-
-### 2. Adopt Commands (Low Work)
-
-For each command category you care about:
-- [ ] Read the Markdown file
-- [ ] Understand the phases/checkpoints
-- [ ] Adapt the ritual to your workflow
-- [ ] Document how your team invokes it (alias, script, manual, etc.)
-
-**Start with these core commands:**
-- `/pb-start` - Begin work (scoping ritual)
-- `/pb-cycle` - Self-review and iteration
-- `/pb-commit` - Atomic, well-explained commits
-- `/pb-review-code` - Code review checklist
-- `/pb-plan` - Focus area planning
-
-### 3. Adapt Integration (Medium Work)
-
-Build tool-specific adapters:
-- [ ] How do you invoke playbook commands? (CLI, web UI, editor plugin, manual read, etc.)
-- [ ] Where do you store preferences/context? (Config files, environment, database, etc.)
-- [ ] How do you get reminders? (Hooks, alerts, dashboard, manual checklist, etc.)
-- [ ] How do you preserve context between sessions? (Git, files, tool-native storage, etc.)
-
----
-
-## Concrete Adaptation Examples
-
-### Example 1: Using with CLI Tool + Git
-
-**Tool:** Command-line based, Git-aware
-
-**Adaptation:**
+## Install
 
 ```bash
-# 1. Alias to playbook commands
-alias pb-start='cat ~/playbook/commands/development/pb-start.md'
-alias pb-cycle='cat ~/playbook/commands/development/pb-cycle.md'
-
-# 2. Create a wrapper script for scope questions
-# ~/bin/start-work.sh
-#!/bin/bash
-echo "=== Scope your work ==="
-read -p "What are you building? " description
-read -p "Why does this matter? " rationale
-# ... (ask remaining questions from pb-start)
-git switch -c feature/$description
-
-# 3. Use Git hooks for checkpoints
-# .git/hooks/pre-commit
-# Verify: has atomic change (one concern)
-# Verify: no debug artifacts
-# Run: lint, tests
+./scripts/install.sh                   # Claude Code, in ~/.claude
+./scripts/install.sh --target agents   # tools that read ~/.agents/skills
 ```
 
-**Invocation:**
+| Tool | Start a command | Reads |
+|------|-----------------|-------|
+| Claude Code | `/pb-start add login` | `~/.claude/commands`, `~/.claude/skills` |
+| Codex | `$pb-start add login` | `~/.agents/skills` |
+| Pi | `/skill:pb-start add login` | `~/.agents/skills` |
+
+The `agents` target writes one small skill per command. Each names the command file in your clone, and the model reads that file when the skill starts, so keep the clone where it is. One install serves every tool that reads the folder.
+
+- **Update:** after `git pull`, edited commands are live. Run the same install line again for new, renamed or retired ones, and after moving the clone.
+- **Uninstall:** `./scripts/uninstall.sh` clears both places. Folders the installer did not make are never replaced or removed.
+
+Checked in December 2026 with Codex CLI 0.180.0 and Pi 1.11.0. On Pi, commands were run with DeepSeek. On Codex, all commands are listed and loaded; running one with a Codex model is untested.
+
+### Another tool
+
+Gemini CLI and opencode document `~/.agents/skills` as a skills folder; neither has been tested here. For a tool that reads skills from its own folder, link that folder to the shared one:
+
 ```bash
-# Start work
-start-work.sh
-
-# During development
-git diff  # See your atomic change
-
-# Before commit
-cat ~/playbook/commands/development/pb-commit.md  # Remind yourself of guidelines
-
-# Code review
-cat ~/playbook/commands/reviews/pb-review-code.md  # Copy the checklist
+ln -s ~/.agents/skills <the tool's skills folder>
 ```
 
----
-
-### Example 2: Using with Web-Based Tool
-
-**Tool:** Web-based IDE or cloud development platform
-
-**Adaptation:**
-
-```
-1. Import playbook as documentation
-   - Create wiki/docs project in your tool
-   - Copy all commands as pages
-   - Link navigation between related commands
-
-2. Create templates
-   - PR template: Copy from /pb-pr guidance
-   - Commit template: Copy from /pb-commit guidance
-   - Issue template: Copy from /pb-plan phases
-
-3. Dashboard/checklist
-   - Pin key commands (Preamble, Design Rules, pb-cycle)
-   - Create quick-reference card for your team
-
-4. Workflows
-   - Create automation that suggests relevant command
-   - Example: "PR created → suggest /pb-review-code checklist"
-```
+If the folder already holds skills, link the `pb-*` folders into it one by one. A tool with no skills support can still be told to read a file: `commands/development/pb-start.md`.
 
 ---
 
-### Example 3: Using with Agent-Specific Tool (e.g., different LLM provider)
+## Know What Stops a Push
 
-**Tool:** Different AI provider with agent/tool APIs
+Some commands push, publish and release. What asks you first depends on the tool:
 
-**Adaptation:**
-
-```
-1. Load commands as tool definitions
-   - Playbook commands → Tool/function definitions
-   - Metadata becomes tool descriptions
-   - Phases become sequential steps
-
-2. Example: /pb-start as a tool
-   Tool: start-work
-   Description: "Scope development work. Ask discovery questions."
-   Input: Project description
-   Output: Scope statement, success criteria, phases
-   Next: Suggest /pb-plan if multi-phase
-
-3. Chain tools together
-   start-work → plan-focus → implement → review → commit → ship
-
-4. Preserve context differently
-   - Each message includes: current phase, why it matters, next checkpoint
-   - Agent chooses which command/tool to invoke next
-```
+| Tool | Before an external action |
+|------|---------------------------|
+| Claude Code | Its permission prompts, plus the [gate hook](https://github.com/vnykmshr/playbook/blob/main/hooks/README.md#external-action-gate) once you wire it |
+| Pi | Nothing by default. Install the [gate extension](https://github.com/vnykmshr/playbook/blob/main/hooks/README.md#external-action-gate-for-pi) |
+| Codex | Nothing from the playbook. By default its sandbox keeps the network off and asks before a command leaves it; with the network on or full access, nothing asks |
+| Others | Nothing from the playbook. Check the tool's own approval settings |
 
 ---
 
-## What Doesn't Translate (And Why)
+## Global Instructions
 
-### 1. Skill Invocation (`/pb-start`)
+The commands assume a few standing rules: how to review, what to ask before, how text should read. In Claude Code, `/pb-claude-global` writes them to `~/.claude/CLAUDE.md`. Other tools read `AGENTS.md`, and the installer does not write it:
 
-Claude Code surfaces commands as skills. Your tool has different affordances.
+| Tool | Global file |
+|------|-------------|
+| Codex | `~/.codex/AGENTS.md` |
+| Pi | `~/.pi/agent/AGENTS.md` |
 
-**Solution:** Use the closest equivalent (alias, CLI subcommand, web form, manual reference).
-
-### 2. Context Bar (Token Usage)
-
-Claude Code shows token usage in a status line. Different tools have different capabilities.
-
-**Solution:** Use your tool's native monitoring (IDE metrics, logs, API dashboards).
-
-### 3. Hooks (Advisory Warnings)
-
-Claude Code warns when context is approaching limits. Your tool may not have this concept.
-
-**Solution:** Manual checkpoint: "Every 1 hour, review context size" or use your tool's alerts.
+Start from the template block in [`/pb-claude-global`](../commands/templates/pb-claude-global.md). Leave out the Model Selection table and the sentence about the PreToolUse hook, and read `~/.claude/CLAUDE.md` in a command as your tool's file.
 
 ---
 
-## Quick Reference: Command Mapping
+## What Stays Claude Code Only
 
-| Claude Code | Your Tool | Rationale |
-|------------|-----------|-----------|
-| `/pb-start` | Read `pb-start.md`, answer questions, create branch | Scoping ritual is universal |
-| `/pb-cycle` | Read `pb-cycle.md`, run lint/tests, review checklist | Self-review pattern is universal |
-| `/pb-commit` | Read `pb-commit.md`, write atomic commit with good message | Commit discipline is universal |
-| `/pb-plan` | Read `pb-plan.md`, work through discovery/analysis phases | Planning ritual is universal |
-| `/pb-review-code` | Read `pb-review-code.md`, use checklist for PR review | Review patterns are universal |
+- The commands in `commands/templates/` that generate `CLAUDE.md` files
+- The automated workflow in the `pb-threat-hunt` skill; other tools get the command of the same name
+- The context bar and context warning scripts
 
 ---
 
-## Principles Over Rules
+## Without Installing
 
-The playbook is built on **principles, not rules**.
-
-- Principle: "Atomic changes are easier to review and revert"
-  - Claude Code: Enforce via commit templates
-  - Your tool: Enforce via PR naming convention
-  - Manual: Document the expectation, review for it
-
-- Principle: "Code quality gates prevent regressions"
-  - Claude Code: Automatic lint/test checks
-  - Your tool: CI/CD pipeline
-  - Manual: Pre-commit checklist
-
-**Bottom line:** Adapt the **mechanism** (how you enforce it) to your tool. Keep the **principle** (why it matters) universal.
-
----
-
-## Getting Started (Choose Your Path)
-
-### Path A: I Use Claude Code
-You're all set. Commands are available as skills. Read the integration guide to understand workflows.
-
-### Path B: I Use Another Tool, Want Full Integration
-1. Read `/pb-preamble` and `/pb-design-rules` (15 min)
-2. Clone the playbook repo
-3. Create adapters for your tool (1-2 hours)
-4. Document your team's workflow (30 min)
-5. Start using commands for your next project
-
-### Path C: I Want to Explore First
-1. Read `/pb-preamble` and `/pb-design-rules`
-2. Pick one command (e.g., `/pb-plan`)
-3. Read it as Markdown
-4. Use it manually for your next project
-5. Iterate and adapt as you learn
-
----
-
-## FAQ
-
-**Q: Will using these commands without Claude Code be awkward?**
-
-A: Not at all. The patterns are the point. How you invoke them is implementation detail. Many teams use similar rituals without special tooling.
-
-**Q: Can I modify commands for my team?**
-
-A: Yes. Fork the repo, adapt to your needs, share with your team. The principles are stable; implementation is flexible.
-
-**Q: Is there a "right" way to integrate with my tool?**
-
-A: No. Whatever makes sense for your team. Some teams use aliases and Markdown. Some build dashboards. Some print them and post them on the wall. All valid.
-
-**Q: Will these playbooks stay useful as tools evolve?**
-
-A: Yes. The principles (Preamble, Design Rules) never change. Commands may be refreshed quarterly. Integration mechanisms (how you invoke them) are tool-specific and always adaptable.
-
----
-
-**Start here:** Read `/pb-preamble` and `/pb-design-rules`. Everything else flows from there.
+Read `/pb-preamble` and `/pb-design-rules`, then pick one command, such as `/pb-plan`, and work through it by hand. The patterns hold in any tool.

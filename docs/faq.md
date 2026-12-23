@@ -19,7 +19,7 @@ Common questions about the Engineering Playbook.
 **A:** Yes. The playbook works with any tech stack, version control system, and CI/CD platform. It's tool-agnostic by design.
 
 ### Q: Does the playbook require Claude Code?
-**A:** No. The playbook is designed for Claude Code but works with any agentic development tool. See [Using Playbooks with Other Tools](using-with-other-tools.md) for adaptation guides and concrete examples for your tool.
+**A:** No. The playbook is designed for Claude Code but also installs for Codex, Pi and other tools that read `~/.agents/skills`. See [Using Playbooks with Other Tools](using-with-other-tools.md).
 
 ---
 
@@ -32,7 +32,7 @@ git clone https://github.com/vnykmshr/playbook.git
 cd playbook
 ./scripts/install.sh
 ```
-This links the commands, skills and helper scripts into `~/.claude/`, making all commands available in Claude Code.
+This links the commands, skills and helper scripts into `~/.claude/`, making all commands available in Claude Code. For Codex and Pi, run `./scripts/install.sh --target agents` instead.
 
 ### Q: I ran the install script but commands aren't showing up. What do I do?
 **A:** Check that `~/.claude/commands/` exists and has the symlinks:
@@ -46,7 +46,7 @@ If the directory doesn't exist, create it and re-run the install script. If syml
 ```bash
 ./scripts/uninstall.sh
 ```
-This removes the playbook's links under `~/.claude/`: commands, skills and helper scripts.
+This removes the playbook's links under `~/.claude/` (commands, skills and helper scripts) and its skills in `~/.agents/skills`.
 The gate hook copy at `~/.claude/hooks/external-action-gate.sh` and its `settings.json` entry stay. To turn the gate off, remove the entry first, then the copy.
 
 ### Q: Can I install the playbook in multiple locations?
@@ -365,7 +365,8 @@ Examples: Use `/pb-testing` output in CI, `/pb-security` checks in PRs, `/pb-inc
 ```bash
 cd playbook
 git pull origin main
-./scripts/install.sh    # Reinstall symlinks for new commands
+./scripts/install.sh                   # Claude Code
+./scripts/install.sh --target agents   # if you installed for Codex or Pi
 ```
 
 ### Q: Will updates break my existing workflows?

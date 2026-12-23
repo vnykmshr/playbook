@@ -232,12 +232,12 @@ cd playbook
 ./scripts/install.sh
 
 # If using Claude Code: symlinks are created in ~/.claude/commands/
-# If using another tool: commands are available as Markdown files in ./commands/
+# If using Codex or Pi: ./scripts/install.sh --target agents
 ```
 
 **With Claude Code:** Commands available as interactive skills (e.g., `/pb-start`)
 
-**Without Claude Code:** Read commands as Markdown files and reference them in your workflow (see [Using Playbooks with Other Tools](using-with-other-tools.md))
+**With Codex, Pi or another tool:** See [Using Playbooks with Other Tools](using-with-other-tools.md)
 
 ---
 

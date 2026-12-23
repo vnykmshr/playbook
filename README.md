@@ -19,7 +19,7 @@ Content is Markdown. Structure is enforced by lint and tests. Commands are versi
 ## Who it's for
 
 - Engineers who want a curated command library for AI-assisted development
-- Teams adapting playbooks to different AI tools (read as Markdown, adapt prompts)
+- Teams using more than one agentic tool: Claude Code, Codex, Pi
 - Solo maintainers building personal workflows they can evolve
 
 Not a framework to adopt wholesale. Start with the preamble, pick commands that fit, ignore the rest.
@@ -29,10 +29,11 @@ Not a framework to adopt wholesale. Start with the preamble, pick commands that 
 ```bash
 git clone https://github.com/vnykmshr/playbook.git
 cd playbook
-./scripts/install.sh
+./scripts/install.sh                   # Claude Code
+./scripts/install.sh --target agents   # Codex, Pi and other tools that read ~/.agents/skills
 ```
 
-`install.sh` symlinks `commands/`, `skills/`, and helper scripts to `~/.claude/`. Using a different toolchain? Read the files directly -- each command is self-contained Markdown.
+For Claude Code, `install.sh` symlinks `commands/`, `skills/`, and helper scripts to `~/.claude/`. In Codex a command starts as `$pb-start`, in Pi as `/skill:pb-start`. Pi asks for no approval before a push: read [Using with other tools](docs/using-with-other-tools.md) first.
 
 Uninstall: `./scripts/uninstall.sh`.
 
@@ -53,7 +54,7 @@ For deeper work: `/pb-plan` (architecture), `/pb-adr` (decision records), `/pb-s
 - **[Command index](https://vnykmshr.github.io/playbook/docs/command-index.html)** -- complete catalog grouped by category
 - **[Book site](https://playbook.1mb.dev)** -- distraction-free reading view
 - **[Integration guide](docs/integration-guide.md)** -- how commands compose
-- **[Using with other tools](docs/using-with-other-tools.md)** -- adapting the playbook outside the reference toolchain
+- **[Using with other tools](docs/using-with-other-tools.md)** -- Codex, Pi and others: install, push guard, global instructions
 
 ## Meta
 
