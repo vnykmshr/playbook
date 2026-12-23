@@ -192,7 +192,7 @@ npm version X.Y.Z --no-git-tag-version
 
 ### Step 2.3: Create Git Tag
 
-If a deploy workflow can be dispatched by hand, the block runs it on main after the CI check and checks its run before tagging: the tag then publishes a build already seen working. `--ref` takes a branch, not a SHA, so the check filters by `--commit`: wait until it prints `success`. It prints an empty line while the run is queued or running, and keeps doing so if main moved past your pull: pull again.
+If a deploy workflow can be dispatched by hand, the block runs it on main after the CI check and checks its run before tagging: the tag then publishes a build already seen working. `--ref` takes a branch, not a SHA, so the check filters by `--commit`: wait until it prints `success`. It prints an empty line while the run is queued or running, and keeps doing so if main moved past your pull: pull again and start over from the CI check, where a deploy's `success` is not CI.
 
 ```bash
 # Ensure on main branch with latest
