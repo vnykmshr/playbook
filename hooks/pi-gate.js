@@ -15,7 +15,7 @@ const TIMEOUT_MS = 10_000;
 
 // What the dialog shows: no control or invisible characters, and short enough for an 80x24
 // terminal. Pi does not scroll a dialog, and Enter means yes even with Yes/No off screen.
-// The end of a long line always shows: that is where "&& git push" sits.
+// The last line keeps its last 32 characters or more: that is where "&& git push" sits.
 function shown(command) {
 	const lines = command
 		.trimEnd()
@@ -24,9 +24,11 @@ function shown(command) {
 		.split("\n");
 	const budget = /[\u1100-\uffff]/.test(command) ? 225 : 450; // these can be two columns wide
 	const half = Math.floor(budget / (lines.length > 4 ? 6 : lines.length) / 2);
-	const cut = lines.map((line) =>
-		line.length > 2 * half ? `${line.slice(0, half)} [${line.length - 2 * half} characters not shown] ${line.slice(-half)}` : line,
-	);
+	const cut = lines.map((line, i) => {
+		if (line.length <= 2 * half) return line;
+		const end = i === lines.length - 1 ? Math.max(half, 32) : half;
+		return `${line.slice(0, 2 * half - end)} [${line.length - 2 * half} characters not shown] ${line.slice(-end)}`;
+	});
 	if (cut.length <= 6) return cut.join("\n");
 	return [...cut.slice(0, 4), `[${cut.length - 5} lines not shown: say no unless you have read them]`, ...cut.slice(-1)].join("\n");
 }

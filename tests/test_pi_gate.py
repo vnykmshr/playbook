@@ -168,6 +168,12 @@ def test_wide_characters_get_half_the_room(gate: Path):
     assert len(lines) == 6 and all(len(line) < 80 for line in lines)
 
 
+def test_a_dash_in_a_long_message_does_not_cut_the_push(gate: Path):
+    push = "&& git push --force origin main"
+    _, asked = call(gate, f"git commit -m 'one \u2014 two\n\na\nb\nc {'x' * 90}' {push}")
+    assert asked["message"].endswith(push)
+
+
 def test_the_dialog_shows_a_push_on_the_last_line(gate: Path):
     _, asked = call(gate, "a\nb\nc\nd\ne\nf\n\tgit push\n")
     assert asked["message"].split("\n")[-1] == " git push"
