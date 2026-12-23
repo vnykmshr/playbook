@@ -1,6 +1,6 @@
 # Hook Patterns
 
-Hooks automate enforcement of development practices by triggering actions on Claude Code tool events. This directory provides pattern documentation and one shipped hook, the external action gate; adapt the patterns to your workflow.
+Hooks automate enforcement of development practices by triggering actions on Claude Code tool events. This directory provides pattern documentation and one shipped gate, for Claude Code and Pi; adapt the patterns to your workflow.
 
 ---
 
@@ -104,8 +104,9 @@ cp hooks/external-action-gate.sh "$dir/"
 Restart Pi, then check it: ask Pi to run `echo gh label create test`. The dialog must appear. Run the same lines after a `git pull` that changes either file; to turn the gate off, remove the folder.
 
 - With no one to ask (`pi -p`, JSON mode) a matching command is blocked.
-- When the script is missing, fails, or takes over 10 seconds, every bash command is blocked. Without `jq`, every bash command asks.
-- Not covered: `pi --no-extensions`, commands you type yourself with `!`, other extensions that start programs on their own or change a command after the check, and the shapes the script itself misses.
+- A long command is shortened in the dialog, which says how much it left out.
+- When the script is missing, cut off, fails, or takes over 10 seconds, every bash command is blocked. Without `jq`, every bash command asks.
+- Not covered: `pi --no-extensions`, commands you type yourself with `!`, the `powershell` tool, MCP tools, other extensions that start programs on their own or change a command after the check, a model that edits the gate's own files, and the shapes the script itself misses.
 
 ---
 

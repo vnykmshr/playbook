@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -88,9 +89,18 @@ def test_a_missing_script_blocks_everything(gate: Path):
     ["exit 1", "echo oops", "echo '{}'", "kill -9 $$", """echo '{"hookSpecificOutput":{"permissionDecision":"allow"}}'"""],
 )
 def test_a_script_that_misbehaves_blocks(gate: Path, body: str):
-    _ = (gate / "external-action-gate.sh").write_text(f"{body}\n")
+    _ = (gate / "external-action-gate.sh").write_text(f"{body}\nexit 0\n")
     result, asked = call(gate, "git status", answer=True)
     assert stops(result) and asked is None
+
+
+def test_an_empty_or_cut_off_script_blocks(gate: Path):
+    script = gate / "external-action-gate.sh"
+    whole = script.read_text()
+    for text in ("", whole[: len(whole) // 2]):
+        _ = script.write_text(text)
+        result, asked = call(gate, "git push", answer=True)
+        assert stops(result) and asked is None
 
 
 def test_a_script_that_hangs_blocks(gate: Path):
@@ -98,8 +108,10 @@ def test_a_script_that_hangs_blocks(gate: Path):
     text = extension.read_text()
     assert "TIMEOUT_MS = 10_000" in text
     _ = extension.write_text(text.replace("TIMEOUT_MS = 10_000", "TIMEOUT_MS = 300"))
-    _ = (gate / "external-action-gate.sh").write_text("exec sleep 20\n")
+    _ = (gate / "external-action-gate.sh").write_text("trap '' TERM\nfor i in {1..100}; do sleep 0.2; done\nexit 0\n")
+    start = time.monotonic()
     assert stops(call(gate, "git status", answer=True)[0])
+    assert time.monotonic() - start < 15, "a script that ignores TERM held the call"
 
 
 def test_without_jq_every_command_asks(gate: Path, tmp_path: Path):
@@ -124,5 +136,15 @@ def test_a_command_that_is_not_text_asks(gate: Path):
 
 
 def test_the_dialog_shows_no_control_characters(gate: Path):
-    _, asked = call(gate, "git push\n\x1b[2Jecho \u202eok", answer=True)
-    assert asked["message"] == "git push\n?[2Jecho ?ok"
+    _, asked = call(gate, "git push\n\x1b[2Jecho \u202eok\u061c\u200b\u2028", answer=True)
+    assert asked["message"] == "git push\n?[2Jecho ?ok???"
+
+
+def test_the_dialog_stays_short_and_says_what_it_leaves_out(gate: Path):
+    command = "echo start" + "\n" * 60 + "git push --force" + "\n" * 60 + "echo end"
+    _, asked = call(gate, command)
+    lines = asked["message"].split("\n")
+    assert len(lines) == 6 and lines[0] == "echo start" and lines[-1] == "echo end"
+    assert "[116 lines not shown" in lines[4]
+    _, asked = call(gate, "echo " + "x" * 5000 + "; git push")
+    assert len(asked["message"]) < 200 and "[4915 characters not shown]" in asked["message"]

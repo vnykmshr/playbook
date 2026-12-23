@@ -6,19 +6,32 @@
 // goes to the user. Anything else blocks: script or bash missing, timeout, unknown output,
 // or no UI to ask in. Do not catch errors here: Pi blocks the call when a handler throws.
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const GATE = join(dirname(fileURLToPath(import.meta.url)), "external-action-gate.sh");
 const TIMEOUT_MS = 10_000;
 
-// The dialog shows the command as text: no escape codes, no reordering characters.
-const printable = (text) => text.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "?");
+// What the dialog shows: no control or invisible characters, and never taller than the
+// terminal. Pi does not scroll a dialog, and Enter means yes even with Yes/No off screen.
+function shown(command) {
+	const lines = command
+		.replace(/(?!\n)[\p{C}\p{Zl}\p{Zp}]/gu, "?")
+		.split("\n")
+		.map((line) => (line.length > 100 ? `${line.slice(0, 100)} [${line.length - 100} characters not shown]` : line));
+	if (lines.length <= 6) return lines.join("\n");
+	return [...lines.slice(0, 4), `[${lines.length - 5} lines not shown: say no unless you have read them]`, ...lines.slice(-1)].join("\n");
+}
 
 export default function (pi) {
 	pi.on("tool_call", async (event, ctx) => {
 		if (event.toolName !== "bash") return undefined;
 
+		// An empty or cut-off copy exits 0 in silence, which would read as "allow".
+		if (!readFileSync(GATE, "utf8").trimEnd().endsWith("exit 0")) {
+			return { block: true, reason: `external-action-gate is incomplete, command blocked: ${GATE}` };
+		}
 		const run = spawnSync("bash", [GATE], {
 			input: JSON.stringify({ tool_name: "Bash", tool_input: { command: event.input.command } }),
 			encoding: "utf8",
@@ -38,7 +51,7 @@ export default function (pi) {
 		const reason = answer.permissionDecisionReason;
 		if (!ctx.hasUI) return { block: true, reason: `${reason}. No one to ask in this mode: do not retry, tell the user` };
 
-		const allowed = await ctx.ui.confirm(reason, printable(String(event.input.command)));
+		const allowed = await ctx.ui.confirm(reason, shown(String(event.input.command)));
 		return allowed === true ? undefined : { block: true, reason: `${reason}. The user said no` };
 	});
 }
