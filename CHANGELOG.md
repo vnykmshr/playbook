@@ -91,6 +91,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-think` v2.2.0.** The ideation sample no longer asks for 15 options.
 - **`/pb-ship` v1.3.2 and `/pb-release` v1.7.0.** Shipping no longer stops for CI that runs only on the PR, or only after the merge.
 - **`/pb-ship` v1.3.2 and `/pb-release` v1.7.0.** The CI check reads CI outside GitHub Actions and runs that failed to start or wait for approval, before the merge, the deploy dispatch and the tag.
+- **`/pb-ship` v1.3.2.** Every versioned release but S-tier runs the full review suite.
 - **`/pb-claude-global` v2.15.0.** Stops in any tool but Claude Code.
 - **`/pb-huddle` v1.12.0.** Quick mode says to read each persona file.
 
