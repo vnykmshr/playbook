@@ -90,6 +90,23 @@ The install script does not wire hooks into `settings.json`. They require manual
 
 It needs `jq`; without it, every Bash command asks. It catches known command shapes, not intent: quoting, `sh -c`, wrapper scripts, raw HTTP and non-Bash tools pass it. `tests/test_gate_hook.py` lists known misses.
 
+### External action gate for Pi
+
+Pi asks for no approval before it runs a command. `pi-gate.js` is a Pi extension that runs its own copy of `external-action-gate.sh` on each bash command the model starts, and shows a yes/no dialog on a match. From the playbook checkout:
+
+```bash
+dir=~/.pi/agent/extensions/external-action-gate
+mkdir -p "$dir"
+cp hooks/pi-gate.js "$dir/index.js"
+cp hooks/external-action-gate.sh "$dir/"
+```
+
+Restart Pi, then check it: ask Pi to run `echo gh label create test`. The dialog must appear. Run the same lines after a `git pull` that changes either file; to turn the gate off, remove the folder.
+
+- With no one to ask (`pi -p`, JSON mode) a matching command is blocked.
+- When the script is missing, fails, or takes over 10 seconds, every bash command is blocked. Without `jq`, every bash command asks.
+- Not covered: `pi --no-extensions`, commands you type yourself with `!`, other extensions that start programs on their own or change a command after the check, and the shapes the script itself misses.
+
 ---
 
 ## Best Practices
