@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
 last_reviewed: "2026-12-23"
 version: "1.1.2"
-version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers private keys."
+version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -340,6 +340,7 @@ Add missing patterns:
 .env.*
 *.pem
 *.key
+*.ppk
 credentials.json
 secrets/
 
