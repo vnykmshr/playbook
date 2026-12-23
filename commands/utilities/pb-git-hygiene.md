@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-review-hygiene', 'pb-security', 'pb-repo-organize', 'pb-repo-enhance', 'pb-doctor']
 last_reviewed: "2026-12-24"
 version: "1.1.2"
-version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks and .keystore files, and the sample covers SSH private keys."
+version_notes: "v1.1.2: A secret hook scans added lines only, and core.hooksPath can shadow .git/hooks. The sample drops detect-private-key, which reads whole files; gitleaks covers PEM and OpenSSH keys. The audit grep and the .gitignore sample cover .p12, .pfx, .ppk, .jks and .keystore files, and the sample covers SSH private keys. The audit also lists such files in history."
 breaking_changes: []
 ---
 # Git Hygiene
@@ -45,8 +45,10 @@ Run these checks to understand current state. No changes made.
 Check for files that should be gitignored:
 
 ```bash
-# Environment and secrets
-git ls-files | grep -iE '\.env$|\.env\.|credentials|secrets|\.(pem|key|p12|pfx|ppk|jks|keystore)$|id_(rsa|dsa|ecdsa|ed25519)'
+# Environment and secrets: tracked now, then in any commit, deleted files included
+names='\.env$|\.env\.|credentials|secrets|\.(pem|key|p12|pfx|ppk|jks|keystore)$|id_(rsa|dsa|ecdsa|ed25519)'
+git ls-files | grep -iE "$names"
+git log --all -m --name-only --format= | grep -iE "$names" | sort -u
 
 # Generated artifacts
 git ls-files | grep -E 'node_modules/|vendor/|dist/|build/|__pycache__|\.pyc$|\.class$'
