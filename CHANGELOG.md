@@ -56,6 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-pause` v1.13.0.** The pause note lists each credential by name and place, never its value.
 - **`/pb-handcraft` v1.7.0.** A draft report or email file holds only what is sent.
 - **`/pb-pause` v1.13.0.** Deep mode refreshes the memory index's current-state block.
+- **`/pb-preflight` v1.7.0.** Covers a canary a pre-commit hook refuses and a rollback older than GitHub's 30-day re-run limit.
 
 ### Fixed
 
