@@ -3,6 +3,7 @@
 Runs the real scripts from a copy of the repo against a throwaway HOME.
 """
 import os
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -342,12 +343,22 @@ def test_default_run_replaces_its_own_or_a_dangling_link_only(repo: Path, home: 
     assert "Skipped" not in ok("install.sh", repo, home), "our own link is replaced"
 
 
+def test_the_command_for_an_edited_gate_hook_runs_from_any_path(home: Path, tmp_path: Path):
+    repo = make_repo(tmp_path / "o's repo")
+    hook, live = repo / "hooks/external-action-gate.sh", home / ".claude/hooks/external-action-gate.sh"
+    live.parent.mkdir(parents=True)
+    _ = hook.write_text("new\n"), live.write_text("mine\n")
+    command = ok("install.sh", repo, home).split("then run: ")[1].split("/hooks/)")[0]
+    assert shlex.split(command) == ["cp", str(hook), "~/.claude"]
+
+
 def test_a_second_clone_is_told_once_how_to_switch(repo: Path, home: Path, tmp_path: Path):
     switch = "Another playbook clone is installed"
-    other = make_repo(tmp_path / "other clone")
+    other = make_repo(tmp_path / "other's clone")
     assert switch not in ok("install.sh", other, home)
     out = ok("install.sh", repo, home)
-    assert out.count(switch) == 1 and f"bash '{other}/scripts/uninstall.sh'" in out
+    assert out.count(switch) == 1
+    assert ["bash", f"{other}/scripts/uninstall.sh"] in [shlex.split(x) for x in out.splitlines() if x.startswith("  bash ")]
 
     _ = ok("uninstall.sh", other, home)
     assert "Skipped" not in ok("install.sh", repo, home)

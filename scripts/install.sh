@@ -151,8 +151,8 @@ echo "  Pruned:    $pruned"
 echo "  Failed:    $failed"
 if [ -n "$other_clone" ]; then
     echo ""
-    echo "Another playbook clone is installed. To switch to this one, run its uninstaller, which clears ~/.agents/skills too, then this script again for each target you use:"
-    echo "  bash '$other_clone/scripts/uninstall.sh'"
+    echo "Another playbook clone is installed. To switch to this one, run its uninstaller, which may clear ~/.agents/skills too, then this script again for each target you use:"
+    printf '  bash %q\n' "$other_clone/scripts/uninstall.sh"
 fi
 echo ""
 echo "Commands available in: $TARGET_DIR"
@@ -234,7 +234,7 @@ if [ -f "$hook_src" ]; then
     mkdir -p "$CLAUDE_HOME/hooks"
     if [ -f "$hook_dest" ] && [ ! -L "$hook_dest" ] && ! cmp -s "$hook_src" "$hook_dest" \
         && ! committed_hook "$hook_dest"; then
-        echo "  ⚠ Skipped: ~/.claude/hooks/external-action-gate.sh differs from hooks/ and matches no committed version (a newer version: git pull here and re-run this; your edit: diff it, back it up with cp, not mv, then run: cp '$hook_src' ~/.claude/hooks/)"
+        echo "  ⚠ Skipped: ~/.claude/hooks/external-action-gate.sh differs from hooks/ and matches no committed version (a newer version: git checkout main && git pull here, and re-run this; your edit: diff it, back it up with cp, not mv, then run: cp $(printf %q "$hook_src") ~/.claude/hooks/)"
     else
         # Never leave the path empty: a missing hook can block every Bash command (onFailure).
         cp "$hook_src" "$hook_dest.new"
