@@ -68,6 +68,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-project` v1.6.0.** A `## Custom (Manual)` line that is now false changes only on your yes.
 - **`/pb-release` v1.7.0.** With no service, the watch ends when `/pb-preflight` 6.2 says.
 - **`/pb-ship` v1.4.0.** Every versioned release but XS/S-tier runs the full review suite.
+- **`/pb-ship` v1.4.0.** A tagged hotfix follows `/pb-release`'s hotfix path, and an untagged one runs one relevant review.
 
 ### Fixed
 

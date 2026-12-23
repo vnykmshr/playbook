@@ -370,7 +370,7 @@ curl -s [PROD_URL]/health | jq
 **Hotfix rules:**
 - Still requires passing tests
 - Still requires Step 2.3's CI check
-- Streamlined review (skip full /pb-review-* suite)
+- Streamlined review (skip `/pb-ship`'s Phase 2 reviews)
 - Must document in CHANGELOG after the fact
 - Schedule full review for next regular release
 

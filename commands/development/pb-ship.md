@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-cycle', 'pb-pr', 'pb-release', 'pb-review-hygiene', 'pb-deployment']
 last_reviewed: "2026-12-24"
 version: "1.4.0"
-version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but XS/S-tier runs the Full Suite."
+version_notes: "v1.4.0: CI is read on this commit, by /pb-release Step 2.3's check, not from the newest runs. Where CI runs only on the PR, Step 4.5 is the gate; where it never runs on a PR, the merge commit is. Step 4.5 also reads the runs `gh pr checks` leaves out. Every versioned release but XS/S-tier runs the Full Suite. A tagged hotfix follows /pb-release's Hotfix Release; an untagged one runs one relevant review."
 breaking_changes: []
 ---
 # Ship Focus Area to Production
@@ -65,10 +65,10 @@ FOUNDATION           SPECIALIZED REVIEWS    FINAL GATE        PR & PEER REVIEW  
 |--------------|---------|---------|---------|-----------|
 | Versioned (vX.Y.Z) | Full + Artifacts | `/pb-review-docs` + Full Suite | Required | Required |
 | XS/S-tier versioned | Full + Artifacts | `/pb-review-docs` only | Quick check | Required |
-| Hotfix (no tag) | Quality gates | Optional | Skip | Streamlined |
-| Trivial (typo) | Lint only | Skip | Skip | Quick merge |
+| Hotfix (tagged) | `/pb-release`'s Hotfix Release, in place of this workflow | - | - | - |
+| Hotfix (no tag) or trivial (typo) | Quality gates | One relevant review | Skip | Streamlined (Escape Hatch) |
 
-**Key rule:** Any release that will be tagged (vX.Y.Z) requires CHANGELOG verification.
+**Key rule:** Any release that will be tagged (vX.Y.Z) requires CHANGELOG verification. Every rule on this page for a versioned or tagged release leaves out a tagged hotfix.
 
 ---
 
@@ -523,7 +523,7 @@ The escape hatch is for:
 - Minor config tweaks
 - Hotfixes that don't warrant a version bump
 
-**NOT for:**
+**NOT for** (a hotfix with no tag may change logic, tests or configuration):
 - Any logic change
 - Any new functionality
 - Any test changes
