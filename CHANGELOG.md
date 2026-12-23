@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-orchestration` v1.7.0.** A lesson that recurs becomes a rule in CLAUDE.md, not MEMORY.md.
 - **`/pb-claude-orchestration` v1.7.0.** A subagent's finding is confirmed on the code before it is acted on.
 - **`/pb-claude-global` v2.15.0 and `/pb-claude-orchestration` v1.7.0.** The Haiku tier covers classification and extraction.
+- **`/pb-claude-global` v2.15.0.** The tag rule asks for green CI on the commit you tag, not on the merge commit.
 - **`/pb-claude-global` v2.15.0.** No longer asks for a monthly regeneration.
 - **`/pb-handcraft` v1.7.0.** A lens exit asks whether the check ran, not whether it caught something.
 - **Nine commands** (`/pb-commit` v2.4.1, `/pb-cycle` v1.3.1, `/pb-forge` v1.12.0, `/pb-plan` v2.2.2, `/pb-review` v2.9.0, `/pb-settle` v1.3.0, `/pb-sketch` v1.1.2, `/pb-spec` v1.2.3, `/pb-start` v2.3.4). Advice for other tools lives in `docs/using-with-other-tools.md` only.
@@ -68,6 +69,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-project` v1.6.0.** A `## Custom (Manual)` line that is now false changes only on your yes.
 - **`/pb-release` v1.7.0.** With no service, the watch ends when `/pb-preflight` 6.2 says.
 - **`/pb-ship` v1.4.0.** Every versioned release but XS/S-tier runs the full review suite.
+- **`/pb-release` v1.7.0 and `/pb-ship` v1.4.0.** A tagged hotfix is cut from the last tag and ships only the fix.
 - **`/pb-ship` v1.4.0 and `/pb-release` v1.7.0.** Every hotfix gets one relevant review and an approved PR, and the next release runs the full suite.
 
 ### Fixed

@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
 last_reviewed: "2026-12-24"
 version: "1.7.0"
-version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands; one ship skipped is marked skipped. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5. Step 2.3's CI check also reads CI outside GitHub Actions, and runs before the deploy dispatch. A skipped run no longer stands in for an earlier one, and a deploy alone is not green. If main moves, CI is read again. A hotfix goes through /pb-ship's Escape Hatch before its tag."
+version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred. The sign-off lines name the review commands; one ship skipped is marked skipped. With no service, Step 3.3 ends when /pb-preflight 6.2 says. Run from /pb-ship before the PR is open, CI waits for ship's Step 4.5. Step 2.3's CI check also reads CI outside GitHub Actions, and runs before the deploy dispatch. A skipped run no longer stands in for an earlier one, and a deploy alone is not green. If main moves, CI is read again. A hotfix goes through /pb-ship's Escape Hatch before its tag, on a branch from the last tag, so the tag holds only the fix."
 breaking_changes: []
 ---
 # Release to Production
@@ -348,21 +348,32 @@ Ask for each delete on its own, never in the same step as the release. Skip a re
 For urgent fixes that don't warrant full ceremony:
 
 ```bash
-# 1. Quality gates, one review, an approved PR and the merge: /pb-ship's Escape Hatch, up to its deploy
+# 1. Branch from the last tag, not main, then commit the fix
+git fetch origin --tags
+git switch -c hotfix/vX.Y.Z <last-tag>
 
-# 2. CI green on this commit: Step 2.3's CI check
+# 2. Quality gates, one review and an approved PR into main: /pb-ship's Escape Hatch, up to its merge
+#    Skip /pb-pr's rebase: it brings in main's unreleased work
 
-# 3. Fast version bump
+# 3. Only the fix is listed, and Step 2.3's CI check is green on this commit
+#    PR runs test it merged with main; step 2's gates test it alone, so run them on this commit
+git log --oneline <last-tag>..HEAD
+
+# 4. Tag the branch, before the merge
 git tag -a vX.Y.Z -m "vX.Y.Z"
 git push origin vX.Y.Z
 
-# 4. Deploy immediately
+# 5. Deploy immediately, from the branch
 make deploy ENV=production
 
-# 5. Verify
+# 6. Verify
 curl -s [PROD_URL]/health | jq
 
-# 6. Document: a [vX.Y.Z] section in CHANGELOG.md, below [Unreleased]
+# 7. Merge the PR with a merge commit: after a squash, main's history lacks the tag
+#    Conflicts: merge main into the branch and resolve them there; the tag stays
+gh pr merge --merge --delete-branch
+
+# 8. Document, on main: a [vX.Y.Z] section in CHANGELOG.md, below [Unreleased]
 #    (>> would land after the version link footer)
 ```
 

@@ -6,9 +6,9 @@ difficulty: "beginner"
 model_hint: "sonnet"
 execution_pattern: "sequential"
 related_commands: ['pb-claude-project', 'pb-claude-orchestration', 'pb-preamble', 'pb-design-rules', 'pb-standards']
-last_reviewed: "2026-12-23"
+last_reviewed: "2026-12-24"
 version: "2.15.0"
-version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration. Naming a /pb-* command for the user to run is fine; implying one ran when it did not is not. Drops the Preamble line its bullets repeat; a line that asks for a re-check without naming the check is a passenger. The checklist accepts a Custom line the author approved changing. Marked Claude Code only: another tool stops before Step 0."
+version_notes: "v2.15.0: The Haiku tier covers classification and extraction. No monthly or new-command regeneration. Naming a /pb-* command for the user to run is fine; implying one ran when it did not is not. Drops the Preamble line its bullets repeat; a line that asks for a re-check without naming the check is a passenger. The checklist accepts a Custom line the author approved changing. Marked Claude Code only: another tool stops before Step 0. CI must be green on the commit you tag, which for a hotfix is not a merge commit."
 breaking_changes: ['Template output restructured -- BEACON headers, standalone Non-Negotiables, Session Ritual added', 'Personas list removed from global (project-specific)', 'Context Efficiency section removed (generic)', 'Project-Specific Overrides section removed (obvious)', 'Development Ritual removed (duplicated the Quick Reference)', 'Session Ritual removed (duplicated the last Quick Reference row)', 'Model Selection prose paragraph removed; the tier table stays']
 ---
 # Generate Global CLAUDE.md
@@ -128,7 +128,7 @@ When coding with LLMs: think before coding (assumptions, options, push back), ke
 - Never ship with known failing tests -- fix or suppress with documented reason before merging
 - Never skip testing (all new code)
 - Never ignore compiler/linter warnings
-- Never tag a release before CI is green on the merge commit
+- Never tag a release before CI is green on the commit you tag
 - Done is shown, not asserted -- a claim of done, or that something works, names the test or command that demonstrates it, and that command checks the outcome the user meets, not a proxy (an exit status, a 200, an intermediate file)
 - A check is trusted only after it has gone red -- once, on a known-bad input or the old code, for the reason it claims
 

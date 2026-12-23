@@ -79,7 +79,7 @@ Don't commit every 5 lines; don't wait until end-of-day. Commit logically.
 **A:** Don't. Quality gates exist to catch problems early. If a step feels unnecessary, discuss with your team about removing it, but don't skip it unilaterally. If you're in a crisis (incident), use `/pb-incident` for the emergency workflow.
 
 ### Q: How do I handle urgent hotfixes?
-**A:** Start with `/pb-incident` to choose the mitigation: rollback, hotfix or disabling the feature. A hotfix ships through the Escape Hatch in `/pb-ship`: quality gates, one relevant review, an approved PR and green CI. One that gets a version tag is then released by the Hotfix Release in `/pb-release`.
+**A:** Start with `/pb-incident` to choose the mitigation: rollback, hotfix or disabling the feature. A hotfix ships through the Escape Hatch in `/pb-ship`: quality gates, one relevant review, an approved PR and green CI. One that gets a version tag follows the Hotfix Release in `/pb-release`, which starts from the last tag.
 
 ---
 
