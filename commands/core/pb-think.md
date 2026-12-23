@@ -8,7 +8,7 @@ execution_pattern: "interactive"
 related_commands: ['pb-preamble', 'pb-design-rules', 'pb-plan', 'pb-adr', 'pb-debug']
 last_reviewed: "2026-12-23"
 version: "2.2.0"
-version_notes: "v2.2.0: No option or weak-point quotas and no scripted draft, critique and rewrite passes; the critique checklist stays."
+version_notes: "v2.2.0: No option or weak-point quotas and no scripted draft, critique and rewrite passes; the critique checklist stays. The ideation sample no longer runs to 15."
 breaking_changes: []
 ---
 # Deep Problem Solving (Structured Thinking)
@@ -167,7 +167,6 @@ List the options, one line each. No evaluation, no caveats, no "but."
 1. [Option]
 2. [Option]
 ...
-15. [Option]
 ```
 
 Include bad ideas. They often spark good ones.

@@ -87,6 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`/pb-claude-project` v1.6.0.** Regenerating keeps the `AGENTS.md` import.
 - **`/pb-claude-project` v1.6.0 and `/pb-claude-global` v2.15.0.** The checklist accepts a `## Custom (Manual)` line you approved changing.
 - **`/pb-git-hygiene` v1.1.2.** The pre-commit sample no longer blocks on a private key already in the file.
+- **`/pb-think` v2.2.0.** The ideation sample no longer asks for 15 options.
 
 ## [v2.39.0] - 2026-12-23
 

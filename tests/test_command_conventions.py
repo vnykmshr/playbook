@@ -774,7 +774,7 @@ LINE_BUDGET_BASELINE = {
     "pb-ship.md": 662,
     "pb-team.md": 644,
     "pb-testing.md": 640,
-    "pb-think.md": 721,
+    "pb-think.md": 720,
     "pb-zero-stack.md": 614,
 }
 
