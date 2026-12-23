@@ -8,7 +8,7 @@ execution_pattern: "sequential"
 related_commands: ['pb-deployment', 'pb-ship', 'pb-pr', 'pb-review-hygiene']
 last_reviewed: "2026-12-23"
 version: "1.7.0"
-version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3."
+version_notes: "v1.7.0: Step 1.2 reads CI on this commit, by Step 2.3's check. The flow diagram names the steps the body has. Says what a project with no service runs in Phase 3. A security line in the notes says what is enforced, never what is deferred."
 breaking_changes: []
 ---
 # Release to Production
@@ -227,7 +227,7 @@ gh release edit vX.Y.Z --draft=false --title "vX.Y.Z - <name>" --notes-file note
 gh release create vX.Y.Z --title "vX.Y.Z - <name>" --notes-file notes.md  # it does not; the title is vX.Y.Z when unnamed
 ```
 
-You write `notes.md` before this step. The notes say what upgraders must do, any security line, and link the CHANGELOG entry at the tag (`blob/vX.Y.Z/CHANGELOG.md#...`: a relative link breaks on the release page) and the compare view; see the GitHub Artifact Register that `/pb-claude-global` writes into `~/.claude/CLAUDE.md`. Check the drafted notes and the CHANGELOG entry against it before this step, and read each claim in the notes as Step 2.1 reads the CHANGELOG, against `git diff <previous-tag>..vX.Y.Z`, measuring what is new from what is live where a deploy ran past the previous tag: a review earlier in the release does not cover them.
+You write `notes.md` before this step. The notes say what upgraders must do, any security line (what is enforced, never what is deferred), and link the CHANGELOG entry at the tag (`blob/vX.Y.Z/CHANGELOG.md#...`: a relative link breaks on the release page) and the compare view; see the GitHub Artifact Register that `/pb-claude-global` writes into `~/.claude/CLAUDE.md`. Check the drafted notes and the CHANGELOG entry against it before this step, and read each claim in the notes as Step 2.1 reads the CHANGELOG, against `git diff <previous-tag>..vX.Y.Z`, measuring what is new from what is live where a deploy ran past the previous tag: a review earlier in the release does not cover them.
 
 ---
 
